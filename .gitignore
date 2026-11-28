@@ -45,3 +45,9 @@ desktop.ini
 
 # Claude Code lokal sozlamalari
 .claude/settings.local.json
+
+# Test natijalari
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts

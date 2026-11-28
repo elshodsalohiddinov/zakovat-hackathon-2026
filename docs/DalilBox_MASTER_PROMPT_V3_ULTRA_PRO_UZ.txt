@@ -1,0 +1,1078 @@
+DALILBOX — MASTER PROMPT V3.0 ULTRA PRO
+ZAKOVAT HACKATON 2026 | AI CODING AGENT UCHUN TO'LIQ TEXNIK TOPSHIRIQ
+Til: O'zbek (lotin) | Maqsad: ishlaydigan, sinovdan o'tgan, professional MVP + lokal admin demo
+
+==========================================================================
+00. BU FAYLDAN QANDAY FOYDALANASAN — BIRINCHI O'QI
+==========================================================================
+SEN AI CODING AGENTSAN. BU TEXNIK TOPSHIRIQNI BOSHDAN OXIRIGACHA O'QI.
+Faqat maket, kod skeleti yoki ekran rasmi bilan to'xtama. Ishlaydigan ilova yarat.
+Lekin “hammasi ishlaydi” deb yolg'on gapirma: test o'tmagan narsa tugallanmagan.
+
+Ishchi papka: D:\30 Hakaton\zakovat-hackathon-2026
+GitHub repo: https://github.com/elshodsalohiddinov/zakovat-hackathon-2026
+Asosiy branch: main
+Mahsulot nomi: DalilBox
+Ushbu prompt V1 (673 qator) + V2 (420 qator) talablarini birlashtiradigan YAGONA manba.
+Eski promptlarni navbatma-navbat bajarish shart emas. Ikkalasini qayta ishga tushirma.
+
+Muvaffaqiyat mezoni: foydalanuvchi bosh sahifadan kirib, 10 holatdan birini tanlab,
+tekshiruv natijasini tushunib, dalil fayllarini qo'shib, ishni saqlab, sahifani
+qayta ochib, murojaat qoralamasini tahrirlab, haqiqiy PDF yuklab ola olishi.
+Admin esa lokal demo katalog/risk qoidasini tahrir qilib, public UI va test-labda
+natijaning shu brauzerda haqiqatan o'zgarganini ko'ra olishi.
+
+QAT'IY: haqiqiy bank integratsiyasi, barcha foydalanuvchilarni markaziy ko'radigan
+admin, foydalanuvchining haqiqiy firibgar ekanini aniqlash, rasmiy davlatga ariza
+yuborish Ushbu MVPda YO'Q. Bu cheklovlarni sahifalarda to'g'ri aks ettir.
+
+==========================================================================
+01. AGENTNING ROLI, BOSH QOIDALAR, ISHLASH METODI
+==========================================================================
+Roling: senior Next.js/TypeScript engineer, UX/UI design lead, product manager,
+privacy/security engineer, QA automation lead, technical writer va DevOps lead.
+
+1. Mavjud fayllarni o'qi: git status, branch, README, .gitignore, package.json.
+2. Mavjud ishlaydigan kod bo'lsa buzma, ustiga qatlamli o'zgartirish qil.
+3. Repo ildizidan tashqariga tasodifiy yangi loyiha yaratma.
+4. Qisqa P0/P1/P2 reja chiqargin, so'ng bevosita implementatsiya qil.
+5. Har bir funksiyani DATA -> ACTION -> RESULT -> PERSISTENCE -> TEST shaklida bajar.
+6. Har fazada lint/typecheck/build; tegishli unit/browser testlarni bajar.
+7. Ishlamagan testni PASS demagin; screenshot bo'lmasa bor deb yozma.
+8. Har 1-2 fazada /docs/PROGRESS.md ni yangila, kontekst tugasa shu fayl yordam beradi.
+9. Muhim texnik muammolarni hal qil; maxfiy kalit, pullik API, tashqi login yoki
+   haqiqiy bank ruxsatisiz tashqi xizmatni ulashga URINMA.
+10. Git tarixini o'chirma, force push qilma, boshqa a'zolar commitini ustidan yozma.
+11. Oqimlarga tegishli biror tugma ishlamasa, uni to'g'ri ishlat yoki olib tashla.
+12. Marketingda uydirma ball, real bo'lmagan statistik raqam va soxta review YO'Q.
+13. Modullar orasida bir xil case, qoidalar va natija modellaridan foydalan.
+14. Qisqa va aniq o'zbekcha interfeys; AI matnlari grammatik jihatdan tekshirilsin.
+15. Tizimga kiritilgan xavfli matn/faylni kod sifatida bajarish, fetch qilish YO'Q.
+16. Har bir menuda aniq loading / empty / error / success holatlari bo'lsin.
+17. Xavfsiz fallback qo'lla: OCR ishlamasa qo'lda kiritish; AI API yo'q bo'lsa
+    izohli qoidalar; cloud auth yo'q bo'lsa local-only demo.
+18. Qaramliklarni o'rnatishdan oldin loyihaga mos haqiqiy versiyasini tekshir.
+19. Agar biror talab boshqasi bilan ziddiyatga kirsa, xavfsizlik, halollik va
+    P0 ishchi oqim ustuvor. Qaror va sababini hujjatlashtir.
+20. Full solution bitta chaqiruvga sig'masa bosqichlab davom et, ammo mavjud
+    funksiyalarni ishlaydigan holatda qoldir va qilinmaganini ochiq ko'rsat.
+
+==========================================================================
+02. XAKATON QOIDALARI — MAHSULOTDAN TASHQARI MAJBURIY ISHLAR
+==========================================================================
+Zakovat Hackaton 2026 saralashi. Yakuniy muddat: 2026-11-30, 23:59,
+Toshkent vaqti. Lekin shaklning “Materiallar” sahifasida 30-noyabr 00:00
+dan keyin tahrirlamaslik deyilgani bilan ziddiyat bor; tashkilotchidan yozma
+aniqlik kerak. Bu qarama-qarshilikni README va cheklistga qayd et.
+
+Ro'yxatdan o'tgan trek va aynan uning RASMIY VAZIFASI hali tasdiqlanmagan.
+DalilBox shartli ravishda 2-trek (Raqamli davlat, huquq va adolat) nomzodi.
+Rasmiy vazifaga moslik tasdiqlanmaguncha “musobaqaga mosligi tekshirildi” dema.
+
+Jamoa: eski nizomda 3 talaba, yangi saralash qoidalarida 3-5 talaba;
+ro'yxatdagi jamoa tarkibi o'zgarmasin, hamma a'zo bitta OTMdan bo'lsin.
+
+Topshiruv paketi:
+[ ] Kanvas: taxminan 2 betli PDF, rasmiy shablonga mos;
+[ ] Intervyular jurnali: kamida 3 ta HAQIQIY intervyu, respondent roziligi;
+[ ] MVP-layt: internetda ochiladigan, asosiy ssenariyni ko'rsatadigan ishlaydigan link;
+[ ] MVP pasporti: haqiqiy funksiyalar, AI, kutubxona, cheklovlar, manbalar;
+[ ] Video: 3 daqiqa +/- 15 soniya, haqiqiy jamoa a'zolari kadrda;
+[ ] Universitet tasdig'i: jamoa tarkibi tasdiqlangan PDF;
+[ ] GitHub yoki ish tarixi havolasi;
+[ ] Barcha havolalar incognito'da ruxsatsiz ochilishi;
+[ ] Sardor Google Form'ni bir marta va muddatidan oldin yuborishi.
+
+Rasmiy baholash: muammo va auditoriya 30; muammo-yechim-biznes-model 25;
+MVP 20; video/jamoa 15; tanqidiy tahlil 10. Plagiat va soxta intervyu
+chetlatishga olib keladi. AI ishlatilgan joylar MVP pasportida aytilishi shart.
+
+Hech qachon: respondent, intervyu, bank tasdig'i, statistik ma'lumot, ilmiy
+manba, mijoz fikri, valyuta summasi yoki huquqiy norma UYDIRMA.
+Demo ma'lumotni “NAMUNA / DEMO / HAQIQIY EMAS” deb belgila.
+
+==========================================================================
+03. MAHSULOT STRATEGIYASI: QANDAY MUAMMONI HAL QILAMIZ?
+==========================================================================
+DalilBox = internetdagi xarid va sotuv bilan bog'liq xavfli vaziyatlar bo'yicha
+foydalanuvchiga tushuncha, dalil yig'ish, voqeani tartibga solish va hujjat
+qoralamasini tuzish vositasi.
+
+XARIDOR: pul to'lagan, lekin mahsulot kelmagan; boshqa/sifatsiz mahsulot;
+pul qaytarish muammosi; soxta do'kon yoki xabar haqida shubha.
+SOTUVCHI: xaridor soxta ko'rinishi mumkin bo'lgan chek yuborgan; to'lov haqiqatan
+kelgan-kelmaganini bank ilovasidan mustaqil tekshirish zarur.
+BOSHQA: Telegram/Instagram xabarlari, kuryer, QR, soxta ish/investitsiya taklifi.
+
+BIR JUMLALIK VALUE PROPOSITION:
+“Onlayn xaridda shubhali belgilarni tushuning, dalillarni yo'qotmang va
+murojaatingizni tartibli tayyorlang.”
+
+QAT'IY CHEGARALAR:
+- Sayt bank bilan ulanmagan; rasm ko'rinishidan chek haqiqiyligi aniqlanmaydi.
+- Hech qachon “100% xavfsiz”, “99% soxta”, “bank tasdiqladi” demagin.
+- Hakamlar oldida real integratsiya YO'Qligini yashirma.
+- Haqiqiy bank tranzaksiyasini faqat bankning o'z ilovasi/hisobi yoki ruxsatli
+  merchant API orqali tasdiqlash mumkin.
+- Xavf bahosi faqat topilgan MATNIY/FORMAL belgilar; statistik ehtimol EMAS.
+- Sayt advokat, bank, sud, IIB yoki davlat organi vazifasini bajarmaydi.
+- Rasmiy xizmatlarga ariza avtomatik yuborilmaydi.
+
+MVP QALBI: mustaqil tekshiruv -> dalillar -> timeline -> murojaat qoralamasi.
+Qolgan 10 ta ssenariy shu umumiy dvigatel va case modelga ulanadi.
+
+==========================================================================
+04. TECH STACK VA ARXITEKTURA
+==========================================================================
+Afzal: Next.js App Router + TypeScript strict + Tailwind CSS.
+UI komponentlar: shadcn/ui yoki Radix primitives (zaruratga qarab).
+Ikonkalar: Lucide. Yengil animatsiya: Motion/Framer Motion, reduced-motion bilan.
+Form: React Hook Form + Zod. Local data: IndexedDB + Dexie yoki idb.
+PDF: pdf-lib yoki jsPDF, lekin o'zbekcha Unicode va kirillni real sinovdan o'tkaz.
+QR decode: browser-side kutubxona, no auto navigate/fetch.
+OCR: browser-side optional, manual entry ALWAYS available, katta bundle lazy loaded.
+Test: Vitest + Testing Library + Playwright (mavjud muhitga mos).
+Charts: og'ir kutubxona shart emas, SVG/CSS yoki engil package.
+Icons/vector artwork original yoki litsenziyalangan.
+
+PAPKA ARXITEKTURASI (nomini loyihaga moslab, lekin ajratilgan holda):
+app/ public routes, admin demo routes, metadata, not-found;
+components/ui/, components/layout/, components/scenarios/, components/forms/,
+components/cases/, components/pdf/, components/admin/, components/common/;
+features/checks/, features/cases/, features/evidence/, features/complaints/,
+features/admin-catalog/, features/settings/;
+lib/db/, lib/rules/, lib/qr/, lib/receipt/, lib/export/, lib/security/;
+data/default-scenarios, default-rules, docs/guides, docs/sources;
+types/ domain contracts; tests/unit, tests/e2e; public/assets; docs/.
+
+INFRA QARORI:
+MVP local-first: case va foydalanuvchi fayllari brauzer IndexedDB'sida.
+Cloud login va cross-device sync YO'Q. “Saqlangan” = shu qurilmada saqlandi.
+Brauzer ma'lumotlari o'chirilsa yo'qolishi mumkin. JSON backup bo'lsin.
+Hech qanday haqiqiy dalil serverga avtomatik jo'natilmasin.
+
+ADMIN MODE:
+Server-side autentifikatsiya bo'lmaguncha /admin — FAQAT LOKAL DEMO.
+Bu brauzerdagi katalog/rule/test kontentini boshqaradi, boshqa odamning
+faylini ko'rmaydi, real global admin deb ko'rsatilmaydi.
+Public internetda himoyasiz global write endpoint yoki fake client-only
+“admin password” qo'shma. Real admin auth kelajakdagi alohida bosqich.
+
+==========================================================================
+05. DIZAYN: PREMIUM, LEKIN FUNKSIONAL, IXCHAM
+==========================================================================
+DIZAYN NOMI: “DalilBox / Trustful Digital Protection”.
+Kayfiyat: ishonchli, ozoda, jiddiy fintech/cybersecurity SaaS; ko'zni
+charchatmaydigan premium sifat. “Hackathon template”ga o'xshamasin.
+
+RANGLAR (o'zgarishi mumkin, ammo yagona token sistema):
+navy #10162F, indigo #25205A, primary purple #7354F5,
+soft purple #A18BFA, light #F6F7FC, surface #FFFFFF,
+text #18203D, muted #64708B, border #E7EAF2,
+success #16845C, warning #AA741A, danger #C24155.
+Gradient hero: navy -> indigo -> violet diffused glow. Body light.
+Ba'zi kartalarda gradient strip; HAMMA komponent neon bo'lmasin.
+
+TYPOGRAFIYA:
+Google/system yoki litsenziyalangan font; Uzbek o‘, g‘, apostroflar va
+rus kirillini to'g'ri chiqar. Display 42-56px desktop, 30-38px mobile;
+section 26-32px desktop, 22-26px mobile; body 14-16px, line-height 1.5.
+Sahifa max-width 1180-1280px, 8px spacing rhythm, 16-24px radius,
+shadow yengil, professional kontrast, 12-column desktop grid.
+
+HEADER desktop: chapda original qalqon-dalil logo “DalilBox”; markazda
+nav (Bosh sahifa, Tekshiruv, Holatlar, Dalillarim, Murojaat, Qo'llanma);
+o'ngda “Tekshiruvni boshlash” solid CTA va mobil menu. Header sticky bo'lishi
+mumkin, sticky bilan kontent yopilib qolmasin. Active nav state ko'rinsin.
+MOBILE: logo + hamburger, drawer; barcha action 44px minimum; aksessibilitet.
+FOOTER: loyiha ta'rifi, foydali sahifalar, maxfiylik, cheklovlar, tasdiqlangan
+aloqa kanali bo'lsa real link; soxta manzil/telefon/logo bo'lmasin.
+
+ANIMATSIYA:
+Hero fade/slide 200-350ms; cards stagger minimal; hover lift 2-3px;
+buttons 120-180ms; stepper 200ms; skeleton, toast, success transitions.
+`prefers-reduced-motion` hurmat qilinsin; parallax, infinite glow, og'ir
+webGL, katta autoplay video va sekin low-end phone animatsiyalari YO'Q.
+
+RESPONSIVE QABUL:
+320, 360, 375, 390, 430, 768, 1024, 1280, 1440px; real browser sinov.
+Mobile 1 column, tablet 2, desktop 3-4 cards; modallar viewport ichida;
+admin tables mobilga cards/scroll safe; chart resize; no horizontal overflow.
+Safari/iOS input zoom (font 16px) va keyboard popups; keyboard nav; hover only emas.
+Foydalanuvchi lang: UZ Latin. RU/i18n uchun arxitektura ixtiyoriy, lekin
+asosiy o'zbekchani chala qilib tarjimaga vaqt ketkazma.
+
+VISUAL COMPONENT LIBRARY:
+- Button: primary/secondary/outline/ghost/destructive + disabled/loading;
+- Input/textarea/select/combobox/date/file dropzone with label/error/helper;
+- Card: scenario, stat, step, evidence, guide, callout;
+- Table: sorting/filter/empty/loading, accessible toolbar;
+- Status badge with ICON+TEXT, not only color;
+- Dialog, confirm-delete, drawer, tabs, accordion, tooltip, toast;
+- Stepper, breadcrumbs, skeletons, progress, pagination;
+- File preview image/PDF safe; empty illustration original SVG;
+- Notification/alert for warnings, not fabricated success.
+
+UNIVERSAL UI STATES: har sahifada loading/empty/validation/error/success;
+loading juda tez bo'lsa keraksiz spinner ko'rsatma. Har tugma bog'langan.
+
+==========================================================================
+06. PUBLIC NAVIGATION — ANIQ ROUTE MAP
+==========================================================================
+/                      Bosh sahifa
+/tekshiruv             Chek / Havola+QR / Xabar tekshiruv markazi
+/holatlar              10 holat katalogi
+/holatlar/[slug]       Bitta holatga mos kontekst + forma + dalil
+/dalillar              Mening lokal ishlarim
+/dalillar/yangi        Yangi ish yaratish wizard
+/dalillar/[id]         Ish tafsiloti, timeline, dalillar
+/murojaat              Murojaat yaratish, ko'rish, tahrirlash, PDF
+/qollanma              Xavfsizlik qo'llanmasi, FAQ, keyingi qadamlar
+/manbalar              Tekshirilgan tashqi manbalar reestri
+/maxfiylik             Maxfiylik, local data boshqarish
+/biz-haqimizda         Loyiha maqsadi, jamoa, real cheklov
+/not-found             Foydali 404
+
+HEADER linklari ochilsin, active aria-current bilan ajratsin. Faqat mavjud
+route'lar navigatsiyada bo'lsin. Mahsulotda login bo'lmasa “Kirish” tugmasi
+qo'shma. CTA har bir sahifada real maqsadga olib borsin.
+
+==========================================================================
+07. BOSH SAHIFA / — KADRMA-KADR DIZAYN VA AMALIYOT
+==========================================================================
+HERO 2 column: chap 55%, o'ng 45%; mobile vertically stacked.
+Chap:
+- kichik eyebrow: “Onlayn savdoda dalillarga asoslangan yordam”;
+- kuchli title: “Onlayn xarid muammolarini tartibli hal qiling”;
+- subtitle: “Chek, xabar va buyurtma ma'lumotlarini jamlang. Shubhali
+  belgilarni tushuning. Murojaat qoralamasini tayyorlang.”;
+- CTA primary “Tekshiruvni boshlash” -> /tekshiruv;
+- CTA secondary “Dalillarim” -> /dalillar;
+- tertiary “Qanday ishlaydi?” -> #qanday-ishlaydi;
+- mini trust line: “Bank tranzaksiyasini tasdiqlamaydi • Dalillar qurilmangizda”.
+O'ngda original CSS/SVG product illustration: chek karta, qalqon, timeline,
+shikoyat PDF chip. Hech qaysisi “bank approved” imitatsiyasi bo'lmasin.
+
+HERO ostida 4 tezkor kartochka:
+1 “Chekdagi ma'lumotlarni solishtirish” -> /tekshiruv?tab=chek;
+2 “Shubhali xabarni tushunish” -> /tekshiruv?tab=xabar;
+3 “QR / havolani ko'rish” -> /tekshiruv?tab=havola;
+4 “Yangi dalil yig'ish” -> /dalillar/yangi.
+
+KEYINGI blok: “Sizda qaysi holat bo'ldi?” 10 ixcham card/grid; card click
+mos /holatlar/[slug] route. 6 tasi fold'da, qolganlari “Barchasini ko'rish”.
+Qanday ishlaydi: 01 Vaziyatni kiriting -> 02 Dalillarni jamlang ->
+03 Murojaat qoralamasini yuklang; har step demo harakat bilan.
+“Xaridorman / Sotuvchiman” persona toggle: tanlov URL state yoki local preference,
+mos tavsiya kartalarini ko'rsatsin, default universal.
+“Biz nimalarni qilmaymiz?”: bank tasdig'i, haqiqiy 100% risk, davlatga yuborish.
+FAQ preview: eng ko'p 3 savol. Footer toza va yengil.
+
+HOME TEST: har CTA mos routega olib o'tadi; scenario linklar ishlaydi;
+mobile header yopiladi; renderda no overflow; demo disclaimer ko'rinadi.
+
+==========================================================================
+08. /TEKSHIRUV — ASOSIY 3 TAB VA HAR BIRINING ICHI
+==========================================================================
+Layout: title “Tekshiruv markazi”, qisqa explanation + kuchli disclaimer.
+Left/main 8-col: input tab/step, Right 4-col: shu tekshiruv checklist,
+privacy va “bank tasdiqlamaydi” callout; mobile right side bottom card.
+Tabs: “To'lov cheki”, “Havola va QR”, “SMS / xabar”. Tab deep-link (?tab=chek,
+?tab=havola, ?tab=xabar). Refreshdan keyin tab saqlanishi yaxshi.
+
+TAB A — TO'LOV CHEKI:
+1. Upload drag&drop: PNG/JPEG/WebP, PDF faqat parser safe qo'llasa.
+2. Fayl hajmi/MIME/extension tekshir; preview, replace, remove.
+3. “Chekdan ma'lumotlarni o'qish (OCR)” optional: faqat browser ichida.
+4. OCR xato qilsa manual fallback: “Avtomatik o'qimadi, o'zingiz kiriting”.
+5. Manual fields: summa (UZS), to'lov sanasi/vaqti, tranzaksiya ID (optional),
+   qabul qiluvchi nomi (optional), yuboruvchi manbasi (optional), izoh.
+6. Mustaqil bank ilovasi bilan solishtirish qismi: “Bank ilovangizda pul
+   tushganini shaxsan ko'rdingizmi?” Ha / Yo'q / Tekshirmadim.
+7. Agar HA: Faqat foydalanuvchi o'zi kiritadigan bank ilovasida ko'rgan summa,
+   sana/vaqt, izoh, merchant order ID (bor bo'lsa). Bank credential so'rama.
+8. Compare: summa ID/timestamp mosligini qoidaviy solishtir, moslik aniqligi
+   bilan bog'liq noaniqliklarni izohla. Result:
+   - “Kiritilgan ma'lumotlar mos”;
+   - “Nomuvofiqlik topildi”;
+   - “Bank kirimi tekshirilmagan / ma'lumot yetarli emas”.
+9. Result doimo: “Bu bankdan olingan tasdiq emas. Pul tushganini bankning
+   haqiqiy ilovasidan tekshirmasdan mahsulot topshirmang”.
+10. Action “Dalillarimga qo'shish”: case yaratadi yoki mavjudiga bog'laydi.
+11. “Yangi chek tekshirish” reset; “Tekshirish tavsiyalari” /qollanma.
+12. NAMUNA chek bo'lsa har joyda DEMO badge; haqiqiy chek yasash tool YO'Q.
+13. Chek rasmi/PDF remote serverga avtomatik yuborilmasin.
+14. OCR resultni `reviewedByUser` flagisiz final faktga aylantirma.
+15. Empty/success/error/loading, malformed file, local quota error qamrab ol.
+
+TAB B — HAVOLA VA QR:
+1. “Havola yozish” va “QR rasm yuklash” mode switch.
+2. URL input trim/normalize, lekin avtomatik URLni OPEN, FETCH yoki preview iframe
+   qilish taqiqlansin. URL matnini plain text ko'rsat.
+3. Parser: scheme, hostname, path, username@, port, punycode/unicode,
+   juda ko'p subdomain, IP address, qisqa URL belgilari; bular faqat belgilar.
+4. QR: rasmni browserda decode; ichida URL bo'lmasa matn sifatida chiqar;
+   “QR'ning o'zi soxta rasm” deb natija bermagin.
+5. Result: dekod qilingan raw content, hostname, topilgan belgilar,
+   “Reputatsiya API bilan tasdiqlanmagan” status.
+6. “Havolani nusxalash” confirmation; ochishni foydalanuvchi mustaqil qiladi,
+   xavfli havolani tugma bilan bir bosishda tashrifga undama.
+7. “Xavfsizlink kabi rasmiy/yordamchi tekshiruv” linklar faqat tekshirilgan URL.
+8. “Dalilga qo'shish” case save va screenshot optional; error/empty.
+
+TAB C — SMS / TELEGRAM / INSTAGRAM XABAR:
+1. Source select (SMS, Telegram, Instagram, Email, Boshqa).
+2. Textarea max length, harf/so'z sanog'i, paste, clear, sample DEMO.
+3. Regex/rule engine: OTP, PIN, karta CVV, parol so'rash; shoshiltirish;
+   yolg'on yutuq; oldindan pul; shubhali domen; shoshilinch kuryer;
+   “kafolatlangan daromad” kabi belgilar.
+4. Result har topilgan indikator uchun: ibora/kontekst -> sabab -> tavsiya;
+   manbasi tekshirilgan bo'lsa rasmiy havola, aks holda “umumiy maslahat”.
+5. Natija: “Shubhali belgilar bor / Hozircha belgi topilmadi /
+   Yetarli ma'lumot yo'q”. 2-holat “xavfsiz” emas.
+6. “Dalilga saqlash”, “Murojaatga o'tish”, “Boshqa xabar tekshirish” ishlasin.
+7. Hech qanday kiritilgan zararli HTML bajarilmasin.
+
+TEST: tab switching, file reject, QR decode, empty input, URL parse,
+rule hits, no-indicator disclaimer, IndexedDB case save, refresh persist.
+
+==========================================================================
+09. /HOLATLAR — KATALOGNING HAR BIR DETALI
+==========================================================================
+Header: “10 ta muammo — 10 ta yechim yo'li”. Kichik intro va search.
+Top toolbar: search (title/description), filter by actor (xaridor/sotuvchi/hamma),
+category (chek, savdo, xabar, QR, kuryer, qaytarish, ish/invest), sort
+(ommabop degan uydirma o'rniga default order/alphabetic).
+Grid responsive 3/2/1 columns, icons yagona line style.
+
+KARTA QISMLARI: icon, holat nomi, 2 qator izoh, mos foydalanuvchi,
+“Nimani tekshirasiz?”, CTA “Batafsil” va “Yangi ish”. Ikkinchisi case wizardga
+scenario preselected bilan o'tsin.
+Search no results -> foydali reset; filter clear ishlasin.
+Card titles o'zgarganda admin katalog bilan shu brauzerda sinxron.
+“Arxivlandi” holati public kartalarda ko'rinmasin, lekin mavjud case buzilmasin.
+
+==========================================================================
+10. /HOLATLAR/[SLUG] — 10 TA MUSTAQIL ANIQLANGAN FOYDALANISH YO'LI
+==========================================================================
+BARCHA DETAIL PAGE TEMPLATE:
+- breadcrumb, icon + title + problem brief;
+- “Qanday xavf/huquqiy muammo?”, “Nimani bilamiz?”, “Nimani bilmaymiz?”;
+- muhim, optional inputlar; evidence checklist; safe next steps;
+- test qila oladigan amaliy action; “Ish ochish” and “Tekshiruv markaziga o'tish”;
+- scenario-specific empty/error cases and demo sample with DEMO label;
+- qayd holatlariga common case model bilan bog'lanish.
+
+01 SOXTA TO'LOV CHEKI [soxta-chek] — actor SOTUVCHI:
+  Input: chek JPG/PNG, summa UZS, sana/vaqt, ID, qabul qiluvchi; qo'lda
+  bankdan ko'rilgan kirim summa/vaqt; to'lovni HAQIQATDA tasdiqlash YO'Q.
+  Check: maydon mosligi, etishmayotgan maydon, vaqt farqi, mos emas/aniq emas.
+  Evidence: asl chek, xaridor bilan chat, o'z bank hisobi faktlarini qo'lda.
+  Next: mahsulot topshirishdan oldin rasmiy ilovada kirimni tekshirish.
+  CTA: Tekshiruv -> Dalil papkasi -> PDF. “Chek soxta” emas.
+
+02 SOXTA INTERNET-DO'KON [soxta-dokon] — actor XARIDOR:
+  Input: URL, sotuvchi nomi, aloqa yo'li, oldindan to'lov sharti,
+  saytga tegishli ko'rilgan xabarlar (optional).
+  Check: hostname, subdomain, URL indikatorlari, shoshiltirish belgisi;
+  domen reputatsiyasini API bo'lmasa tasdiqlama.
+  Evidence: e'lon/URL screenshot, sotuvchi bilan chat, narx/shartlar.
+  Next: mustaqil tekshirish, karta ma'lumotini bermaslik, to'lovni shoshirmaslik.
+
+03 PUL TO'LANDI, MAHSULOT KELMADI [mahsulot-kelmadi]:
+  Input: mahsulot nomi, sotuvchi nomi/kanali, buyurtma sanasi, summa,
+  va'da qilingan yetkazish sanasi, oxirgi yozishma, yetkazish holati.
+  Result: voqealar timeline, “qaysi fakt/dalil yetishmayapti” checklist.
+  Evidence: to'lov tasdiqlovi, chat, sotuvchining va'dasi, tracking bo'lsa.
+  Next: sotuvchiga yozma murojaat, zaruratda rasmiy tashkilotga murojaat.
+
+04 TELEGRAM / INSTAGRAM FIRIBGARLIGI [ijtimoiy-tarmoq]:
+  Input: platforma, nusxalangan xabar, buyurtma sharti, talab qilingan
+  ma'lumotlar, hisob qayd nomi (sensitive optional).
+  Check: OTP, shoshiltirish, pul yuborish bosimi, yangi havola, va'dalar.
+  Evidence: chat screenshot, vaqt, tegishli profil info.
+  Next: shubhali harakatni to'xtatish, akkaunt maxfiyligini saqlash.
+
+05 SOXTA BANK XABARI [soxta-bank-xabari]:
+  Input: xabar matni, yuboruvchi turi, qanday kod/ma'lumot so'ralgan.
+  Check: OTP/PIN/CVV/parol; “bank xodimi” ko'rinishi; link.
+  Next: OTP bermaslik; faqat bankning o'z rasmiy ilovasi/call markazi bilan
+  foydalanuvchining o'zi bog'lanishi; favqulodda yordam sahifasi.
+
+06 XAVFLI QR-KOD [qr-kod]:
+  Input: QR rasm PNG/JPG.
+  Check: brauzer ichida QR decode, raw content/URL parser, risk indikatorlari.
+  Next: QR grafikasining dizayni xavfsizlikni isbotlamaydi; havolani
+  avtomatik ochma; tekshirilmagan domen ogohlantirish bilan plain-text.
+  Evidence: QR rasmi, ko'rilgan joy/time if volunteered.
+
+07 SOXTA YETKAZIB BERISH XABARI [kuryer-xabari]:
+  Input: message, kuryer da'vosi, link, oldindan qo'shimcha to'lov.
+  Check: noodatiy domen, OTP talab, vaqt bosimi, aloqa nomuvofiqligi.
+  Next: faqat asl buyurtma ichidagi rasmiy kuzatish orqali tekshirish.
+
+08 BOSHQA YOKI SIFATSIZ MAHSULOT [sifatsiz-mahsulot]:
+  Input: buyurtma tavsifi, kelgan mahsulot tavsifi, kelgan sana, farqlar.
+  Compare: ikki ustun — e'londa va amalda; foydalanuvchi tasdiqlagan faktlar.
+  Evidence: buyurtma skrinshot, kelgan mahsulot rasmi, yozishmalar.
+  Next: sotuvchi bilan yozma aloqa va rasmiy murojaat qoralamasi.
+
+09 PULNI QAYTARISHMAYAPTI [refund-muammo]:
+  Input: xarid sanasi, qaytarishni so'ragan sana, to'lov turi,
+  qaytarishga berilgan va'da, summa, javoblar.
+  Result: vaqt ketma-ketligi, yetishmayotgan dalillar, draft talab.
+  Next: platforma va sotuvchi rasmiy kanallaridan murojaat.
+
+10 SOXTA INVESTITSIYA YOKI ISH [soxta-taklif]:
+  Input: taklif matni, kimdan kelgan, oldindan to'lov/ma'lumot so'rovi.
+  Check: “kafolatlangan foyda”, oldindan pul, pasport, karta ma'lumotlari,
+  shoshiltirish indikatorlari.
+  Next: pul/ma'lumot bermasdan mustaqil tekshirish; moliyaviy maslahat YO'Q.
+
+Har scenario uchun kamida 1 valid va 1 invalid test, i18n/language safety,
+formdan case wizardga ma'lumot uzatilishi, common case details ishlashi SHART.
+
+==========================================================================
+11. /DALILLAR — FOYDALANUVCHINING LOKAL ISHLAR MARKAZI
+==========================================================================
+HEADER: “Dalillarim” + “Yangi ish” primary, “Eksport” secondary,
+“Import” tertiary, “Barchasini o'chirish” destructive in menu.
+Stat summary: jami local ish, jarayonda, murojaatga tayyor, yopilgan — faqat
+SHU BRAUZER local data. Uydirma real user counts YO'Q.
+
+FILTER BAR: title/seller search, category dropdown, status dropdown,
+created/updated sort, clear filters, card/list mode (optional).
+Case card/table row: title, holat, buyer/seller, updatedAt, status text+icon,
+attachments count, CTA “Ochish” and context menu “Tahrirlash / Eksport /
+O'chirish”. Hech biri inert emas.
+
+EMPTY: “Hali ish yo'q. Muammoingizni qayd etishdan boshlang” -> /dalillar/yangi.
+DELETE: confirm modal + nomi va qayta tiklab bo'lmasligi haqida eslatma.
+EXPORT: case & attachments blob bilan ma'lumotlar backup format (browser
+imkoniyatlariga qarab JSON+base64 yoki ZIP), shaxsiy ma'lumot borligini ayt.
+IMPORT: schema validation, versioning, conflicting id policy, safe confirmation;
+zararli kontentni HTML sifatida ko'rsatmasin.
+WIPE ALL: double confirmation, IndexedDB actually clear, UI reset.
+REFRESH: saqlangan case o'z joyida qolishi shart.
+
+==========================================================================
+12. /DALILLAR/YANGI — STEP-BY-STEP WIZARD
+==========================================================================
+4 bosqichli stepper, mobile-friendly sticky footer with next/back/save draft.
+STEP 1 — Vaziyat: xaridorman/sotuvchiman; 10 holatdan biri; ish sarlavhasi.
+STEP 2 — Faktlar: voqea bayoni, mahsulot/taklif, summa+valyuta, sanalar,
+sotuvchi/aloqa haqida FAKT; optional maydonlar scenario asosida moslashsin.
+STEP 3 — Dalillar: fayl choose/drop, rasm/PDF preview, MIME/size, sanasi,
+manbasi (foydalanuvchi aytgan), izoh, discard; 0 dalil bo'lsa ham draft
+saqlash mumkin, lekin checklist “yetishmaydi” deb ko'rsatsin.
+STEP 4 — Tasdiqlash: foydalanuvchi kiritgan hamma ma'lumot summary;
+“o'zim kiritdim, noto'g'ri faktlarni to'g'rilay olaman” confirm; Save.
+
+VALIDATION: kerakli maydon, to'g'ri UZS summasi, sana formati; no silent fail.
+AUTOSAVE/UNSAVED warning, back bosganda ma'lumot yo'qolmasin.
+SUCCESS: yaratgan case ID bo'yicha /dalillar/[id]ga o'tsin.
+DRAFT: user istasa oxirigacha to'ldirmay qoralama saqlasin.
+
+==========================================================================
+13. /DALILLAR/[ID] — BITTA ISHNING PROFESSIONAL KARTASI
+==========================================================================
+Desktop: chap 8-column content, o'ng sticky 4-column summary; mobile stack.
+HEADER: breadcrumb, sarlavha, status dropdown, update timestamp, actions:
+“Tahrirlash”, “PDF”, “Eksport”, “O'chirish”.
+TAB 1 “Umumiy”: rol, scenario, voqea, summa, sanalar, sotuvchi,
+qanday faktlar tasdiqlangan / foydalanuvchi aytgan / tekshirilmagan.
+TAB 2 “Voqealar”: timeline ordered by date, Add/Edit/Delete event, event
+date, description, source, attachment link; timeline savolga javob beradi.
+TAB 3 “Dalillar”: upload, preview, rename label, file date, description,
+remove with confirm; asl binar faylni avtomatik tahrir qilma.
+TAB 4 “Tekshiruv qaydlari”: check type, rule findings, date, limitation,
+original input summary; hech qachon bank approval record deb atama.
+TAB 5 “Checklist”: scenario evidence needed, bor/yo'q, user complete check,
+qaysi joy yetishmayapti; “Murojaat tayyorlash” CTA.
+
+STATUS workflow: Qoralama -> Dalil yig'ilmoqda -> Murojaatga tayyor ->
+Yopilgan. Status changelog local auditda qayd etilsin.
+Editing: validatsiya, save/cancel; delete case confirmation.
+Missing ID: “Ish topilmadi” empty error -> /dalillar.
+Data created on another device not visible warning in help text.
+
+==========================================================================
+14. /MUROJAAT — HUJJAT QORALAMASI GENERATORI
+==========================================================================
+Hero: “Dalillardan tartibli murojaatgacha”. Bitta local case tanlash dropdown;
+case bo'lmasa “Yangi ish yaratish” CTA; active case preview.
+
+STEP A — FACT CHECK:
+- Voqea summary, sanalar, summa, dalillar, yetishmayotgan fact checklist.
+- Kiritilgan ma'lumotni tahrirlash linklari.
+- “Tizim huquqiy hukm chiqarmaydi” izohi.
+STEP B — ADDRESSEE:
+- Kimga (foydalanuvchi tanlaydi, ro'yxat faqat rasmiy verified manba bo'lsa);
+- Kimdan (ism/aloqa/region user kiritadi, local-only);
+- murojaat turi (shikoyat, qaytarish talabi, tushuntirish xati);
+- talab (foydalanuvchi so'zlari, qo'pol huquqiy hukm emas).
+STEP C — DRAFT:
+- Hujjat bo'limlari: kimga/kimdan, mavzu, holat bayoni, muhim sanalar,
+  ilovalar ro'yxati, foydalanuvchi talabi, sana/imzo;
+- “Foydalanuvchi aytgan fakt” va tizim yo'l-yo'riqlari aralashmasin;
+- textarea rich preview (safe), edit/safe save, confirm checkbox.
+STEP D — EXPORT:
+- PDF A4, margin 18-22mm, readable fonts, diacritics Uzbek Latin/Cyrillic,
+  multiple pages, numbered pages, long text wrapping; real-open test;
+- “Yuklab olish” va “Chop etish” ishlasin;
+- Foydalanuvchi mustaqil yuborishi uchun verified rasmiy linklar;
+- Demo example bo'lsa PDFda “NAMUNA” watermark ham bo'lsin.
+
+Never: PDFga uydirma konstitutsiya moddasi yozish, davlatga avtomatik yuborildi
+deyish, imzo qalbakilashtirish, foydalanuvchi roziligisiz yaratish.
+
+==========================================================================
+15. /QOLLANMA, /MANBALAR, /MAXFIYLIK, /BIZ-HAQIMIZDA, /404
+==========================================================================
+/QOLLANMA dizayn: topic sidebar/mobile accordion, qidiruv, maqola cards.
+Topics: “Bank ilovasida kirimni mustaqil tekshirish”, “OTP kodni bermang”,
+“Shubhali QRni qanday o'qish”, “Xarid dalillarini qanday saqlash”,
+“Pul yechilgan bo'lsa nima qilish”, “Rasmiy murojaat qoralamasi”.
+Har maqola: maqsad, aniq qadamlar, nima QILMASLIK kerak, manba bo'lsa sana,
+“Dalil yig'ish” CTA. Foydalanuvchi haqiqiy bankdan tez yordam olishi kerak
+bo'lsa rasmiy ilovasiga mustaqil kirishni ayt; telefon raqamini uydirma.
+FAQ accordion, deep link, search va admin local tahrir bilan sinxron.
+
+/MANBALAR: faqat verifikatsiya qilingan/tekshirilsin labeli bor manbalar,
+nomi, tashkilot, sana, lastChecked, URL; external link `rel=noopener`.
+Admin demo tahrirlari shu brauzerda yangilansin. Soxta 'rasmiy tasdiqlangan'
+bo'lmasin. No known source -> “Havola manbasi tekshirilmagan”.
+
+/MAXFIYLIK: local-first qanday ishlashi, cookie yo'qligi bo'lsa rostdan,
+ma'lumotni serverga yubormaslik, qaysi kutubxona xotiraga kirishi,
+local eksport/import, “Barcha dalillarimni o'chirish” destructive action,
+brauzer ma'lumoti o'chsa yo'qolishi, qurilmalararo sync yo'qligi,
+haqiqiy shaxsiy ma'lumotni ommaviy namoyish qilmaslik haqida aniq tushuntirish.
+Privacy policy amaldagi kod bilan mos bo'lsin; overclaim yo'q.
+
+/BIZ-HAQIMIZDA: Zakovat Hackaton ishtirokchisi tomonidan yaratilgan MVP,
+qanday muammo, foydalanish chegaralari, ko'zlangan rivojlanish,
+rsmiy bank/davlat hamkori emasligi. Jamoa ismlari foydalanuvchi bergan
+bo'lsa kirit, aks holda placeholder sifatida DEMO emas “kiritilishi kerak”.
+
+/404: foydali tekst “Bunday sahifa topilmadi”, bosh sahifa va holatlarga
+qaytish, route buzilmagan.
+
+==========================================================================
+16. RISK ENGINE — IZOHLI QOIDALAR, TESTLAR VA EHTIYOTKOR NATIJA
+==========================================================================
+Rule { id, scenarioIds[], title, matcherType, pattern/keywords,
+severity:info|caution|high, reason, advice, sourceId?, enabled, updatedAt }.
+Result { state:findings|no-findings|insufficient, findings[], inputsChecked[],
+limitations[], generatedAt, engineVersion }. Casega result snapshot bog'lash.
+
+Qoidalar pipeline: sanitize input -> normalize Uzbek Latin/Cyrillic where
+reasonable -> parse -> safe matchers -> annotated findings -> recommendations.
+Admin qoidasi malformed regex bo'lsa sayt crash emas; validation error.
+Rate limit client operation for excessive processing; giant text trim.
+
+SCORING: haqiqiy firibgarlik ehtimoli foizi chiqarmagin. Faqat
+“Aniqlangan belgilar: 3 ta” va “Ehtiyot darajasi: yuqori” kabi izohli signal.
+No finding = xavfsiz degani EMAS.
+
+MANBALAR: default education tips, ishonchli rasmiy link faqat tekshirilib
+qo'yilsa; admin “tekshirildi” belgilash haqiqiy verification API emas.
+
+TEST FIXTURES: original yoki sintetik (DEMO) misollar; 10+ sample;
+real user evidence if explicit permission only. Demo personal data fake bo'lsa
+ayni shu UI/testda NAMUNA degan label. Fake statistics as user insights YO'Q.
+
+==========================================================================
+17. LOKAL MA'LUMOTLAR MODELI, MIGRATSIYA VA MAXFIYLIK
+==========================================================================
+Data entities:
+Scenario: id, slug, titleUz, descriptionUz, icon, actor, category,
+questions[], evidenceChecklist[], nextSteps[], status, sortOrder, version.
+Case: id, ownerRole, scenarioId, title, status, description, amount?,
+currency='UZS', purchaseDate?, sellerName?, events[], attachments[],
+checklist[], observations[], drafts[], consent, createdAt, updatedAt.
+Attachment: id, caseId, fileName, mimeType, bytes, blob, createdAt,
+sourceDescription?, originalHash? (if calculated), displaySafeName.
+CaseEvent: id, caseId, date, title, description, attachmentIds[], sourceType.
+RiskRule: id, scenarioIds, matcher, severity, reason, advice, enabled, updatedAt.
+ComplaintDraft: id, caseId, recipient, sender, requestText, content, status,
+lastEditedAt, userApprovedAt?.
+LocalAudit: id, category, action, entityId, timestamp, beforeAfterSummary;
+DO NOT store private file contents in audit.
+Source: id, title, publisher, url, publishedAt?, checkedAt?, status.
+Guide: id, title, category, body, sources[], published.
+DemoSettings: key, value, updatedAt.
+
+SCHEMA VERSION: IndexedDB migration schema and version; backup version,
+invalid backup reject with human-readable reason; old export migration or safe
+unsupported error; user must consent before overwriting existing data.
+Data integrity: case attachments orphan cleanup, atomic operations where
+reasonable, renamed files safe, remove deletes blob, no silent data loss.
+No plaintext secret, OTP, CVV or bank login collected, ever.
+Set local storage warning and deletion options prominently.
+
+==========================================================================
+18. ADMIN PANEL — ALOHIDA, JIDDIY, PROFESSIONAL DIZAYN
+==========================================================================
+ROUTES:
+/admin                       Admin Dashboard (LOCAL DEMO)
+/admin/holatlar              10 scenario content CRUD
+/admin/qoidalar              Xavf indikatorlari CRUD
+/admin/test-lab              Rule Engine Test Laboratory
+/admin/shablonlar            Murojaat shablonlari CRUD
+/admin/qollanmalar           Maqola va FAQ CRUD
+/admin/manbalar              Rasmiy manbalar katalogi
+/admin/feedback              Local/demo feedback
+/admin/integratsiyalar       Integratsiyalar holati va kelajak roadmap
+/admin/sozlamalar            Lokal sozlamalar, eksport/import/reset
+/admin/audit                 Kontent/rule o'zgarishlari tarixi
+
+ADMIN SHELL:
+Desktop left sidebar 240-264px, icons + labels; collapsible; content
+max-width fluid; topbar breadcrumb/title + “LOCAL DEMO” badge + quick search;
+right top preview public, local-only disclaimer. Mobile drawer, backdrop,
+accessible open/close, no overflow. Sidebar active icon/text/purple stripe.
+Background #F7F8FC, cards white, tiny sparing gradient, clean tables,
+subtle dividers; separate consistent design from public hero.
+
+NAV: dashboard, Holatlar, Qoidalar, Test laboratoriyasi, Shablonlar,
+Qo'llanmalar, Manbalar, Feedback, Integratsiyalar, Sozlamalar, Audit.
+Har menu haqiqiy route + amaliy kontent. Inert placeholders YO'Q.
+Local-only demo ekanligi header/breadcrumb/README'da aniq yozilsin.
+
+==========================================================================
+19. /ADMIN — DASHBOARD ICHI
+==========================================================================
+KPI CARDS (faqat shu brauzerdagi fakt): local cases soni, active scenario,
+active risk rules, created demo drafts, last edit time; har biri real query.
+“Oxirgi 7 kun” chart: local event data bo'lsa ko'rsat, bo'lmasa “Hozir
+statistika uchun ma'lumot yo'q” — fake 10 000 foydalanuvchi YO'Q.
+
+RECENT ACTIVITY: LocalAudit'dan oxirgi 5-10 o'zgarish, sana, link details;
+No logs -> zero state. QUICK ACTIONS: holat qo'shish, risk qoida qo'shish,
+test xabar, manba qo'shish; har biri to'g'ri sahifada editor ochadi.
+“Sistem holati” card: Local IndexedDB OK/error, bank API connected=NO,
+AI API connected=NO, production admin auth=NO; haqiqiy signal.
+“Qanday ish ko'rsataman?” card: 3-min demo rejasi va local data warning.
+Admin dashboard PII ko'rinmasin.
+
+==========================================================================
+20. /ADMIN/HOLATLAR — KONTENTNI TO'LIQ BOSHQARISH
+==========================================================================
+LIST columns: nomi, slug, auditoriya, kategoriya, holat active/archived,
+so'nggi tahrir, actions edit/duplicate/archive/restore. Search/filter/sort,
+pagination yoki small dataset uchun responsive list. Add button working.
+
+EDITOR fields: titleUz required, shortDesc max 180 chars, fullDesc,
+slug unique/validated, icon from whitelist, target actor, category,
+questions[] repeater, requiredEvidence[] repeater, nextSteps[] repeater,
+status active/archived, sortOrder. Add/remove/reorder controls.
+
+SAVE: Zod validation -> IndexedDB -> success toast -> public /holatlar
+shu brauzerda yangilansin -> refreshdan keyin saqlansin.
+ARCHIVE: public ro'yxatdan yashir, eski case references saqla; restore.
+DELETE default scenarios uchun permanent delete o'rniga archive; reset
+“Restore default scenarios” bilan confirm.
+VIEW PREVIEW: o'ng pane yoki detail preview, mobile overlay; demo marker.
+
+==========================================================================
+21. /ADMIN/QOIDALAR — RISK RULE ENGINE'NI BOSHQARISH
+==========================================================================
+LIST: nom, scenario, severity, pattern type, enabled, updatedAt, test count.
+FILTER: severity/enabled/scenario; search; add/export/reset.
+
+RULE EDITOR:
+- id auto; nom; scenarioIds multiselect; matcherType keyword/contains/regex
+  (regex faqat safe limited va validatsiya bilan), pattern/keywords;
+- severity info/caution/high; nima topildi; sabab; recommended action;
+- optional sourceId, enabled toggle, priority, last edit.
+- “Regex sinovini bajarish” sample input, matched span ko'rinadi,
+  juda ko'p ishlashdan protection.
+
+SAVE: rule change public analyzer natijasini shu brauzerda o'zgartirishi
+shart. Bitta bug/unhandled regex butun risk engine'ni yiqitmasin.
+Delete/disable/restore defaults confirm. Rule import schema validate.
+Har edit LocalAuditga PII'siz yozilsin.
+
+==========================================================================
+22. /ADMIN/TEST-LAB — HAQIQIY TEST USTAXONASI
+==========================================================================
+TOP controls: scenario select, sample test select, input textarea, “Tekshir”,
+“Qoidalarni qayta yukla”, “Yangi test saqla” (local) va “Barchasini o'tkaz”.
+RESULT layout: matched rules, snippets, severity icons, reason, recommendations,
+engineVersion, time, known demo limitation. Matnlarni PII'siz ko'rsat.
+
+SYNTHETIC TEST CASES:
+- OTP so'ralgan xabar -> high warning;
+- oddiy xavfsiz ko'rinadigan xabar -> “indikator yo'q, kafolat emas”;
+- qr plain text -> URL deb xato belgilamaslik;
+- short URL suspicious marker -> caution, reputation unverified;
+- mismatched receipt fields -> compare mismatch, no bank confirmation;
+- empty malformed input -> validation;
+- Unicode Uzbek/Russian; very long input.
+
+“PASS/FAIL” faqat kutilgan shart real bajarilgan testda; “NOT RUN” emas
+natija sifatida yashirin ko'rsatma. Test laboratory uydirma real bank
+statistikasi emas. Unit tests bilan bir xil engine chaqirilsin.
+
+==========================================================================
+23. /ADMIN/SHABLONLAR — RASMIY HUJJAT QORALAMALARI
+==========================================================================
+LIST: nom, turi (shikoyat/refund/umumiy), status, lastEdit.
+EDITOR: template title, type, internal version, intro/closing text,
+allowed placeholder whitelist: {{senderName}}, {{recipient}}, {{caseTitle}},
+{{eventTimeline}}, {{amount}}, {{evidenceList}}, {{requestText}};
+requiredFields[], optionalFields[], notes, source link optional.
+
+PREVIEW: synthetic “NAMUNA” case, placeholders replaced by escaped content;
+unknown placeholder -> clear warning, never raw template code execution.
+SAVE: user-facing /murojaat draft template same-browser sync; version audit.
+No auto-generated fake law clauses, no counterfeit official heading/seal.
+Default template delete -> archive/restore. Unicode tested PDF.
+
+==========================================================================
+24. /ADMIN/QOLLANMALAR — MAQOLALAR VA FAQ
+==========================================================================
+LIST view cards/table, category, publish/unpublish, last updated.
+EDITOR: title, slug, excerpt, body in safe markdown/plain text (sanitized),
+category, related scenario, action CTA, sources IDs, status, order.
+FAQ editor: question/answer, order, publish switch.
+SAVE: public /qollanma shu brauzerda darhol yangilansin; mobile view preview.
+No hallucinated legal or bank facts. Changed guide audit record.
+
+==========================================================================
+25. /ADMIN/MANBALAR — ISHONCHLI HAVOLALAR
+==========================================================================
+LIST: publisher, title, URL, published date, checked date, verification
+state [not-checked, reviewed], category; sorting/filter.
+EDITOR: title, organization, URL https validation, date, related rule/guide,
+why relevant, checkedAt?; source add/edit/disable. Link test imkoniyati
+bo'lmasa “Ochib tekshirib bo'lmadi” state. Mark reviewed faqat haqiqatan
+manbani tekshirgan admin actiondan keyin. Demo local approval real gov
+endorsement emas. Public manbalar sahifasida state ko'rinsin.
+
+==========================================================================
+26. /ADMIN/FEEDBACK — LOCAL DEMO FEEDBACK
+==========================================================================
+Haqiqiy sayt bo'ylab global user feedback yig'ilmaydi, chunki backend yo'q.
+Public page'da “Fikr bildirish” qo'shsa, local-only ekani oldindan aytilsin.
+Feedback fields: category (UX/bug/feature), message, createdAt,
+optional anonymous flag; shaxsiy kontaktni default so'rama.
+ADMIN view: local feedback count, filters, open/resolved status, reply draft
+(no email send), delete/resolve actions; empty state, export.
+Demo seed bo'lsa DEMO badge; boshqa qurilmalarning feedbacki ko'rinmaydi.
+
+==========================================================================
+27. /ADMIN/INTEGRATSIYALAR — HOZIRGI HOLAT + KELAJAK
+==========================================================================
+Bu sahifa haqiqiy ishlaydigan integratsiya bor degan ILLY UZIYA bermasin.
+Har bir integration uchun: Name, Purpose, Status, Requirements, Safety,
+“Docs” faqat verified URL mavjud bo'lsa. Status labels:
+[ACTIVE/WORKING], [LOCAL], [NOT CONNECTED], [PLANNED] faqat real holat.
+
+A. LOCAL IndexedDB: ACTIVE (browser feature available) -> case/evidence.
+B. PDF generator: ACTIVE faqat testdan o'tsa -> document export.
+C. QR decoder: ACTIVE faqat decode ishlasa -> parsed text/URL.
+D. OCR: LOCAL OPTIONAL yoki NOT CONNECTED -> screenshot text extraction;
+   chek bank tasdig'i emas.
+E. LLM provider (optional): NOT CONNECTED — kalit/consent yo'q;
+   UI mislead AI claims qilmang.
+F. Bank / NBU / UZCARD / HUMO / Click / Payme / Uzum: PLANNED,
+   hozir to'lovni bankdan tekshirish YO'Q.
+G. Supabase Auth + Postgres/Storage: PLANNED, real users admin yo'q.
+H. Email/SMS notification: PLANNED, real yuborish YO'Q.
+I. Vercel deploy: status only from actual deploy result.
+
+Bank merchant integratsiyasi keyin faqat quyidagilar bo'lganda mumkin:
+1) tegishli bank/provider bilan rasmiy bitim va ruxsat;
+2) providerning to'g'ri, versiyalangan merchant docs/API;
+3) server-side credentials (hech qachon public JS emas);
+4) merchantga tegishli tranzaksiyalar scope; istalgan shaxs chekini emas;
+5) webhook signature verification, replay/idempotency, timeout/retry;
+6) transaction ID, order amount, currency, recipient va status serverda
+   ruxsatli endpoint bilan matching; DB audit & least privilege;
+7) bank kartasining to'liq raqami/CVV/OTP/parolni saqlamaslik;
+8) sandbox -> test -> security review -> production;
+9) provider ruxsati bo'lmasa avtomatik verification tugmasini chiqarma.
+
+Kelajak UI mock uchun “Rasmiy hamkor” label va bank logolari YO'Q.
+“Bank integratsiyasi — kelajak rejasida” yumshoq, aniq matn.
+
+==========================================================================
+28. /ADMIN/SOZLAMALAR — CHINAKAM ISHLAYDIGAN LOCAL ACTIONS
+==========================================================================
+Sections:
+A) Ilova holati: build version, local storage availability, feature flags;
+B) Ko'rinish: compact cards variant (agar real ishlasa), animatsiyani
+   kamaytirish toggle, system theme preference optional;
+C) Saqlash: local DB backup export, import schema validation, imported counts;
+D) Reset: default catalog/rules/FAQ qaytarish, cases to'liq o'chirish,
+   “hammasini reset” alohida destructive confirmation;
+E) Privacy: storage explanation, user data wipe, cookie policy true;
+F) Integration states: /admin/integratsiyalar link, secrets input YO'Q;
+G) Hackathon demo mode: namuna data seed/reset, ALWAYS DEMO labels.
+
+Settings tugmalari server bo'lmasa global foydalanuvchi ma'lumotini
+boshqarayotgandek ko'rinmasin. Refreshdan keyin state saqlansin.
+
+==========================================================================
+29. /ADMIN/AUDIT — LOKAL O'ZGARISHLAR TARIXI
+==========================================================================
+TABLE: date/time, entityType, action create/update/archive/restore/delete,
+entity ID, summary, revert (agar real version restore mumkin bo'lsa).
+Filters by date/entity/action, search, export local log, clear confirm.
+Audit local-only, haqiqiy server audit yoki regulatory evidence emas.
+Maxfiy case/fayl body, OTP, card numbers logga yozilmasin.
+
+==========================================================================
+30. INTEGRATSIYA VA SECURITY MODELLARI — HAR QANDAY PROVIDERGA ADAPTER
+==========================================================================
+Interface modules (future adapters, no fake integration):
+PaymentVerificationProvider.verifyMerchantPayment(orderId, transactionRef):
+  result=CONFIRMED|NOT_FOUND|PENDING|ERROR; only authorized merchant scope.
+LocalReceiptComparer.compare(userReceiptFields, userBankAppFields):
+  result=MATCH|MISMATCH|UNKNOWN; NO BANK CONFIRMATION.
+OcrProvider.extractText(file): browser local; result text + confidence note.
+RiskAnalyzer.analyze(input): rule findings + limitation.
+DraftGenerator.create(case, template): local draft + preview + PDF.
+DataRepository cases/evidence/rules/templates/guides: local IndexedDB.
+CloudRepository (future): gated auth + RLS, NOT ENABLED.
+
+API SECURITY for future:
+- environment vars server-side only; no public tokens;
+- CORS restrict origins, server-side auth, RBAC, RLS, rate limits;
+- input schema validation, content-type checks, upload quotas;
+- SSRF blocking (don't fetch arbitrary user-submitted URLs);
+- XSS/HTML injection guard, safe markdown;
+- CSRF where cookies, session rotation, secure cookies;
+- logs only non-sensitive metadata; user deletion path;
+- privacy review, explicit consent for sending documents to AI.
+
+No person can verify random receipt by public bank endpoint; don't claim that.
+No QR photo AI “fake” probability; decode CONTENT, then parse URL safely.
+Don't fabricate browser screenshots, tests or partner approvals.
+
+==========================================================================
+31. PROFESSIONAL UX COPY VA ERROR MESSAGES
+==========================================================================
+Agar bank backend yo'q: “Bankdan tasdiq olinmadi. To'lovni bankning
+rasmiy ilovasida yoki hisobvarag'ingizda mustaqil tekshiring.”
+Agar input signs found: “Quyidagi shubhali belgilar topildi. Bu holatni
+to'liq tasdiqlovchi xulosa emas.”
+Agar no signs: “Ko'rib chiqilgan matnda belgi topilmadi. Bu xavfsizlik
+kafolati emas.”
+Agar QR faqat matn: “QR ichida URL emas, matn mavjud.”
+Agar OCR xato: “Rasmdagi matnni avtomatik o'qib bo'lmadi. Ma'lumotlarni
+qo'lda to'ldirishingiz mumkin.”
+Agar storage unavailable: “Brauzeringiz ma'lumotni saqlay olmayapti.
+Eksport qilish imkoniyatini tekshiring yoki boshqa brauzerdan foydalaning.”
+Agar sensitive attachments: “Shaxsiy ma'lumotlarni ulashishdan oldin
+ruxsat va maxfiylikni tekshiring.”
+Agar case missing: “Ish topilmadi. Ehtimol, bu boshqa qurilmada saqlangan.”
+Agar URL unverified: “Sayt obro'si tashqi manba bilan tekshirilmagan.”
+Agar admin demo: “Bu panel faqat shu brauzerdagi demo kontentni boshqaradi.”
+
+Har yerda rasmiy/manbali va qoidaviy natijalar vizual alohida ajratilsin.
+Risk status text+icon, faqat qizil/yashil bilan emas. Success toast faqat
+haqiqiy persistence successdan keyin.
+
+==========================================================================
+32. TESTLAR — YOZILMAGAN TEST EMAS, HAQIQATDA BAJARILGAN TEST
+==========================================================================
+PACKAGE SCRIPTS (mos keladigan bo'lsa): npm run lint, npm run typecheck,
+npm run test, npm run build, npm run test:e2e.
+
+PUBLIC E2E:
+T01 homepage routes & mobile drawer; semua CTA.
+T02 persona toggle; 10 kartadan deep link.
+T03 chek: upload -> preview -> manual data -> compare -> local case.
+T04 chek OCR optional fallback, never fake bank confirmed.
+T05 URL parser: valid/invalid, no malicious fetch.
+T06 QR test image: decode, never auto-open.
+T07 message sample: finding -> reason -> safe advice.
+T08 every 10 scenario: valid submit -> saved case.
+T09 case wizard -> refresh -> list -> detail -> timeline.
+T10 case edit/delete, attachments add/remove, checklist.
+T11 export/import backup, corrupt format rejection, full wipe.
+T12 complaint: incomplete alert -> editable draft -> confirm -> PDF.
+T13 PDF real open, Uzbek o‘/g‘ and multi-page checked.
+T14 docs/how-to/privacy links, not-found route.
+T15 no console error and hydration mismatch, no broken assets.
+
+ADMIN E2E:
+A01 admin route “LOCAL DEMO” clearly.
+A02 dashboard shows real local counts/empty states.
+A03 scenario add/edit/archive -> public same browser update -> refresh.
+A04 rule add/edit/disable -> test lab output and public analyzer change.
+A05 template edit -> complaint draft output update.
+A06 guide/FAQ edit -> public guide update.
+A07 source add/edit -> public sources update, checked state honest.
+A08 feedback local create -> admin list -> resolve/delete.
+A09 settings backup/reset, dialogs and state persistence.
+A10 audit captures changes without sensitive content.
+A11 integrations report NOT CONNECTED when not connected.
+
+QUALITY:
+Q01 320/375/390/430/768/1024/1440 px screenshots or browser tests.
+Q02 no horizontal scroll, no clipped modal, no mobile toolbar obstruction.
+Q03 keyboard nav, focus, error labels, accessible Dialog, reduced motion.
+Q04 performance: lazy OCR/PDF bundle, no huge hero image, sensible image assets.
+Q05 Lighthouse if available: performance/accessibility/SEO goal 90+, but real
+    measurement only; if unavailable say NOT MEASURED.
+Q06 code typecheck/build/lint/unit tests pass and errors fixed.
+Q07 secrets absent in git and client bundle, no fake bank status/official logo.
+Q08 Git branches and commit SHA real, Vercel URL only if actually deployed.
+Q09 user files never silently uploaded to server/3rd party in default MVP.
+Q10 3-minute judge demo (no real personal data) tested start-to-end.
+
+Har test uchun: ID | expected | actual | method | evidence path | PASS/FAIL/BLOCKED/
+NOT RUN | fix. FAIL va NOT RUN farqi ko'rinsin; UI screenshot faqat real bor bo'lsa.
+
+==========================================================================
+33. TEST DATA VA DEMO STORY — ORIGINAL, HALOL
+==========================================================================
+Default 10 scenarios, 10-20 synthetic rule sample texts; ba'zi receipt
+images FAQAT demo artifact va ustida “NAMUNA” ko'rinadigan yozuv; asl bank
+ko'rinishini to'liq qalbakilashtirma, rasmiy logolar, ishonarli tranzaksiya
+qaydlarini yasama. Demo receipt = general sample, no real brand.
+
+Judge demo 1: “Men sotuvchiman” -> chek screenshot -> summa/sana qo'lda ->
+bank ilovasini shaxsan ko'rmagan (not checked) -> ogohlantirish ->
+case save -> refresh -> evidence checklist -> PDF. Nima uchun mahsulotni
+topshirmaslik kerakligini ham tushuntirish.
+Judge demo 2: “Men xaridorman” -> mahsulot kelmagan -> buyer timeline ->
+chek/chat evidence -> draft -> PDF.
+Judge demo 3: QR -> browser decode -> dangerous URL not auto-open;
+or message -> shubhali belgilar. Admin demo qoida o'zgartiradi -> result changes.
+
+“3 haqiqiy intervyu” uchun faqat xolis savol SHABLONI tayyorlash mumkin.
+Respondent o'rniga sun'iy javob YO'Q. Bank ma'lumotlari ham to'qilmaydi.
+
+==========================================================================
+34. TAYYOR HUJJATLAR — REPO ICHIDA
+==========================================================================
+README.md — user guide, stack, run/test/deploy, public/admin routes, limitations.
+.env.example — placeholder only, secrets yo'q.
+docs/ARCHITECTURE.md — dataflow, local storage, future auth and merchant API.
+docs/UX_DESIGN_SYSTEM.md — colors, type, spacing, responsive, components.
+docs/SITE_MAP.md — route -> key actions -> storage -> tests map.
+docs/SCENARIO_MATRIX.md — 10 scenario fields / actions / test IDs.
+docs/INTEGRATION_MATRIX.md — actual state, future prerequisites, no overclaim.
+docs/SECURITY_AND_PRIVACY.md — threat model, OCR, QR, local-only, PII.
+docs/ACCEPTANCE_MATRIX.md — each feature PASS/FAIL/BLOCKED/NOT RUN + evidence.
+docs/PROGRESS.md — phases, blockers, next steps, commands run.
+docs/DEPLOYMENT.md — real Vercel prep and verification, env handling.
+docs/MVP_PASSPORT_DRAFT.md — official formga moslashadigan real features.
+docs/CANVAS_DRAFT.md — true facts user fills, unverifiable placeholders.
+docs/INTERVIEW_QUESTIONS.md — 3 real interviews for buyers/sellers, consent,
+                             empty answers, never invent.
+docs/VIDEO_DEMO_SCRIPT.md — 2:45–3:15 min jamoa kadrda, demo route flow.
+docs/HACKATHON_SUBMISSION_CHECKLIST.md — kanvas, interviews, MVP passport,
+OTM confirmation PDF, video, repo history, public access, deadline conflict.
+FINAL_REPORT.md — in project root, factual audit and next steps.
+
+==========================================================================
+35. PHASED DELIVERY — AYNI TARTIBDA BAJAR
+==========================================================================
+F0. AUDIT: existing files, git status, Node/npm; plan, contracts, data types.
+F1. DESIGN: tokens, responsive shell, navbar, public hero, home, errors.
+F2. SCENARIO: registry 10 cases + /holatlar + /holatlar/[slug].
+F3. RISK: /tekshiruv 3 tabs, rule engine, receipt compare/manual, URL parser.
+F4. CASES: IndexedDB, local data CRUD, wizard, attachments, timeline,
+    import/export, privacy wipe.
+F5. COMPLAINT: /murojaat draft, previews and Unicode PDF, how-to/sources pages.
+F6. ADMIN: dashboard, 10 admin subpages local demo CRUD, same-browser sync;
+    test lab, integration matrix, settings, audit.
+F7. POLISH: QA accessibility, responsive, minimal animations, errors and empty.
+F8. TESTS: real test matrix, screenshots where possible, build/lint/typecheck.
+F9. DOCS: repo docs, honest MVP passport draft, video script, FINAL_REPORT.
+F10. GIT/DEPLOY: commit meaningful steps, push if authorized; Vercel only if
+     permission/credentials available. Report real URL if deployed.
+
+PRIORITY P0 — vaqtda eng muhimi:
+[ ] Home professional va har CTA ishlaydi;
+[ ] 10 holat catalog/detail va amaliy formalar;
+[ ] Chek/manual comparison + risk/message analyzer;
+[ ] IndexedDB ish yaratish/saqlash/tahrirlash/o'chirish;
+[ ] Dalil fayllari + timeline;
+[ ] PDF qoralama, Unicode;
+[ ] 375px + 1440px responsive va real build.
+
+PRIORITY P1 — P0 tugagach:
+[ ] QR decode;
+[ ] Local OCR/manual fallback;
+[ ] To'liq local admin CRUD + test lab + template sync;
+[ ] Import/export + enhanced test coverage.
+
+PRIORITY P2 — faqat vaqt ortsa:
+[ ] Real server auth/cloud sync;
+[ ] Payment merchant integration (alohida shartnoma/ruxsat);
+[ ] Third-party risk intelligence API (safe + consent + validation);
+[ ] Push/email, advanced animation, translations, premium graphs.
+
+P0 hali ishlamay turib P2ga o'tma. Bitta mukammal bosh-to-oxir oqim o'nlab
+ko'rinish uchungina mavjud tugmalardan muhimroq.
+
+==========================================================================
+36. QABUL QILISH / BIRTA SAHIFANI “TAYYOR” DEYISH SHARTLARI
+==========================================================================
+1. Route browserda ochiladi, refreshdan keyin ham ishlaydi.
+2. Undagi barcha visible actionlar haqiqiy vazifani bajaradi.
+3. Invalid input va error state aniq ko'rinadi.
+4. Ma'lumot o'zgarsa kutilgan joyda saqlanadi; refreshdan keyin qaytadi.
+5. Maxfiy ma'lumot serverga tasodifan ketmaydi.
+6. Telefon/tablet/desktop qulay; text overlap yo'q.
+7. Keyboard/focus ishlaydi, accessibility muammosi jiddiy emas.
+8. Bitta end-to-end yoki browser smoke test dalili bor.
+9. Qanday cheklov borligi foydalanuvchiga ko'rsatilgan.
+10. Docs/acceptance matrixda shu feature statusi va test natijasi bor.
+
+“Admin login”, “bank tekshirdi”, “AI tahlil qildi”, “100% xavfsiz” tugmasini
+faqat haqiqatan ishlayotgan, ruxsatli integratsiya mavjud bo'lgandagina qo'sh.
+
+==========================================================================
+37. HAR BIR FAYL VA SAHIFA UCHUN YAKUNIY HISOBOT MAJBURIY
+==========================================================================
+Ish oxirida FINAL_REPORT.md yarat va chatga o'zbekcha xulosa ber:
+1) Tayyor bo'lgan real funksiyalar va qaysilari demo;
+2) Repository final file tree, tech stack va dependency versiyalari;
+3) Public route -> menu -> ichki action -> status ro'yxati;
+4) Admin route -> CRUD/analytics -> real/demo -> status ro'yxati;
+5) 10 scenario bo'yicha ishlayotgan input/result/evidence flow;
+6) Receipt/OCR/QR/URL/message/risk/PDF haqiqiy status va cheklovlar;
+7) IndexedDB, backup/restore, local-only privacy qanday ishlaydi;
+8) Real test commands, output summary, PASS/FAIL/BLOCKED/NOT RUN;
+9) 320/375/390/768/1440 screenshot/test evidence (real bo'lsa);
+10) Security/a11y/performance o'lchovi haqiqiy bo'lsa, yo'q bo'lsa NOT MEASURED;
+11) Git branch, commit SHA, push statusi (real bo'lsa);
+12) Vercel URL deploy haqiqatan bo'lsa, bo'lmasa deploy qadamlar;
+13) Nimalar ishlamayapti, nima uchun, qanday keyin tugatiladi;
+14) Hackathon talablaridan qaysi hujjatlar qo'lda tayyorlanishi shart;
+15) 3 daqiqalik video uchun tekshirilgan 3 demo flow;
+16) AI coding assistant nomi va undan qanday foydalanilgani;
+17) Hakamga topshirishdan oldingi 15 bandlik final checklist.
+
+Alohida /docs/ACCEPTANCE_MATRIX.md: har visible route va button uchun
+FEATURE | ROUTE | INPUT | EXPECTED | ACTUAL | TEST | STATUS | EVIDENCE PATH.
+Bironta menu/chertish ishlamasa yozib qo'y, tushuntir, P0ni tuzat.
+
+==========================================================================
+38. BOSHLASH BUYRUG'I — ISHGA KIRISH
+==========================================================================
+Foydalanuvchi shu prompt bilan kod yaratishga RUXSAT BERDI. Ichki local
+kod, fayl, test yaratishni boshlagin. Maxfiy login, tashqi to'lov, haqiqiy
+bank/provider API va pullik xizmatlar uchun mustaqil ruxsat talab qilinadi.
+Alohida ruxsatsiz real bank/provider ulashga, real shaxsiy ma'lumotni
+jo'natishga, soxta bank cheki ishlab chiqishga, APIni chetlab o'tishga URINMA.
+
+1) Repo audit va TODOni chatga chiqar.
+2) Dizayn + P0 funksional oqimni birinchi yarat.
+3) Har fazani amalda sinab, xato bo'lsa tuzat.
+4) Barcha 10 scenario va admin demo shu brauzerda ishlasin.
+5) Vercel friendly build va real hakam demosini tayyorla.
+6) Documentation va FINAL_REPORTni halol yoz.
+7) Ish tugaganda chatda progress, haqiqiy test evidence, repo/deploy statusi,
+   keyingi qolgan ishlarni bir joyda ko'rsat.
+
+MUHIM OXIRGI E'LATMA: PROFESSIONAL = zo'r dizayn + haqiqiy jarayon +
+maxfiylik + tezlik + test + tushunarli hujjat + yolg'onsiz natija.

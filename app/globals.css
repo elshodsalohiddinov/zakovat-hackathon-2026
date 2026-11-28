@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #10162f;
+  --color-indigo: #25205a;
+  --color-primary: #7354f5;
+  --color-primary-dark: #5a3ee0;
+  --color-primary-soft: #a18bfa;
+  --color-tint: #f1eefe;
+  --color-bg: #f6f7fc;
+  --color-surface: #ffffff;
+  --color-ink: #18203d;
+  --color-muted: #64708b;
+  --color-line: #e7eaf2;
+  --color-success: #16845c;
+  --color-success-bg: #e8f6f0;
+  --color-warning: #aa741a;
+  --color-warning-bg: #fbf3e2;
+  --color-danger: #c24155;
+  --color-danger-bg: #fbecee;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --shadow-card: 0 1px 2px rgb(16 22 47 / 0.04), 0 8px 24px rgb(16 22 47 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(16 22 47 / 0.06), 0 14px 32px rgb(16 22 47 / 0.1);
+  --animate-fade-up: fade-up 0.3s ease-out both;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* iOS Safari kiritish maydoniga bosganda sahifani kattalashtirmasligi uchun */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+dialog::backdrop {
+  background: rgb(16 22 47 / 0.55);
+}
+
+.hero-bg {
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgb(115 84 245 / 0.55), transparent 60%),
+    radial-gradient(600px 380px at 0% 110%, rgb(161 139 250 / 0.25), transparent 60%),
+    linear-gradient(135deg, #10162f 0%, #25205a 60%, #3a2a8c 100%);
+}
+
+.card-pad {
+  padding: 1.25rem;
+}
+html[data-compact="true"] .card-pad {
+  padding: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+html[data-reduce-motion="true"] {
+  scroll-behavior: auto;
+}
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .print-area {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    white-space: pre-wrap;
+    font-size: 11pt;
+  }
+}
