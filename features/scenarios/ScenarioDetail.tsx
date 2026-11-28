@@ -2,13 +2,14 @@
 
 import { useParams } from "next/navigation";
 import { CircleHelp, ListChecks, Route, ShieldAlert, ShieldCheck } from "lucide-react";
-import { Badge, Breadcrumbs, ButtonLink, Callout, Card, Container, EmptyState } from "@/components/ui/basic";
+import { Badge, Breadcrumbs, ButtonLink, Callout, Card, Container, EmptyState, Skeleton } from "@/components/ui/basic";
 import { ScenarioIcon } from "@/components/layout/brand";
 import { ReceiptCheck } from "@/features/checks/ReceiptCheck";
 import { UrlQrCheck } from "@/features/checks/UrlQrCheck";
 import { MessageCheck } from "@/features/checks/MessageCheck";
 import { ScenarioForm } from "@/features/scenarios/ScenarioForm";
-import { useScenarios } from "@/lib/db/hooks";
+import { useScenarioRows } from "@/lib/db/hooks";
+import { DEFAULT_SCENARIOS } from "@/data/default-scenarios";
 import { ACTOR_LABEL, CATEGORY_LABEL } from "@/lib/format";
 
 const CHECK_TAB: Record<string, string> = { receipt: "chek", qr: "havola", url: "havola", message: "xabar", form: "xabar" };
@@ -28,8 +29,16 @@ function List({ items }: { items: string[] }) {
 
 export function ScenarioDetail() {
   const { slug } = useParams<{ slug: string }>();
-  const all = useScenarios(true);
-  const scenario = all.find((s) => s.slug === slug);
+  const rows = useScenarioRows();
+  const scenario = (rows ?? DEFAULT_SCENARIOS).find((s) => s.slug === slug);
+
+  if (!scenario && rows === undefined) {
+    return (
+      <Container className="py-10">
+        <Skeleton className="h-96" />
+      </Container>
+    );
+  }
 
   if (!scenario) {
     return (

@@ -16,6 +16,11 @@ export function useScenarios(includeArchived = false): Scenario[] {
   return includeArchived ? all : all.filter((s) => s.status === "active");
 }
 
+/** undefined = hali yuklanmoqda (admin qo'shgan holatlar uchun). */
+export function useScenarioRows(): Scenario[] | undefined {
+  return useLiveQuery(() => db.scenarios.orderBy("sortOrder").toArray().catch(() => DEFAULT_SCENARIOS), []);
+}
+
 export function useRules(): RiskRule[] {
   return useLiveQuery(() => db.rules.toArray().catch(() => DEFAULT_RULES), []) ?? DEFAULT_RULES;
 }
