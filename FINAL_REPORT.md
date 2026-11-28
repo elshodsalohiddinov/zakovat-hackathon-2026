@@ -15,6 +15,7 @@ Bu hujjatdagi barcha natijalar shu sanada haqiqatan bajarilgan buyruqlarga asosl
 | 10 ta holat | Har biri uchun forma yoki tekshiruv, voqealar ketma-ketligi, dalillar ro‘yxati, ishga saqlash |
 | Ishlar | 4 bosqichli usta (avtosaqlash bilan), dalil fayllari, voqealar, tekshiruv qaydlari, checklist, status tarixi, eksport/import, o‘chirish |
 | Murojaat | Xavfsiz shablonlar → tahrirlanadigan qoralama → foydalanuvchi tasdig‘i → A4 PDF (ko‘p sahifali, o‘zbek lotin va kirill, sahifa raqami) yoki chop etish |
+| Rang rejimlari | Avtomatik (qurilmaga ergashadi), Yorug‘, Qorong‘i. Ochiq sayt va admin uchun umumiy, oq «chaqnash» yo‘q, chop etishda doim yorug‘ (M01–M05) |
 | Kontent sahifalari | Qo‘llanma va FAQ, manbalar reestri, maxfiylik (ma’lumotni o‘chirish bilan), «Biz haqimizda» (lokal fikr formasi bilan), 404 |
 | Admin LOCAL DEMO (11 bo‘lim) | Katalog, qoidalar, shablonlar, qo‘llanmalar va manbalar CRUD. O‘zgarishlar shu brauzerdagi ochiq saytda darhol ko‘rinadi. Yana: test laboratoriyasi, fikrlar, integratsiyalar holati, sozlamalar, audit |
 
@@ -31,7 +32,7 @@ app/admin/…             11 ta admin marshrut
 components/{ui,layout,admin,cases,scenarios,common}
 features/{checks,scenarios,cases,complaints,content,home,admin-catalog,settings}
 lib/{db,rules,receipt,export,qr,security}, data/, types/
-tests/unit (3 fayl, 63 test), tests/e2e (5 spec, 41 test)
+tests/unit (3 fayl, 63 test), tests/e2e (6 spec, 46 test)
 docs/ (15 hujjat + evidence/), public/{fonts,demo}, scripts/
 ```
 
@@ -109,11 +110,11 @@ Barchasida to‘g‘ri kiritish ish sifatida saqlanadi, noto‘g‘ri kiritish r
 | `npm run typecheck` | PASS |
 | `npm test` | **63 / 63 PASS** |
 | `npm run build` | PASS (24 ta sahifa yaratildi) |
-| `npx playwright test` (Chrome) | **41 / 41 PASS** (5,0 daqiqa) |
+| `npx playwright test` (Chrome) | **46 / 46 PASS** (6,6 daqiqa) |
 
 Dalillar: `docs/evidence/{checks,unit-tests,e2e-results}.txt`.
 
-**E2E testlar topgan va tuzatilgan 6 ta xato:**
+**E2E testlar topgan va tuzatilgan 8 ta xato:**
 
 1. Ikki bosqichli tasdiq oynasida ikkinchi bosqich chiqmasdi.
 2. 320px kenglikda sahifa 16px kengayib ketardi.
@@ -121,6 +122,8 @@ Dalillar: `docs/evidence/{checks,unit-tests,e2e-results}.txt`.
 4. Favicon so‘rovi 404 qaytarardi.
 5. Arxivlangan holat bir lahza ko‘rinardi.
 6. Ish kartasidagi menyu amal bajarilgandan keyin ochiq qolardi.
+7. Yorug‘ rejimda sariq ogohlantirish matni kontrasti 3.64:1 edi (talab 4.5:1) — 4.89:1 ga ko‘tarildi.
+8. Mavzu tanlagichi kichik ekranda yashirilmasdi.
 
 ## 9. Responsive
 

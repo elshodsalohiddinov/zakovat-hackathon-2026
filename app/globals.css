@@ -3,10 +3,17 @@
 @theme {
   --color-navy: #10162f;
   --color-indigo: #25205a;
+  /* Fon sifatida ishlatiladigan "solid" ranglar ikkala rejimda bir xil — ular ustidagi oq matn kontrasti saqlanadi. */
   --color-primary: #7354f5;
-  --color-primary-dark: #5a3ee0;
+  --color-primary-hover: #5a3ee0;
   --color-primary-soft: #a18bfa;
+  --color-success-solid: #16845c;
+  --color-danger-solid: #c24155;
+  --color-danger-hover: #a93548;
+  /* Quyidagilar rejimga qarab almashadi (pastdagi [data-theme="dark"] ga qarang). */
+  --color-primary-dark: #5a3ee0; /* matn uchun */
   --color-tint: #f1eefe;
+  --color-tint-strong: #e6e0fd;
   --color-bg: #f6f7fc;
   --color-surface: #ffffff;
   --color-ink: #18203d;
@@ -14,10 +21,14 @@
   --color-line: #e7eaf2;
   --color-success: #16845c;
   --color-success-bg: #e8f6f0;
-  --color-warning: #aa741a;
+  --color-warning: #8f6112;
   --color-warning-bg: #fbf3e2;
   --color-danger: #c24155;
   --color-danger-bg: #fbecee;
+  --color-primary-line: #ddd5fc;
+  --color-success-line: #bfe5d4;
+  --color-warning-line: #ecd9ad;
+  --color-danger-line: #f0c5cc;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
   --shadow-card: 0 1px 2px rgb(16 22 47 / 0.04), 0 8px 24px rgb(16 22 47 / 0.06);
   --shadow-lift: 0 2px 4px rgb(16 22 47 / 0.06), 0 14px 32px rgb(16 22 47 / 0.1);
@@ -47,6 +58,43 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  color-scheme: light;
+}
+
+/* ---------- Qorong'i rejim (faqat ekranda; chop etishda hujjat doim yorug') ---------- */
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --color-primary-dark: #c4b5fd;
+    --color-tint: #231d4b;
+    --color-tint-strong: #2e2665;
+    --color-bg: #0b1020;
+    --color-surface: #141b2f;
+    --color-ink: #e6e9f5;
+    --color-muted: #9aa4bf;
+    --color-line: #283250;
+    --color-success: #4fd19e;
+    --color-success-bg: #0f2a22;
+    --color-warning: #e9b45a;
+    --color-warning-bg: #2c2311;
+    --color-danger: #f28b9b;
+    --color-danger-bg: #33161d;
+    --color-primary-line: #3b3277;
+    --color-success-line: #1e4d3c;
+    --color-warning-line: #574420;
+    --color-danger-line: #5e2733;
+  }
+  /* Binafsha rang tugma foni sifatida qoladi; qorong'i fonda MATN sifatida ochroq tusi ishlatiladi (kontrast ≥ 4.5:1). */
+  html[data-theme="dark"] .text-primary,
+  html[data-theme="dark"] .hover\:text-primary:hover {
+    color: var(--color-primary-soft);
+  }
+  html[data-theme="dark"] .hero-bg {
+    background:
+      radial-gradient(900px 420px at 85% -10%, rgb(115 84 245 / 0.4), transparent 60%),
+      radial-gradient(600px 380px at 0% 110%, rgb(161 139 250 / 0.18), transparent 60%),
+      linear-gradient(135deg, #070b17 0%, #171340 60%, #2a1f6b 100%);
+  }
 }
 
 body {

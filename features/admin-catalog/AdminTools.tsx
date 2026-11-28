@@ -9,6 +9,7 @@ import { Badge, Button, ButtonLink, Callout, Card, DemoBadge, EmptyState, Skelet
 import { Input, Select, Switch, Textarea } from "@/components/ui/form";
 import { ConfirmDialog, useToast } from "@/components/ui/overlay";
 import { AdminHeader, ResetButton } from "@/components/admin/EntityCrud";
+import { ThemeSwitcher } from "@/components/ui/ThemeSwitcher";
 import { ImportDialog, downloadBackup } from "@/components/cases/shared";
 import { ResultView } from "@/features/checks/ResultView";
 import { SCHEMA_VERSION, checkStorage, db, storageMessage } from "@/lib/db/db";
@@ -645,6 +646,9 @@ export function SettingsAdmin() {
 
         <Card>
           <h2 className="font-bold">B. Ko‘rinish</h2>
+          <p className="mt-3 mb-1.5 text-sm font-semibold">Rang rejimi</p>
+          <ThemeSwitcher variant="full" testId="theme-settings" />
+          <p className="mt-1.5 text-[13px] text-muted">«Avtomatik» qurilmangiz sozlamasiga ergashadi va u o‘zgarsa darhol almashadi. Tanlov shu brauzerda saqlanadi (ochiq sayt va admin uchun umumiy).</p>
           <div className="mt-2 divide-y divide-line" data-testid="appearance">
             <Switch label="Ixcham kartalar" checked={compact} onChange={(v) => toggle("compact", v, "Ixcham kartalar")} id="set-compact" />
             <Switch label="Animatsiyani kamaytirish" checked={reduce} onChange={(v) => toggle("reduceMotion", v, "Animatsiyani kamaytirish")} id="set-reduce" />

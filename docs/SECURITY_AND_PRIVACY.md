@@ -6,7 +6,7 @@
 |---|---|---|
 | Foydalanuvchi dalillari serverga sizib chiqishi | Server tomonda API yo‘q; barcha ishlov brauzerda. Fayllar IndexedDB'da Blob ko‘rinishida saqlanadi | T05 va T06 da tashqi so‘rovlar kuzatildi — bo‘sh |
 | Zararli havolani ochish yoki unga so‘rov yuborish (SSRF/phishing) | Havola va QR mazmuni faqat matn sifatida ko‘rsatiladi. `<a>`, `fetch`, `iframe` yo‘q. Nusxalashdan oldin tasdiq so‘raladi | T05, T06 (192.0.2.x ga so‘rov yo‘q, havola yo‘q) |
-| XSS: kiritilgan HTML bajarilishi | React matnni escape qiladi. `dangerouslySetInnerHTML` ishlatilmaydi. Qo‘llanma matni xavfsiz mini-parser orqali chiqariladi (`SafeText`) | T07: `<img onerror>` bajarilmadi |
+| XSS: kiritilgan HTML bajarilishi | React matnni escape qiladi. `dangerouslySetInnerHTML` faqat bitta joyda ishlatiladi: `app/layout.tsx` dagi o‘zgarmas mavzu skripti (`lib/theme.ts`). Unga foydalanuvchi matni tushmaydi. Qo‘llanma matni xavfsiz mini-parser orqali chiqariladi (`SafeText`) | T07: `<img onerror>` bajarilmadi |
 | Zararli fayl yuklanishi | Kengaytma, MIME va birinchi baytlar (magic bytes) tekshiriladi. Hajmi eng ko‘pi 8 MB. Faqat PNG, JPEG, WebP va PDF qabul qilinadi | T04 (.exe va soxta .png rad etildi), unit test |
 | Admin regex qoidasi sahifani osib qo‘yishi (ReDoS) | Uzunlik ≤ 200. Ichma-ich takrorlash, masalan `(a+)+`, rad etiladi. Noto‘g‘ri qoida o‘tkazib yuboriladi. Matn 5000 belgi bilan cheklangan | Unit testlar, A04 |
 | Shablon orqali kod bajarilishi | Faqat oq ro‘yxatdagi `{{...}}` o‘rinbosarlar ishlaydi. Almashtirish bir o‘tishda bajariladi, qo‘yilgan matn qayta ishlanmaydi | Unit testlar, A05 |

@@ -135,8 +135,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             data-testid="toast"
             className={cx(
               "pointer-events-auto flex max-w-md animate-fade-up items-start gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-lift",
-              t.kind === "success" && "border-[#bfe5d4] bg-success-bg text-success",
-              t.kind === "error" && "border-[#f0c5cc] bg-danger-bg text-danger",
+              t.kind === "success" && "border-success-line bg-success-bg text-success",
+              t.kind === "error" && "border-danger-line bg-danger-bg text-danger",
               t.kind === "info" && "border-line bg-surface text-ink",
             )}
           >
@@ -193,7 +193,7 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
             <span
               className={cx(
                 "grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold transition-colors duration-200",
-                state === "done" && "bg-success text-white",
+                state === "done" && "bg-success-solid text-white",
                 state === "current" && "bg-primary text-white",
                 state === "todo" && "bg-line text-muted",
               )}
@@ -201,7 +201,7 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
               {state === "done" ? <CircleCheck className="size-4" aria-hidden /> : i + 1}
             </span>
             <span className={cx("hidden truncate text-sm font-semibold sm:block", state === "todo" ? "text-muted" : "text-ink")}>{s}</span>
-            {i < steps.length - 1 && <span className={cx("h-0.5 flex-1 rounded transition-colors duration-200", i < current ? "bg-success" : "bg-line")} aria-hidden />}
+            {i < steps.length - 1 && <span className={cx("h-0.5 flex-1 rounded transition-colors duration-200", i < current ? "bg-success-solid" : "bg-line")} aria-hidden />}
           </li>
         );
       })}

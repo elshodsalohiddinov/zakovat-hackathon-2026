@@ -11,12 +11,43 @@ Ranglar `app/globals.css` faylida, `@theme` ichida belgilangan:
 | primary | #7354F5 | Asosiy tugmalar, faol holat |
 | primary-soft | #A18BFA | Urg‘ular |
 | tint | #F1EEFE | Faol menyu, ikonka foni |
-| bg | #F6F7FC | Sahifa foni |
-| surface | #FFFFFF | Kartalar |
-| ink | #18203D | Asosiy matn |
+| bg | #F6F7FC (qorong‘i: #0B1020) | Sahifa foni |
+| surface | #FFFFFF (qorong‘i: #141B2F) | Kartalar |
+| ink | #18203D (qorong‘i: #E6E9F5) | Asosiy matn |
 | muted | #64708B | Ikkinchi darajali matn |
 | line | #E7EAF2 | Chegaralar |
-| success / warning / danger | #16845C / #AA741A / #C24155 | Holat belgilari (har doim ikonka va matn bilan) |
+| success / warning / danger | #16845C / #8F6112 / #C24155 (qorong‘ida ochroq) | Holat belgilari (har doim ikonka va matn bilan) |
+
+## Rang rejimlari: Avtomatik, Yorug‘, Qorong‘i
+
+**Qanday ishlaydi:**
+- Tanlagich to‘rt joyda bor:
+  - ochiq sayt header’ida (640px dan katta ekranda);
+  - mobil menyuda;
+  - admin panelining yuqori qismida va mobil menyusida;
+  - `/admin/sozlamalar` → «Ko‘rinish» bo‘limida.
+- **Avtomatik** qurilmaning `prefers-color-scheme` sozlamasiga ergashadi va u o‘zgarsa, sahifa darhol almashadi. Bu standart rejim.
+- Tanlov `localStorage`da `dalilbox:theme` kaliti bilan saqlanadi. U ochiq sayt va admin uchun umumiy, boshqa oynalar bilan ham sinxronlanadi.
+- **Oq «chaqnash» yo‘q.** `<head>` ichidagi sinxron skript `<html data-theme>` ni sahifa chizilishidan oldin qo‘yadi (Next.js «Preventing flash before hydration» tavsiyasi). M02 testi buni JavaScript bundle’larini bloklab tekshiradi.
+- **Chop etish:** qorong‘i rejim faqat ekranda ishlaydi. Chop etilganda hujjat doim yorug‘ chiqadi (M04).
+
+**Rang tokenlari:**
+- Fon sifatida ishlatiladigan ranglar (`primary`, `success-solid`, `danger-solid`) ikkala rejimda bir xil, shuning uchun ustidagi oq matn kontrasti saqlanadi.
+- Matn va yengil fon ranglari rejimga qarab almashadi.
+- Qorong‘i fonda binafsha **havola matni** ochroq tusga (`primary-soft`) o‘tadi.
+
+**Kontrast (WCAG formulasi bilan hisoblangan):**
+
+| Juftlik | Yorug‘ | Qorong‘i |
+|---|---|---|
+| Asosiy matn / karta | 16.0 | 14.1 |
+| Ikkinchi matn | 4.64 | 6.87 |
+| Havola | 4.87 | 6.18 |
+| Ogohlantirish matni / foni | 4.89 (avval 3.64 edi — tuzatildi) | 8.22 |
+| Xato matni / foni | — | 7.02 |
+| Oq matn / asosiy tugma | 4.87 | 4.87 |
+
+Hammasi ≥ 4.5:1.
 
 ## Tipografiya
 

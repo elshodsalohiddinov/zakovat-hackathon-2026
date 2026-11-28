@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { ButtonLink, Container, cx } from "@/components/ui/basic";
 import { Logo } from "@/components/layout/brand";
+import { ThemeSwitcher } from "@/components/ui/ThemeSwitcher";
 
 const NAV = [
   { href: "/", label: "Bosh sahifa" },
@@ -64,6 +65,9 @@ function Header() {
         </nav>
         <div className="flex items-center gap-2">
           <span className="hidden sm:block">
+            <ThemeSwitcher testId="theme-header" />
+          </span>
+          <span className="hidden sm:block">
             <ButtonLink href="/tekshiruv" data-testid="header-cta">
               Tekshiruvni boshlash
             </ButtonLink>
@@ -101,6 +105,10 @@ function Header() {
                   </li>
                 );
               })}
+              <li className="pt-2">
+                <p className="mb-1.5 px-1 text-xs font-bold text-muted uppercase">Rang rejimi</p>
+                <ThemeSwitcher variant="full" testId="theme-mobile" />
+              </li>
               <li className="pt-1">
                 <ButtonLink href="/tekshiruv" className="w-full" onClick={() => setOpen(false)}>
                   Tekshiruvni boshlash

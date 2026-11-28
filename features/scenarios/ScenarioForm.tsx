@@ -184,7 +184,7 @@ export function ScenarioForm({ scenario }: { scenario: Scenario }) {
                   <p className="text-xs font-bold text-muted uppercase">E’londa (siz aytgan)</p>
                   <p className="mt-1 text-sm whitespace-pre-wrap">{values[promised.key]}</p>
                 </div>
-                <div className="rounded-xl border border-[#f0c5cc] bg-danger-bg p-3">
+                <div className="rounded-xl border border-danger-line bg-danger-bg p-3">
                   <p className="text-xs font-bold text-danger uppercase">Amalda (siz aytgan)</p>
                   <p className="mt-1 text-sm whitespace-pre-wrap">{values[actual.key]}</p>
                 </div>

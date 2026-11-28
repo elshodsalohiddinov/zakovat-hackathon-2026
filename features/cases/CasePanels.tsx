@@ -378,7 +378,7 @@ export function ChecklistPanel({ record, attachmentCount }: { record: CaseRecord
           </p>
         </div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={record.checklist.length} aria-valuenow={done} aria-label="Dalillar tayyorligi">
-          <div className="h-full rounded-full bg-success transition-all duration-200" style={{ width: `${record.checklist.length ? (done / record.checklist.length) * 100 : 0}%` }} />
+          <div className="h-full rounded-full bg-success-solid transition-all duration-200" style={{ width: `${record.checklist.length ? (done / record.checklist.length) * 100 : 0}%` }} />
         </div>
         {record.checklist.length === 0 ? (
           <p className="mt-3 text-sm text-muted">Ro‘yxat bo‘sh. Quyida o‘z bandingizni qo‘shing.</p>

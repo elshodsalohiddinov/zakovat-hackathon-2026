@@ -10,11 +10,11 @@ type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 type Size = "md" | "sm";
 
 const VARIANT: Record<Variant, string> = {
-  primary: "bg-primary text-white hover:bg-primary-dark shadow-sm",
-  secondary: "bg-tint text-primary-dark hover:bg-[#e6e0fd]",
+  primary: "bg-primary text-white hover:bg-primary-hover shadow-sm",
+  secondary: "bg-tint text-primary-dark hover:bg-tint-strong",
   outline: "border border-line bg-surface text-ink hover:border-primary-soft hover:bg-tint/40",
   ghost: "text-ink hover:bg-tint/60",
-  danger: "bg-danger text-white hover:bg-[#a93548]",
+  danger: "bg-danger-solid text-white hover:bg-danger-hover",
 };
 const SIZE: Record<Size, string> = { md: "min-h-11 px-4 text-[15px]", sm: "min-h-9 px-3 text-sm" };
 const BASE =
@@ -54,10 +54,10 @@ export function Card({ className, children, pad = true, ...rest }: { className?:
 type Tone = "neutral" | "primary" | "success" | "warning" | "danger";
 const TONE: Record<Tone, string> = {
   neutral: "bg-bg text-muted border-line",
-  primary: "bg-tint text-primary-dark border-[#ddd5fc]",
-  success: "bg-success-bg text-success border-[#bfe5d4]",
-  warning: "bg-warning-bg text-warning border-[#ecd9ad]",
-  danger: "bg-danger-bg text-danger border-[#f0c5cc]",
+  primary: "bg-tint text-primary-dark border-primary-line",
+  success: "bg-success-bg text-success border-success-line",
+  warning: "bg-warning-bg text-warning border-warning-line",
+  danger: "bg-danger-bg text-danger border-danger-line",
 };
 
 export function Badge({ tone = "neutral", icon, children, className }: { tone?: Tone; icon?: ReactNode; children: ReactNode; className?: string }) {

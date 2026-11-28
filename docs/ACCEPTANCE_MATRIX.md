@@ -96,6 +96,18 @@
 | Katalogni to‘liq zaxiradan tiklash | 〃 | JSON va «katalog» belgisi | Holat sarlavhasi qaytadi | Mos | X06 | PASS | 〃 |
 | Audit: shaxsiy ma’lumotsiz, filtr, eksport, tozalash | `/admin/audit` | — | Ish matni va karta raqami yo‘q | Mos | A10, X05, X10 | PASS | 〃 |
 
+## Rang rejimlari
+
+| FEATURE | ROUTE | INPUT | EXPECTED | ACTUAL | TEST | STATUS | EVIDENCE |
+|---|---|---|---|---|---|---|---|
+| «Avtomatik» qurilmaga ergashadi | `/` | Qurilma rejimi: yorug‘ → qorong‘i | Sahifa darhol almashadi | Mos | M01 | PASS | e2e-results.txt |
+| Tanlov saqlanadi va JS’dan oldin qo‘llanadi | `/` → `/holatlar` | «Qorong‘i», JS bloklangan | `data-theme=dark` | Mos | M02 | PASS | 〃 |
+| Ochiq sayt va admin uchun umumiy tanlov; «Yorug‘» qurilmadan ustun | `/`, `/admin` | Almashtirish | Mos | Mos | M02 | PASS | 〃 |
+| Mobil menyu, admin mobil menyusi, admin sozlamalari | 375px, `/admin/sozlamalar` | Almashtirish | Mos; kichik ekranda header’da yashiringan | Mos | M03 | PASS | 〃 |
+| Chop etishda doim yorug‘ | `/maxfiylik` | print media | Oq fon, to‘q matn | Mos | M04 | PASS | 〃 |
+| Qorong‘i rejim: 18 marshrut × 320/768/1440px | — | — | Siljish yo‘q, konsol xatosi yo‘q | Mos | M05 | PASS | screenshots/dark-*.png |
+| Kontrast | — | — | ≥ 4.5:1 | Barcha asosiy juftlar | Hisob | PASS | UX_DESIGN_SYSTEM.md |
+
 ## Sifat
 
 | FEATURE | EXPECTED | ACTUAL | TEST | STATUS | EVIDENCE |
@@ -121,3 +133,5 @@
 4. Favicon yo‘qligi sababli 404 so‘rov bo‘lardi. T15, A01.
 5. Katalog yuklanguncha arxivlangan holat bir lahza ko‘rinardi. A03.
 6. Ish kartasidagi menyu amal bajarilgandan keyin ochiq qolardi. X03.
+7. Yorug‘ rejimdagi sariq ogohlantirish matni kontrasti 3.64:1 edi — 4.89:1 ga ko‘tarildi.
+8. Mavzu tanlagichi 375px’da yashirilmasdi (`hidden` va `inline-flex` to‘qnashuvi). M03, M05.

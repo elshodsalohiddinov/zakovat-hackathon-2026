@@ -26,7 +26,7 @@ const NOT = [
 function HeroArt() {
   return (
     <div className="relative mx-auto h-[330px] w-full max-w-[440px] overflow-hidden select-none sm:overflow-visible" aria-hidden>
-      <div className="absolute top-2 left-2 w-[56%] rotate-[-4deg] rounded-2xl bg-white p-4 shadow-lift">
+      <div className="absolute top-2 left-2 w-[56%] rotate-[-4deg] rounded-2xl border border-line bg-surface p-4 shadow-lift">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold tracking-wider text-muted">TO‘LOV CHEKI</span>
           <span className="rounded-full bg-warning-bg px-2 py-0.5 text-[10px] font-bold text-warning">NAMUNA</span>
@@ -50,7 +50,7 @@ function HeroArt() {
           ))}
         </ul>
       </div>
-      <div className="absolute bottom-3 left-4 z-20 flex w-[62%] items-center gap-3 rounded-2xl bg-white p-3.5 shadow-lift">
+      <div className="absolute bottom-3 left-4 z-20 flex w-[62%] items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-lift">
         <span className="grid size-11 place-items-center rounded-xl bg-danger-bg text-danger">
           <FileDown className="size-5" />
         </span>
@@ -76,7 +76,7 @@ export default function HomePage() {
             <h1 className="mt-4 text-[32px] leading-[1.12] font-extrabold tracking-tight sm:text-[44px] lg:text-[52px]">Onlayn xarid muammolarini tartibli hal qiling</h1>
             <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-white/80">Chek, xabar va buyurtma ma’lumotlarini jamlang. Shubhali belgilarni tushuning. Murojaat qoralamasini tayyorlang.</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <ButtonLink href="/tekshiruv" data-testid="hero-cta-check" className="!bg-white !text-indigo hover:!bg-tint">
+              <ButtonLink href="/tekshiruv" data-testid="hero-cta-check" className="!bg-white !text-indigo hover:!bg-white/90">
                 Tekshiruvni boshlash <ArrowRight className="size-4" aria-hidden />
               </ButtonLink>
               <ButtonLink href="/dalillar" data-testid="hero-cta-cases" className="border border-white/30 !bg-white/10 !text-white hover:!bg-white/20">

@@ -12,7 +12,7 @@ Oxirgi yangilanish: 2026-11-28.
 | F5 Murojaat | ✅ | Qoralama, xavfsiz shablon, Unicode PDF, chop etish; qo‘llanma, manbalar, maxfiylik, «Biz haqimizda» |
 | F6 Admin | ✅ | 11 ta bo‘lim, shu brauzerda sinxronlanadi, test laboratoriyasi, integratsiyalar, sozlamalar, audit |
 | F7 Sayqal | ✅ | Responsive xatolar tuzatildi, skeletonlar, menyu, animatsiyani kamaytirish |
-| F8 Testlar | ✅ | 63 ta unit va 41 ta e2e (Chrome) — barchasi o‘tdi. Lighthouse o‘lchanmadi |
+| F8 Testlar | ✅ | 63 ta unit va 46 ta e2e (Chrome) — barchasi o‘tdi. Lighthouse o‘lchanmadi |
 | F9 Hujjatlar | ✅ | `docs/*`, FINAL_REPORT |
 | F10 Git va deploy | 🟡 | Lokal commitlar bor. **Push qilinmagan va Vercel'ga joylanmagan** — foydalanuvchining alohida ruxsati kerak |
 

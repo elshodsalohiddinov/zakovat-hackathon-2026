@@ -42,7 +42,7 @@ npm run lint         # ESLint
 npm run typecheck    # TypeScript (strict)
 npm test             # Vitest unit testlar (63 ta)
 npm run build        # production build
-npm run test:e2e     # Playwright, o‘rnatilgan Google Chrome bilan (31 ta)
+npm run test:e2e     # Playwright, o‘rnatilgan Google Chrome bilan (46 ta)
 ```
 
 `test:e2e` testlari `next start` ni 3210-portda o‘zi ishga tushiradi. Undan oldin `npm run build` bajarilgan bo‘lishi kerak. Testlar kompyuterda o‘rnatilgan Chrome'dan foydalanadi (`channel: "chrome"`).

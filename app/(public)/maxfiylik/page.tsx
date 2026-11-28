@@ -10,6 +10,7 @@ const SECTIONS: { title: string; items: string[] }[] = [
     items: [
       "Ishlar, dalil fayllari, murojaat qoralamalari va sozlamalar faqat shu qurilmadagi brauzeringizning IndexedDB xotirasida saqlanadi.",
       "Yangi ish ustasida yozayotgan matningiz yo‘qolmasligi uchun vaqtincha brauzerning localStorage xotirasida turadi va ish saqlangach o‘chiriladi.",
+      "Rang rejimi tanlovi (avtomatik, yorug‘ yoki qorong‘i) localStorage’da «dalilbox:theme» kaliti bilan saqlanadi. Bu shaxsiy ma’lumot emas.",
       "Saytda ro‘yxatdan o‘tish, login va bulutli sinxronlash yo‘q.",
     ],
   },

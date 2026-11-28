@@ -81,7 +81,7 @@ Intervyular AI bilan **yaratilmagan**. `[jamoa tasdiqlaydi]`
 
 ## 8. Sinov holati
 
-- 63 ta unit va 41 ta brauzer (Chrome) testi o‘tdi.
+- 63 ta unit va 46 ta brauzer (Chrome) testi o‘tdi.
 - Lint, typecheck va build xatosiz.
 - Tafsilot: `docs/ACCEPTANCE_MATRIX.md`.
 - O‘lchanmagan: Lighthouse, Safari/iOS.

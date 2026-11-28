@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { BookOpen, ChevronsLeft, ChevronsRight, ExternalLink, FileStack, FlaskConical, History, LayoutDashboard, Library, ListChecks, type LucideIcon, Menu, MessagesSquare, Plug, Search, Settings, ShieldAlert, X } from "lucide-react";
 import { Badge, cx } from "@/components/ui/basic";
 import { LogoMark } from "@/components/layout/brand";
+import { ThemeSwitcher } from "@/components/ui/ThemeSwitcher";
 
 export const ADMIN_NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/admin", label: "Boshqaruv paneli", icon: LayoutDashboard },
@@ -77,7 +78,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-dvh bg-[#f7f8fc]">
+    <div className="flex min-h-dvh bg-bg">
       <aside className={cx("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 lg:flex", collapsed ? "w-[72px]" : "w-[256px]")}>
         <div className={cx("flex h-16 items-center gap-2 border-b border-line px-4", collapsed && "justify-center px-0")}>
           <LogoMark className="size-8 shrink-0" />
@@ -111,6 +112,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <nav aria-label="Admin menyu (mobil)" className="flex-1 overflow-y-auto p-3">
               <NavList pathname={pathname} onNavigate={() => setDrawer(false)} />
             </nav>
+            <div className="border-t border-line p-3">
+              <p className="mb-1.5 px-1 text-xs font-bold text-muted uppercase">Rang rejimi</p>
+              <ThemeSwitcher variant="full" testId="theme-admin-mobile" />
+            </div>
           </aside>
         </div>
       )}
@@ -141,11 +146,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
               ))}
             </datalist>
           </div>
-          <Link href="/" className="ml-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-semibold hover:bg-bg md:ml-0" data-testid="admin-view-site">
+          <span className="ml-auto hidden shrink-0 sm:block md:ml-0">
+            <ThemeSwitcher testId="theme-admin" />
+          </span>
+          <Link href="/" className="ml-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-semibold hover:bg-bg sm:ml-0" data-testid="admin-view-site">
             <span className="hidden sm:inline">Saytni ko‘rish</span> <ExternalLink className="size-4" aria-hidden />
           </Link>
         </header>
-        <div className="border-b border-[#ecd9ad] bg-warning-bg px-4 py-2 text-[13px] text-ink sm:px-6" data-testid="admin-disclaimer">
+        <div className="border-b border-warning-line bg-warning-bg px-4 py-2 text-[13px] text-ink sm:px-6" data-testid="admin-disclaimer">
           Bu panel faqat shu brauzerdagi demo kontentni boshqaradi. Login yo‘q, boshqa foydalanuvchilarning ma’lumoti ko‘rinmaydi, o‘zgarishlar boshqa qurilmalarga ta’sir qilmaydi.
         </div>
         <main id="main" className="min-w-0 flex-1 p-4 sm:p-6">
