@@ -14,6 +14,11 @@ import { STORAGE_ERROR, storageMessage } from "@/lib/db/db";
 import { CATEGORY_LABEL, ROLE_LABEL, STATUS_LABEL, STATUS_ORDER, fmtDateTime } from "@/lib/format";
 import { normalizeText } from "@/lib/rules/engine";
 
+/** Menyu bandi bosilgach, uni o'rab turgan <details> menyusini yopadi. */
+function closeMenu(e: React.MouseEvent<HTMLElement>) {
+  e.currentTarget.closest("details")?.removeAttribute("open");
+}
+
 export function CaseList() {
   const cases = useCases();
   const scenarios = useScenarios(true);
@@ -90,7 +95,7 @@ export function CaseList() {
                 <EllipsisVertical className="size-5" aria-hidden />
               </summary>
               <div className="absolute right-0 z-20 mt-1 w-60 rounded-xl border border-line bg-surface p-1.5 shadow-lift">
-                <button type="button" disabled={list.length === 0} onClick={() => setWipeStep(1)} data-testid="wipe-open" className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-danger hover:bg-danger-bg disabled:opacity-50">
+                <button type="button" disabled={list.length === 0} onClick={(e) => { closeMenu(e); setWipeStep(1); }} data-testid="wipe-open" className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-danger hover:bg-danger-bg disabled:opacity-50">
                   <Trash2 className="size-4" aria-hidden /> Barchasini o‘chirish
                 </button>
               </div>
@@ -188,13 +193,13 @@ export function CaseList() {
                             <EllipsisVertical className="size-5 text-muted" aria-hidden />
                           </summary>
                           <div className="absolute right-0 z-20 mt-1 w-48 rounded-xl border border-line bg-surface p-1.5 shadow-lift">
-                            <Link href={`/dalillar/${c.id}?tahrir=1`} className="flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold hover:bg-bg">
+                            <Link href={`/dalillar/${c.id}?tahrir=1`} onClick={closeMenu} className="flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold hover:bg-bg">
                               Tahrirlash
                             </Link>
-                            <button type="button" onClick={() => exportAll([c.id])} className="flex min-h-10 w-full items-center rounded-lg px-3 text-left text-sm font-semibold hover:bg-bg" data-testid="case-export">
+                            <button type="button" onClick={(e) => { closeMenu(e); void exportAll([c.id]); }} className="flex min-h-10 w-full items-center rounded-lg px-3 text-left text-sm font-semibold hover:bg-bg" data-testid="case-export">
                               Eksport
                             </button>
-                            <button type="button" onClick={() => setToDelete(c)} className="flex min-h-10 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-danger hover:bg-danger-bg" data-testid="case-delete">
+                            <button type="button" onClick={(e) => { closeMenu(e); setToDelete(c); }} className="flex min-h-10 w-full items-center rounded-lg px-3 text-left text-sm font-semibold text-danger hover:bg-danger-bg" data-testid="case-delete">
                               O‘chirish
                             </button>
                           </div>

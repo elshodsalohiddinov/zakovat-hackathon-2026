@@ -1,5 +1,63 @@
- RUN  v5.1.2 D:/30 Hakaton/zakovat-hackathon-2026
- Test Files  3 passed (3)
-      Tests  63 passed (63)
-   Start at  13:37:09
-   Duration  3.15s (import 42%, tests 38%, transform 18%, worker 2%)
+ ✓ tests/unit/receipt.test.ts > parseAmount > 250 000 -> 250000 8ms
+ ✓ tests/unit/receipt.test.ts > parseAmount > 1,250,000.50 -> 1250000.5 1ms
+ ✓ tests/unit/receipt.test.ts > parseAmount > 1.250.000 -> 1250000 1ms
+ ✓ tests/unit/receipt.test.ts > parseAmount > 1250000,5 -> 1250000.5 1ms
+ ✓ tests/unit/receipt.test.ts > parseAmount > 85000 so'm -> 85000 1ms
+ ✓ tests/unit/receipt.test.ts > parseAmount > noto'g'ri:  0ms
+ ✓ tests/unit/receipt.test.ts > parseAmount > noto'g'ri: abc 0ms
+ ✓ tests/unit/receipt.test.ts > parseAmount > noto'g'ri: -5 0ms
+ ✓ tests/unit/receipt.test.ts > parseAmount > noto'g'ri: 0 1ms
+ ✓ tests/unit/receipt.test.ts > parseAmount > noto'g'ri: 12a 0ms
+ ✓ tests/unit/receipt.test.ts > parseAmount > formatlaydi 0ms
+ ✓ tests/unit/receipt.test.ts > compareReceipt > mos ma'lumotlar -> MATCH, lekin bank tasdig'i emasligi aytiladi 5ms
+ ✓ tests/unit/receipt.test.ts > compareReceipt > summa farqi -> MISMATCH 1ms
+ ✓ tests/unit/receipt.test.ts > compareReceipt > bank tekshirilmagan -> UNKNOWN 0ms
+ ✓ tests/unit/receipt.test.ts > compareReceipt > bankda kirim ko'rilmagan -> MISMATCH (yuqori) 0ms
+ ✓ tests/unit/receipt.test.ts > compareReceipt > summa kiritilmagan -> UNKNOWN 0ms
+ ✓ tests/unit/receipt.test.ts > compareReceipt > bir kundan ortiq vaqt farqi -> MISMATCH 0ms
+ ✓ tests/unit/receipt.test.ts > compareReceipt > ID farqi -> MISMATCH 0ms
+ ✓ tests/unit/receipt.test.ts > compareReceipt > hech qachon 'tasdiqlandi' demaydi 1ms
+ ✓ tests/unit/engine.test.ts > matn normalizatsiyasi > apostroflarni birxillashtiradi 5ms
+ ✓ tests/unit/engine.test.ts > matn normalizatsiyasi > o'zbek kirillini lotinga o'giradi 1ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: kod so‘ralgan xabar 23ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: oddiy xabar 11ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: kirillcha xabar 17ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: ruscha xabar 5ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: investitsiya taklifi 1ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: bo‘sh matn 0ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: juda uzun matn 1ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: qisqartirilgan havola 2ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: IP-manzilli havola 1ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: oddiy ko‘rinishdagi havola 0ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: havola bo‘lmagan matn 0ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: QR ichida oddiy matn 1ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: QR ichida havola 0ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: chek va bank summasi mos emas 1ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: chek va bank ma’lumoti mos 0ms
+ ✓ tests/unit/engine.test.ts > laboratoriya namunalari (admin test-lab bilan bir xil dvigatel) > DEMO: bank kirimi tekshirilmagan 0ms
+ ✓ tests/unit/engine.test.ts > analyzeText > belgi topilmasa 'xavfsiz' demaydi, cheklovni aytadi 2ms
+ ✓ tests/unit/engine.test.ts > analyzeText > foiz yoki ehtimol qaytarmaydi 2ms
+ ✓ tests/unit/engine.test.ts > analyzeText > o'chirilgan qoida natijani o'zgartiradi 1ms
+ ✓ tests/unit/engine.test.ts > analyzeText > noto'g'ri regex qoidasi dvigatelni yiqitmaydi 19ms
+ ✓ tests/unit/engine.test.ts > analyzeText > holatga bog'langan qoida boshqa holatda ishlamaydi 2ms
+ ✓ tests/unit/engine.test.ts > analyzeText > HTML matnni oddiy matn sifatida qaytaradi 1ms
+ ✓ tests/unit/engine.test.ts > havola tahlili > havolani taniydi va tarkibiy qismlarga ajratadi 2ms
+ ✓ tests/unit/engine.test.ts > havola tahlili > @ belgili manzilni yuqori xavf belgisi deb ko'rsatadi 1ms
+ ✓ tests/unit/engine.test.ts > havola tahlili > .apk fayliga havolani belgilaydi 1ms
+ ✓ tests/unit/engine.test.ts > havola tahlili > obro' tekshirilmaganini doim aytadi 0ms
+ ✓ tests/unit/engine.test.ts > havola tahlili > QR ichidagi oddiy matnni havola deb belgilamaydi 0ms
+ ✓ tests/unit/misc.test.ts > shablon > faqat ruxsat etilgan o'rinbosarlarni almashtiradi 5ms
+ ✓ tests/unit/misc.test.ts > shablon > qo'yilgan matn ichidagi o'rinbosar qayta ishlanmaydi 0ms
+ ✓ tests/unit/misc.test.ts > shablon > boshlang'ich shablonlarda noma'lum o'rinbosar yo'q 1ms
+ ✓ tests/unit/misc.test.ts > PDF > o'zbek lotin va kirill matni bilan ko'p sahifali A4 PDF yaratadi 613ms
+ ✓ tests/unit/misc.test.ts > PDF > PDF matnini qayta o'qiganda o'zbekcha harflar saqlanadi 604ms
+ ✓ tests/unit/misc.test.ts > zaxira nusxa tekshiruvi > to'g'ri faylni qabul qiladi 5ms
+ ✓ tests/unit/misc.test.ts > zaxira nusxa tekshiruvi > buzilgan JSONni rad etadi 1ms
+ ✓ tests/unit/misc.test.ts > zaxira nusxa tekshiruvi > begona faylni rad etadi 0ms
+ ✓ tests/unit/misc.test.ts > zaxira nusxa tekshiruvi > yangiroq versiyani rad etadi 1ms
+ ✓ tests/unit/misc.test.ts > zaxira nusxa tekshiruvi > noto'g'ri tuzilishni sababi bilan rad etadi 5ms
+ ✓ tests/unit/misc.test.ts > zaxira nusxa tekshiruvi > egasiz dalil faylini rad etadi 2ms
+ ✓ tests/unit/misc.test.ts > xavfsizlik yordamchilari > boshqaruv belgilarini olib tashlaydi va uzunlikni cheklaydi 1ms
+ ✓ tests/unit/misc.test.ts > xavfsizlik yordamchilari > fayl turini tekshiradi 1ms
+ ✓ tests/unit/misc.test.ts > xavfsizlik yordamchilari > xavfli regexni rad etadi 0ms
+ ✓ tests/unit/misc.test.ts > holatlar katalogi > 10 ta noyob holat bor va har biriga kiritish yo'li belgilangan 1ms

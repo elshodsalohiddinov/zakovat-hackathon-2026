@@ -1,33 +1,39 @@
-Playwright (Chrome) — 2026-11-28T08:37:13.209Z
-PASS | 2.5s | admin.spec.ts | A01–A02 admin: LOCAL DEMO belgisi, haqiqiy lokal raqamlar va bo‘sh holatlar
-PASS | 4.9s | admin.spec.ts | A03 holatlar: qo‘shish, tahrirlash, arxivlash → ochiq sayt shu brauzerda yangilanadi
-PASS | 4.2s | admin.spec.ts | A04 qoidalar: o‘chirish/yoqish, yangi qoida, xavfli regex rad → test-lab va ochiq tekshiruv o‘zgaradi
-PASS | 3.2s | admin.spec.ts | A05 shablon tahriri murojaat qoralamasiga ta’sir qiladi; noma’lum o‘rinbosar rad etiladi
-PASS | 1.9s | admin.spec.ts | A06 qo‘llanma va FAQ tahriri ochiq sahifada ko‘rinadi
-PASS | 1.6s | admin.spec.ts | A07 manbalar: https talabi, halol tekshiruv holati, ochiq sahifada yangilanish
-PASS | 1.7s | admin.spec.ts | A08 fikr: ochiq formada lokal saqlanadi → adminda ko‘rinadi → hal qilinadi → o‘chiriladi
-PASS | 2.4s | admin.spec.ts | A09 sozlamalar: ko‘rinish sozlamasi saqlanadi, to‘liq zaxira yuklanadi, reset ishlaydi
-PASS | 2.1s | admin.spec.ts | A10 audit o‘zgarishlarni yozadi, lekin ish matnini yozmaydi
-PASS | 1.6s | admin.spec.ts | A11 integratsiyalar haqiqiy holatni ko‘rsatadi; PDF va QR sinovi brauzerda bajariladi
-PASS | 1.2s | admin.spec.ts | A12 admin mobil menyu va gorizontal siljish yo‘q
-PASS | 9.8s | admin.spec.ts | A13 admin sahifalarida konsol xatolari yo‘q
-PASS | 3.8s | public.spec.ts | T01 bosh sahifa: CTA lar, tezkor kartalar, cheklovlar, mobil menyu
-PASS | 5.3s | public.spec.ts | T02 persona tanlovi va 10 ta holat sahifasi
-PASS | 4.2s | public.spec.ts | T03 chek: fayl, qo‘lda ma’lumot, solishtirish, ishga saqlash, refresh
-PASS | 1.6s | public.spec.ts | T04 chek: bank tekshirilmagan holat, noto‘g‘ri fayl, OCR yo‘qligi halol aytiladi
-PASS | 1.3s | public.spec.ts | T05 havola: tuzilish tahlili, hech qanday so‘rov yuborilmaydi
-PASS | 1.7s | public.spec.ts | T06 QR: brauzerda o‘qiladi, havola ochilmaydi; oddiy matn havola deb belgilanmaydi
-PASS | 1.5s | public.spec.ts | T07 xabar: belgi → sabab → tavsiya; belgi yo‘q ≠ xavfsiz; HTML bajarilmaydi
-PASS | 12.0s | public.spec.ts | T08 barcha 10 holat: to‘g‘ri kiritish ishga saqlanadi, noto‘g‘ri kiritish rad etiladi
-PASS | 3.5s | public.spec.ts | T09 ish ustasi: validatsiya, avtosaqlash, fayl, saqlash, refresh, voqealar
-PASS | 4.5s | public.spec.ts | T10 ishni tahrirlash, dalil qo‘shish/o‘chirish, checklist, status, o‘chirish
-PASS | 3.1s | public.spec.ts | T11 eksport, to‘liq o‘chirish, import va buzilgan faylni rad etish
-PASS | 6.5s | public.spec.ts | T12–T13 murojaat: yetishmovchilik, tahrir, tasdiq, haqiqiy PDF (o‘zbekcha, NAMUNA)
-PASS | 1.1s | public.spec.ts | T12b murojaat: ish bo‘lmasa yo‘naltiradi
-PASS | 2.6s | public.spec.ts | T14 qo‘llanma, manbalar, maxfiylik, biz haqimizda, 404
-PASS | 11.8s | public.spec.ts | T15 konsol xatolari, hydration xatolari va buzilgan resurslar yo‘q
-PASS | 133.5s | responsive.spec.ts | Q01–Q02 barcha kengliklarda gorizontal siljish yo‘q
-PASS | 2.3s | responsive.spec.ts | Q01 ish sahifasi va dialog telefon ekraniga sig‘adi
+Playwright 1.65.1, Google Chrome (channel: chrome), next start :3210 — 2026-11-28T08:54:46.227Z
+PASS | 2.2s | admin.spec.ts | A01–A02 admin: LOCAL DEMO belgisi, haqiqiy lokal raqamlar va bo‘sh holatlar
+PASS | 4.2s | admin.spec.ts | A03 holatlar: qo‘shish, tahrirlash, arxivlash → ochiq sayt shu brauzerda yangilanadi
+PASS | 3.5s | admin.spec.ts | A04 qoidalar: o‘chirish/yoqish, yangi qoida, xavfli regex rad → test-lab va ochiq tekshiruv o‘zgaradi
+PASS | 3.0s | admin.spec.ts | A05 shablon tahriri murojaat qoralamasiga ta’sir qiladi; noma’lum o‘rinbosar rad etiladi
+PASS | 1.6s | admin.spec.ts | A06 qo‘llanma va FAQ tahriri ochiq sahifada ko‘rinadi
+PASS | 1.5s | admin.spec.ts | A07 manbalar: https talabi, halol tekshiruv holati, ochiq sahifada yangilanish
+PASS | 1.6s | admin.spec.ts | A08 fikr: ochiq formada lokal saqlanadi → adminda ko‘rinadi → hal qilinadi → o‘chiriladi
+PASS | 2.0s | admin.spec.ts | A09 sozlamalar: ko‘rinish sozlamasi saqlanadi, to‘liq zaxira yuklanadi, reset ishlaydi
+PASS | 1.5s | admin.spec.ts | A10 audit o‘zgarishlarni yozadi, lekin ish matnini yozmaydi
+PASS | 1.5s | admin.spec.ts | A11 integratsiyalar haqiqiy holatni ko‘rsatadi; PDF va QR sinovi brauzerda bajariladi
+PASS | 1.0s | admin.spec.ts | A12 admin mobil menyu va gorizontal siljish yo‘q
+PASS | 9.1s | admin.spec.ts | A13 admin sahifalarida konsol xatolari yo‘q
+PASS | 2.9s | extra.spec.ts | X02 murojaatni chop etish tugmasi brauzer chop etish oynasini chaqiradi
+PASS | 5.1s | extra.spec.ts | X03 ish: qayd va voqeani tahrirlash/o‘chirish, checklist → «tayyor», bitta ish eksporti, ro‘yxat filtrlari
+PASS | 3.5s | extra.spec.ts | X04 admin: nusxa olish va o‘chirish, qoidalar eksport/import, FAQ qo‘shish, tez o‘tish, menyuni yig‘ish
+PASS | 2.3s | extra.spec.ts | X05 admin: fikr javobi va eksport, audit filtr/eksport/tozalash, namuna olib tashlash, animatsiya sozlamasi
+PASS | 2.6s | extra.spec.ts | X06 admin: to‘liq zaxiradan katalogni tiklash (import bilan)
+PASS | 1.3s | extra.spec.ts | X01 havolani nusxalash (tasdiq bilan) va xabarni xotiradan qo‘yish
+PASS | 3.1s | public.spec.ts | T01 bosh sahifa: CTA lar, tezkor kartalar, cheklovlar, mobil menyu
+PASS | 4.1s | public.spec.ts | T02 persona tanlovi va 10 ta holat sahifasi
+PASS | 3.3s | public.spec.ts | T03 chek: fayl, qo‘lda ma’lumot, solishtirish, ishga saqlash, refresh
+PASS | 1.2s | public.spec.ts | T04 chek: bank tekshirilmagan holat, noto‘g‘ri fayl, OCR yo‘qligi halol aytiladi
+PASS | 1.0s | public.spec.ts | T05 havola: tuzilish tahlili, hech qanday so‘rov yuborilmaydi
+PASS | 1.2s | public.spec.ts | T06 QR: brauzerda o‘qiladi, havola ochilmaydi; oddiy matn havola deb belgilanmaydi
+PASS | 1.4s | public.spec.ts | T07 xabar: belgi → sabab → tavsiya; belgi yo‘q ≠ xavfsiz; HTML bajarilmaydi
+PASS | 12.2s | public.spec.ts | T08 barcha 10 holat: to‘g‘ri kiritish ishga saqlanadi, noto‘g‘ri kiritish rad etiladi
+PASS | 3.6s | public.spec.ts | T09 ish ustasi: validatsiya, avtosaqlash, fayl, saqlash, refresh, voqealar
+PASS | 4.2s | public.spec.ts | T10 ishni tahrirlash, dalil qo‘shish/o‘chirish, checklist, status, o‘chirish
+PASS | 2.7s | public.spec.ts | T11 eksport, to‘liq o‘chirish, import va buzilgan faylni rad etish
+PASS | 6.1s | public.spec.ts | T12–T13 murojaat: yetishmovchilik, tahrir, tasdiq, haqiqiy PDF (o‘zbekcha, NAMUNA)
+PASS | 0.9s | public.spec.ts | T12b murojaat: ish bo‘lmasa yo‘naltiradi
+PASS | 2.2s | public.spec.ts | T14 qo‘llanma, manbalar, maxfiylik, biz haqimizda, 404
+PASS | 11.6s | public.spec.ts | T15 konsol xatolari, hydration xatolari va buzilgan resurslar yo‘q
+PASS | 132.8s | responsive.spec.ts | Q01–Q02 barcha kengliklarda gorizontal siljish yo‘q
+PASS | 1.9s | responsive.spec.ts | Q01 ish sahifasi va dialog telefon ekraniga sig‘adi
 PASS | 1.4s | responsive.spec.ts | Q03 klaviatura: skip-link, fokus va mobil tugmalar o‘lchami
-PASS | 11.0s | responsive.spec.ts | Q01 skrinshotlar (375px va 1440px)
-Jami: 31, PASS: 31
+PASS | 10.9s | responsive.spec.ts | Q01 skrinshotlar (375px va 1440px)
+Jami: 37, PASS: 37, FAIL: 0
