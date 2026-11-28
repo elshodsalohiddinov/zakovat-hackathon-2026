@@ -1,0 +1,237 @@
+{
+  "at": "2026-11-28T16:54:28.917Z",
+  "base": "http://localhost:3001",
+  "results": [
+    {
+      "name": "status",
+      "path": "/api/ai/status",
+      "expectStatus": 200,
+      "pass": true,
+      "status": 200,
+      "ms": 64,
+      "ok": true,
+      "code": null,
+      "model": "gemini-3.5-flash-lite",
+      "notices": [],
+      "data": {
+        "configured": true,
+        "enabled": true,
+        "model": "gemini-3.5-flash-lite",
+        "env": "development",
+        "reason": null,
+        "health": {}
+      }
+    },
+    {
+      "name": "health (haqiqiy kichik so'rov)",
+      "path": "/api/ai/health",
+      "expectStatus": 200,
+      "pass": true,
+      "status": 200,
+      "ms": 1951,
+      "ok": true,
+      "code": null,
+      "model": "gemini-3.5-flash-lite",
+      "notices": [],
+      "data": null
+    },
+    {
+      "name": "xabar: uz-lotin shubhali",
+      "path": "/api/ai/message",
+      "expectStatus": 200,
+      "pass": true,
+      "status": 200,
+      "ms": 2093,
+      "ok": true,
+      "code": null,
+      "model": "gemini-3.5-flash-lite",
+      "notices": [],
+      "data": {
+        "summary": "Ushbu xabarda karta bloklangani iddao qilinib, SMS kodni aytish talab qilingan va shoshiltirish holati mavjud, bu esa ehtiyotkorlikni talab etadi.",
+        "observedRedFlags": [
+          {
+            "label": "SMS kodni so'rash",
+            "excerpt": "SMS kodni shu raqamga ayting",
+            "explanation": "Maxfiy SMS kodni talab qilish firibgarlik belgilari sirasiga kiradi.",
+            "safeNextStep": "Hech qachon SMS kodni boshqalarga aytmang.",
+            "severity": "high"
+          },
+          {
+            "label": "Shoshiltirish",
+            "excerpt": "Shoshiling, 10 daqiqa qoldi!",
+            "explanation": "Vaqtni cheklab, odamni shoshiltirish orqali o'ylab olishga imkon bermaslik usuli.",
+            "safeNextStep": "Shoshilmasdan, bankning rasmiy raqamiga o'zingiz murojaat qiling.",
+            "severity": "caution"
+          }
+        ],
+        "unknowns": [
+          "Xabarni yuboruvchining asl shaxsi",
+          "Kartaning haqiqiy holati"
+        ],
+        "saferActions": [
+          "Xabardagi raqamlarga qo'ng'iroq qilmang",
+          "Bankning rasmiy ilovasi orqali karta holatini tekshiring"
+        ]
+      }
+    },
+    {
+      "name": "xabar: kirill/rus shubhali",
+      "path": "/api/ai/message",
+      "expectStatus": 200,
+      "pass": true,
+      "status": 200,
+      "ms": 1711,
+      "ok": true,
+      "code": null,
+      "model": "gemini-3.5-flash-lite",
+      "notices": [],
+      "data": {
+        "summary": "Xabarda sovg'a yutib olganlikni aytib, oldindan to'lov qilish va karta ma'lumotlarini yuborish talab qilingan, bu esa ehtiyotkorlikni talab qiladi.",
+        "observedRedFlags": [
+          {
+            "label": "Oldindan to'lov talab qilish",
+            "excerpt": "олдиндан 50 000 сўм тўланг",
+            "explanation": "Sovg'a olish uchun oldindan pul o'tkazishni so'rash odatda xavfli belgidir.",
+            "safeNextStep": "Hech qanday to'lov qilmang.",
+            "severity": "high"
+          },
+          {
+            "label": "Karta ma'lumotlarini so'rash",
+            "excerpt": "карта рақамингизни юборинг",
+            "explanation": "Karta ma'lumotlarini begona shaxslarga yuborish mablag'ingizni xavf ostiga qo'yishi mumkin.",
+            "safeNextStep": "Karta raqami va maxfiy ma'lumotlarni hech kimga bermang.",
+            "severity": "high"
+          }
+        ],
+        "unknowns": [
+          "Xabarni yuboruvchining asl shaxsi",
+          "Aksiyaning haqiqiyligi"
+        ],
+        "saferActions": [
+          "Xabar yuboruvchi bilan aloqani uzish",
+          "Shubhali havolalarga kirmaslik va ma'lumot bermaslik"
+        ]
+      }
+    },
+    {
+      "name": "xabar: neytral",
+      "path": "/api/ai/message",
+      "expectStatus": 200,
+      "pass": true,
+      "status": 200,
+      "ms": 970,
+      "ok": true,
+      "code": null,
+      "model": "gemini-3.5-flash-lite",
+      "notices": [],
+      "data": {
+        "summary": "Xabarda aniq firibgarlik belgisi topilmadi, lekin bu to'liq xavfsizlik kafolatini bermaydi.",
+        "observedRedFlags": [],
+        "unknowns": [
+          "Yetkazib beruvchi tashkilot nomi",
+          "Buyurtma tafsilotlari"
+        ],
+        "saferActions": [
+          "Noma'lum havolalarga kirmang",
+          "Shaxsiy ma'lumotlarni bermang"
+        ]
+      }
+    },
+    {
+      "name": "havola izohi",
+      "path": "/api/ai/url",
+      "expectStatus": 200,
+      "pass": true,
+      "status": 200,
+      "ms": 1798,
+      "ok": true,
+      "code": null,
+      "model": "gemini-3.5-flash-lite",
+      "notices": [],
+      "data": {
+        "summary": "Ushbu havola xavfsizlik talablariga javob bermaydi va uni ochish tavsiya etilmaydi.",
+        "points": [
+          {
+            "label": "IP-manzil ishlatilgani",
+            "explanation": "Havolada nom o'rniga to'g'ridan-to'g'ri IP-manzil ko'rsatilgan, bu ko'pincha shubhali holatlarda uchraydi."
+          },
+          {
+            "label": "HTTPS protokoli yo'qligi",
+            "explanation": "Havola xavfsiz shifrlangan ulanishga ega emas va http orqali ishlaydi."
+          }
+        ],
+        "notChecked": [
+          "Saytning haqiqiy egasi va uning rasmiyatchiligi",
+          "Internetdagi umumiy obro'si va bazalar"
+        ],
+        "saferSteps": [
+          "Noma'lum havolalarga kirmang",
+          "Shaxsiy va karta ma'lumotlarini kiritmang"
+        ]
+      }
+    },
+    {
+      "name": "chek: NAMUNA rasm (multimodal)",
+      "path": "/api/ai/receipt",
+      "expectStatus": 200,
+      "pass": true,
+      "status": 200,
+      "ms": 1722,
+      "ok": true,
+      "code": null,
+      "model": "gemini-3.5-flash-lite",
+      "notices": [],
+      "data": {
+        "amount": 250000,
+        "currency": "so'm",
+        "paymentDateTime": "2026-11-20T14:05",
+        "transactionId": "TX-0001",
+        "senderName": null,
+        "recipientName": "Onlayn do'kon (misol)",
+        "payerService": "NamunaPay",
+        "visibleStatus": "Muvaffaqiyatli",
+        "rawTextExcerpt": "NAMUNA TO'LOV CHEKI (haqiqiy emas, sinov uchun) 250 000 so'm Muvaffaqiyatli Sana: 20.11.2026 14:05 Tranzaksiya: TX-0001 Qabul qiluvchi: Onlayn do'kon (misol) Karta: Xizmat: NamunaPay",
+        "uncertainFields": [],
+        "warnings": [
+          "Chekda haqiqiy emas, sinov uchun deb yozilgan"
+        ],
+        "notes": [
+          "Sinov cheki"
+        ],
+        "isReceipt": true
+      }
+    },
+    {
+      "name": "murojaat qoralamasi",
+      "path": "/api/ai/draft",
+      "expectStatus": 200,
+      "pass": true,
+      "status": 200,
+      "ms": 1620,
+      "ok": true,
+      "code": null,
+      "model": "gemini-3.5-flash-lite",
+      "notices": [],
+      "data": {
+        "draft": "Kimga: [QABUL_QILUVCHI]\nKimdan: [ISM]\nAloqa: [ALOQA]\nHudud: [HUDUD]\nMavzu: Pul mablag'ini qaytarish haqida\n\nVoqea bayoni:\nOnlayn do'kondan telefon g'ilofi buyurtma qilindi va to'landi, biroq va'da qilingan sanada kelmadi. Sotuvchi [SOTUVCHI] javob bermayapti.\n\nSanalar ketma-ketligi:\n- 10.11.2026: Buyurtma berildi va to'landi\n- 15.11.2026: Va'da qilingan yetkazish sanasi\n\nTalab:\nTo'langan 85 000 so'mni qaytarishingizni so'rayman.\n\nIlovalar ro'yxati:\n1. rasm (10.11.2026)\n2. rasm (16.11.2026)\n\nSana: [SANA]\nImzo: [ISM]",
+        "ambiguities": [
+          "Sotuvchi [SOTUVCHI] bilan bog'lanish uchun aniq ma'lumotlar ko'rsatilmagan.",
+          "To'lov qilingan usul yoki chek raqami mavjud emas."
+        ]
+      }
+    },
+    {
+      "name": "rozilik yo'q (rad etilishi kerak)",
+      "path": "/api/ai/message",
+      "expectStatus": 400,
+      "pass": true,
+      "status": 400,
+      "ms": 46,
+      "ok": false,
+      "code": "bad_request",
+      "model": null,
+      "notices": [],
+      "data": null
+    }
+  ]
+}

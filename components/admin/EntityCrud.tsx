@@ -197,9 +197,10 @@ export function EntityCrud<T extends { id: string }>(cfg: CrudConfig<T>) {
         <EmptyState title={items.length === 0 ? cfg.emptyText : "Mos yozuv topilmadi"} text={items.length === 0 ? undefined : "Qidiruv yoki filtrni o‘zgartiring."} />
       ) : (
         <Card pad={false} className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm" data-testid={`${cfg.entity}-table`}>
-              <thead className="border-b border-line bg-bg text-xs text-muted uppercase">
+          {/* Mobil (<768px): har bir qator karta ko'rinishida; DOM bitta, faqat CSS o'zgaradi. */}
+          <div className="md:overflow-x-auto">
+            <table className="w-full text-left text-sm max-md:block md:min-w-[720px]" data-testid={`${cfg.entity}-table`}>
+              <thead className="border-b border-line bg-bg text-xs text-muted uppercase max-md:hidden">
                 <tr>
                   {cfg.columns.map((c) => (
                     <th key={c.header} scope="col" className="px-4 py-3 font-bold">
@@ -211,18 +212,23 @@ export function EntityCrud<T extends { id: string }>(cfg: CrudConfig<T>) {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody className="divide-y divide-line max-md:block max-md:space-y-2 max-md:divide-y-0 max-md:p-2">
                 {shown.map((t) => {
                   const archived = cfg.archive?.isArchived(t) ?? false;
                   return (
-                    <tr key={t.id} className={archived ? "bg-bg/60 text-muted" : undefined} data-testid={`${cfg.entity}-row`} data-id={t.id}>
-                      {cfg.columns.map((c) => (
-                        <td key={c.header} className="max-w-[320px] px-4 py-3 align-top break-words">
+                    <tr key={t.id} className={`${archived ? "bg-bg/60 text-muted" : ""} max-md:grid max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-1.5 max-md:rounded-xl max-md:border max-md:border-line max-md:p-3`} data-testid={`${cfg.entity}-row`} data-id={t.id}>
+                      {cfg.columns.map((c, i) => (
+                        <td key={c.header} className={`max-w-[320px] px-4 py-3 align-top break-words max-md:block max-md:max-w-none max-md:min-w-0 max-md:p-0 max-md:text-[13px] ${i === 0 ? "max-md:col-span-2 max-md:text-[15px]" : ""}`}>
+                          {i > 0 && (
+                            <span className="block text-[10.5px] font-bold tracking-wide text-muted uppercase md:hidden" aria-hidden>
+                              {c.header}
+                            </span>
+                          )}
                           {c.cell(t)}
                         </td>
                       ))}
-                      <td className="px-4 py-2 align-top">
-                        <div className="flex justify-end gap-1">
+                      <td className="px-4 py-2 align-top max-md:col-span-2 max-md:block max-md:border-t max-md:border-line max-md:p-0 max-md:pt-1">
+                        <div className="flex justify-end gap-1 max-md:justify-start">
                           <button type="button" aria-label={`Tahrirlash: ${cfg.label(t)}`} title="Tahrirlash" onClick={() => open(t, false)} className="grid size-10 place-items-center rounded-lg text-ink hover:bg-tint" data-testid={`${cfg.entity}-edit`}>
                             <Pencil className="size-4" aria-hidden />
                           </button>

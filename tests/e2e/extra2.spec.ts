@@ -4,11 +4,7 @@ import { createDemoCase } from "./helpers";
 test("X07 bosh sahifa «yana» tugmasi, footer havolalari, katalog toifa/tartib filtrlari", async ({ page }) => {
   await page.goto("/");
   const cards = page.getByTestId("home-scenarios").getByTestId("scenario-card");
-  await expect(cards).toHaveCount(6);
-  await page.getByTestId("home-show-all").click();
   await expect(cards).toHaveCount(10);
-  await page.getByTestId("home-show-all").click();
-  await expect(cards).toHaveCount(6);
   await page.getByTestId("home-all-scenarios").click();
   await expect(page).toHaveURL(/\/holatlar$/);
 
@@ -57,6 +53,7 @@ test("X08 usta: faylni sudrab tashlash, qoralama sifatida saqlash, tozalash; che
   await page.goto("/tekshiruv?tab=chek");
   await page.getByTestId("receipt-demo").click();
   await expect(page.getByTestId("receipt-amount")).toHaveValue("250 000");
+  await page.getByTestId("receipt-next").click();
   await page.getByTestId("receipt-compare").click();
   await expect(page.getByTestId("result")).toBeVisible();
   await page.getByTestId("receipt-reset").click();

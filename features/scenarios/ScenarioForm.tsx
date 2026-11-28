@@ -22,8 +22,8 @@ function demoValue(f: FormField, i: number): string {
   if (f.type === "date") return `2026-11-${String(10 + i * 2).padStart(2, "0")}`;
   if (f.type === "amount") return "150 000";
   if (f.urlCheck) return "http://192.0.2.10/namuna-dokon";
-  if (f.type === "textarea") return f.analyze ? "NAMUNA: Oldindan to'lov qiling, faqat bugun! Tasdiqlash uchun SMS kodni ayting." : "NAMUNA matn (haqiqiy emas).";
-  return "Namuna (haqiqiy emas)";
+  if (f.type === "textarea") return f.analyze ? "Oldindan to‘lov qiling, faqat bugun! Tasdiqlash uchun SMS kodni ayting." : "Buyurtma qilingan mahsulot belgilangan sanada yetkazilmadi, sotuvchi javob bermayapti.";
+  return "Onlayn do‘kon (misol)";
 }
 
 interface Outcome {
@@ -60,7 +60,7 @@ export function ScenarioForm({ scenario }: { scenario: Scenario }) {
       return;
     }
     const seller = mappedValue(fields, values, "sellerName");
-    setTitle(`${demo ? "NAMUNA: " : ""}${scenario.titleUz}${seller ? ` — ${seller}` : ""}`.slice(0, 160));
+    setTitle(`${scenario.titleUz}${seller ? ` — ${seller}` : ""}`.slice(0, 160));
     setOutcome({ analysis: analyzeScenario(fields, values, rules, scenario.id), events: buildEvents(fields, values), notes: deadlineNotes(fields, values, todayIsoDate()) });
   }
 

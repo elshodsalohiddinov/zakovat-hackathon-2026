@@ -1,0 +1,111 @@
+{
+  "at": "2026-11-28T15:53:54.616Z",
+  "base": "http://localhost:3001",
+  "report": [
+    {
+      "name": "[desktop] xabar: rozilisiz tugma o'chiq",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "[desktop] xabar: rozilikkacha /api/ai so'rovi 0 ta",
+      "pass": true,
+      "extra": "0"
+    },
+    {
+      "name": "[desktop] xabar: AI natijasi chiqdi",
+      "pass": true,
+      "extra": "2 ta belgi"
+    },
+    {
+      "name": "[desktop] xabar: ikki marta bosish = 1 so'rov",
+      "pass": true,
+      "extra": "1"
+    },
+    {
+      "name": "[desktop] xabar: «AI taxmini» belgisi bor",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "[desktop] chek: maskalash maydoni ≤ 240px balandlik",
+      "pass": true,
+      "extra": "240px"
+    },
+    {
+      "name": "[desktop] chek: maska yo'q + tasdiqsiz → tugma o'chiq",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "[desktop] chek: maska chizildi",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "[desktop] chek: gorizontal siljish yo'q",
+      "pass": true,
+      "extra": "0px"
+    },
+    {
+      "name": "[desktop] chek: AI o'qidi",
+      "pass": true,
+      "extra": "250 000 UZS"
+    },
+    {
+      "name": "[desktop] chek: maydonlarga qo'yildi",
+      "pass": true,
+      "extra": "250000"
+    },
+    {
+      "name": "[desktop] chek: AI maydonlari bilan solishtirish → farq",
+      "pass": true,
+      "extra": "Farq: 100 000 UZS"
+    },
+    {
+      "name": "[desktop] havola: token va login tozalandi",
+      "pass": true,
+      "extra": "https://[login]@bank-uz.example.com/kirish?token=[…]&id=[…]"
+    },
+    {
+      "name": "[desktop] konsolda xato yo'q",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "[mobile] xabar: rozilisiz tugma o'chiq",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "[mobile] xabar: rozilikkacha /api/ai so'rovi 0 ta",
+      "pass": true,
+      "extra": "0"
+    },
+    {
+      "name": "[mobile] chek: maskalash maydoni ≤ 240px balandlik",
+      "pass": true,
+      "extra": "240px"
+    },
+    {
+      "name": "[mobile] chek: maska yo'q + tasdiqsiz → tugma o'chiq",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "[mobile] chek: maska chizildi",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "[mobile] chek: gorizontal siljish yo'q",
+      "pass": true,
+      "extra": "0px"
+    },
+    {
+      "name": "[mobile] konsolda xato yo'q",
+      "pass": true,
+      "extra": ""
+    }
+  ]
+}

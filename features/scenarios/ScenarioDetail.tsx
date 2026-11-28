@@ -2,8 +2,8 @@
 
 import { useParams } from "next/navigation";
 import { CircleHelp, ListChecks, Route, ShieldAlert, ShieldCheck } from "lucide-react";
-import { Badge, Breadcrumbs, ButtonLink, Callout, Card, Container, EmptyState, Skeleton } from "@/components/ui/basic";
-import { ScenarioIcon } from "@/components/layout/brand";
+import { Badge, Breadcrumbs, ButtonLink, Card, Container, EmptyState, Skeleton } from "@/components/ui/basic";
+import { ScenarioTile } from "@/components/layout/brand";
 import { ReceiptCheck } from "@/features/checks/ReceiptCheck";
 import { UrlQrCheck } from "@/features/checks/UrlQrCheck";
 import { MessageCheck } from "@/features/checks/MessageCheck";
@@ -56,46 +56,46 @@ export function ScenarioDetail() {
   }
 
   return (
-    <Container className="py-8 sm:py-10">
+    <Container className="py-6 sm:py-8">
       <Breadcrumbs items={[{ label: "Bosh sahifa", href: "/" }, { label: "Holatlar", href: "/holatlar" }, { label: scenario.titleUz }]} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-card">
-          <ScenarioIcon name={scenario.icon} className="size-7" />
-        </span>
+        <ScenarioTile name={scenario.icon} size="lg" />
         <div className="min-w-0">
           <div className="mb-1.5 flex flex-wrap gap-1.5">
             <Badge tone="primary">{ACTOR_LABEL[scenario.actor]}</Badge>
             <Badge>{CATEGORY_LABEL[scenario.category]}</Badge>
           </div>
-          <h1 className="text-[26px] leading-tight font-bold tracking-tight sm:text-[32px]" data-testid="scenario-title">
+          <h1 className="text-[24px] leading-tight font-bold tracking-tight sm:text-[30px]" data-testid="scenario-title">
             {scenario.titleUz}
           </h1>
-          <p className="mt-2 max-w-2xl text-[15px] text-muted">{scenario.descriptionUz}</p>
+          <p className="mt-1.5 max-w-2xl text-[15px] text-muted">{scenario.descriptionUz}</p>
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-3">
-        <Card>
-          <h2 className="flex items-center gap-2 font-bold">
-            <ShieldAlert className="size-5 text-danger" aria-hidden /> Qanday xavf bor?
-          </h2>
-          <p className="mt-2 text-sm text-muted">{scenario.fullDescUz}</p>
-        </Card>
-        <Card>
-          <h2 className="flex items-center gap-2 font-bold">
-            <ShieldCheck className="size-5 text-success" aria-hidden /> Nimani bilamiz?
-          </h2>
-          <List items={scenario.knownUz} />
-        </Card>
-        <Card>
-          <h2 className="flex items-center gap-2 font-bold">
-            <CircleHelp className="size-5 text-warning" aria-hidden /> Nimani bilmaymiz?
-          </h2>
-          <List items={scenario.unknownUz} />
-        </Card>
-      </div>
+      <Card className="mt-5" pad={false} data-testid="scenario-info">
+        <div className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+          <section className="p-4">
+            <h2 className="flex items-center gap-2 text-[15px] font-bold">
+              <ShieldAlert className="size-5 text-danger" aria-hidden /> Qanday xavf bor?
+            </h2>
+            <p className="mt-1.5 text-sm text-muted">{scenario.fullDescUz}</p>
+          </section>
+          <section className="p-4">
+            <h2 className="flex items-center gap-2 text-[15px] font-bold">
+              <ShieldCheck className="size-5 text-success" aria-hidden /> Nimani bilamiz?
+            </h2>
+            <List items={scenario.knownUz} />
+          </section>
+          <section className="p-4">
+            <h2 className="flex items-center gap-2 text-[15px] font-bold">
+              <CircleHelp className="size-5 text-warning" aria-hidden /> Nimani bilmaymiz?
+            </h2>
+            <List items={scenario.unknownUz} />
+          </section>
+        </div>
+      </Card>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-12">
+      <div className="mt-5 grid gap-5 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-8">
           {scenario.checkKind === "receipt" && <ReceiptCheck scenarioSlug={scenario.slug} />}
           {scenario.checkKind === "qr" && <UrlQrCheck initialMode="qr" scenarioSlug={scenario.slug} scenarioId={scenario.id} />}
@@ -136,7 +136,7 @@ export function ScenarioDetail() {
               Tekshiruv markaziga o‘tish
             </ButtonLink>
           </div>
-          <Callout tone="neutral">Bu sahifa huquqiy yoki moliyaviy maslahat emas. Qaror qabul qilishda rasmiy manbalarga tayaning.</Callout>
+          <p className="px-1 text-xs text-muted">Bu sahifa huquqiy yoki moliyaviy maslahat emas. Qaror qabul qilishda rasmiy manbalarga tayaning.</p>
         </aside>
       </div>
     </Container>

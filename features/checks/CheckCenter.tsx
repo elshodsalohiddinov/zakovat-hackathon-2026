@@ -1,66 +1,108 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Link2, Lock, MessageSquareText, Receipt } from "lucide-react";
-import { Callout, Card, Container, PageHeader } from "@/components/ui/basic";
-import { Tabs } from "@/components/ui/overlay";
+import { type KeyboardEvent, useRef, useState } from "react";
+import { ChevronDown, Link2, Lock, MessageSquareText, Receipt } from "lucide-react";
+import { Container, cx } from "@/components/ui/basic";
 import { ReceiptCheck } from "@/features/checks/ReceiptCheck";
 import { UrlQrCheck } from "@/features/checks/UrlQrCheck";
 import { MessageCheck } from "@/features/checks/MessageCheck";
 
-const TABS = [
-  { id: "chek", label: "To‘lov cheki", icon: <Receipt className="size-4" aria-hidden /> },
-  { id: "havola", label: "Havola va QR", icon: <Link2 className="size-4" aria-hidden /> },
-  { id: "xabar", label: "SMS / xabar", icon: <MessageSquareText className="size-4" aria-hidden /> },
+export type CheckTab = "chek" | "havola" | "xabar";
+
+const TABS: { id: CheckTab; label: string; short: string; text: string; icon: typeof Receipt; tone: string }[] = [
+  { id: "chek", label: "To‘lov cheki", short: "Chek", text: "Chek va bank kirimini solishtirish", icon: Receipt, tone: "bg-tile-rose-bg text-tile-rose" },
+  { id: "havola", label: "Havola yoki QR", short: "Havola / QR", text: "Manzilni ochmasdan tahlil qilish", icon: Link2, tone: "bg-tile-violet-bg text-tile-violet" },
+  { id: "xabar", label: "Xabar", short: "Xabar", text: "SMS, Telegram, Instagram matni", icon: MessageSquareText, tone: "bg-tile-sky-bg text-tile-sky" },
 ];
 
-const CHECKLIST: Record<string, string[]> = {
-  chek: ["Bank ilovasini o‘zingiz oching", "Kirim summasi va vaqtini solishtiring", "Kirim ko‘rinmaguncha mahsulotni topshirmang", "Chek va yozishmani saqlab qo‘ying"],
-  havola: ["Sayt nomini (hostname) harfma-harf o‘qing", "Qisqartirilgan havolani ochmang", ".apk fayllarni o‘rnatmang", "Karta ma’lumotini notanish saytga kiritmang"],
-  xabar: ["Kod, PIN va CVV ni hech kimga aytmang", "Shoshiltirishsa — to‘xtang", "Tanishingizga qo‘ng‘iroq qilib tasdiqlang", "Xabarni o‘chirmang, skrinshot oling"],
-};
+export function CheckCenter({ initialTab, sample }: { initialTab: CheckTab; sample?: boolean }) {
+  const [tab, setTab] = useState<CheckTab>(initialTab);
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-export function CheckCenter() {
-  const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  const raw = params.get("tab");
-  const tab = TABS.some((t) => t.id === raw) ? (raw as string) : "chek";
+  function choose(id: CheckTab) {
+    setTab(id);
+    window.history.replaceState(null, "", `/tekshiruv?tab=${id}`);
+  }
+
+  function onKey(e: KeyboardEvent<HTMLDivElement>) {
+    const i = TABS.findIndex((t) => t.id === tab);
+    let next = -1;
+    if (e.key === "ArrowRight") next = (i + 1) % TABS.length;
+    if (e.key === "ArrowLeft") next = (i - 1 + TABS.length) % TABS.length;
+    if (e.key === "Home") next = 0;
+    if (e.key === "End") next = TABS.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    choose(TABS[next].id);
+    refs.current[TABS[next].id]?.focus();
+  }
 
   return (
-    <Container className="py-8 sm:py-10">
-      <PageHeader eyebrow="Mustaqil tekshiruv" title="Tekshiruv markazi" text="Chek ma’lumotlarini solishtiring, havola yoki QR ichidagi manzilni ochmasdan ko‘ring, shubhali xabardagi belgilarni tushuning." />
-      <div className="mt-6">
-        <Tabs tabs={TABS} active={tab} label="Tekshiruv turi" onChange={(id) => router.replace(`${pathname}?tab=${id}`, { scroll: false })} />
+    <Container className="py-6 sm:py-8">
+      <p className="text-xs font-bold tracking-wider text-primary uppercase">Mustaqil tekshiruv</p>
+      <h1 className="mt-1 text-[26px] leading-tight font-bold tracking-tight sm:text-[32px]">Nimani tekshirmoqchisiz?</h1>
+      <p className="mt-1 text-[15px] text-muted">Bittasini tanlang: natija sabablari va keyingi qadam bilan chiqadi.</p>
+
+      <div role="tablist" aria-label="Tekshiruv turi" onKeyDown={onKey} className="mt-4 grid grid-cols-3 gap-2">
+        {TABS.map((t) => {
+          const active = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              ref={(el) => {
+                refs.current[t.id] = el;
+              }}
+              role="tab"
+              type="button"
+              id={`tab-${t.id}`}
+              data-testid={`tab-${t.id}`}
+              aria-selected={active}
+              aria-controls={`panel-${t.id}`}
+              tabIndex={active ? 0 : -1}
+              onClick={() => choose(t.id)}
+              className={cx(
+                "flex min-h-14 items-center gap-2.5 rounded-2xl border p-2 text-left transition-colors duration-150 sm:p-3",
+                active ? "border-primary bg-tint/70 ring-1 ring-primary" : "border-line bg-surface hover:border-primary-soft",
+              )}
+            >
+              <span className={cx("hidden size-10 shrink-0 place-items-center rounded-xl sm:grid", t.tone)}>
+                <t.icon className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-[13.5px] leading-tight font-bold sm:text-[15px]">
+                  <t.icon className={cx("size-4 shrink-0 sm:hidden", active ? "text-primary" : "text-muted")} aria-hidden />
+                  <span className="sm:hidden">{t.short}</span>
+                  <span className="hidden sm:inline">{t.label}</span>
+                </span>
+                <span className="mt-0.5 hidden text-[12.5px] text-muted md:block">{t.text}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
-      <div className="mt-5 grid gap-6 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-8" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-          {tab === "chek" && <ReceiptCheck />}
-          {tab === "havola" && <UrlQrCheck />}
-          {tab === "xabar" && <MessageCheck />}
-        </div>
-        <aside className="space-y-4 lg:col-span-4">
-          <Card>
-            <h2 className="font-bold">Shu tekshiruv uchun eslatma</h2>
-            <ul className="mt-3 space-y-2 text-sm">
-              {CHECKLIST[tab].map((c) => (
-                <li key={c} className="flex gap-2">
-                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
-                  {c}
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <Callout tone="warning" title="Bank tasdiqlamaydi">
-            DalilBox bank bilan ulanmagan. Natija faqat siz kiritgan ma’lumot va matndagi belgilarga asoslanadi — bu firibgarlik ehtimoli foizi emas.
-          </Callout>
-          <Card>
-            <div className="flex items-center gap-2 font-bold">
-              <Lock className="size-4 text-primary" aria-hidden /> Maxfiylik
-            </div>
-            <p className="mt-2 text-sm text-muted">Fayl va matnlar serverga yuborilmaydi. Saqlasangiz, ular faqat shu qurilmadagi brauzeringizda turadi.</p>
-          </Card>
-        </aside>
+
+      <details className="group mt-3 rounded-xl border border-line bg-surface px-3 text-[13px]" data-testid="check-disclaimer">
+        <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 text-muted">
+          <Lock className="size-4 shrink-0 text-primary" aria-hidden />
+          <span className="flex-1">Bank yoki davlat tasdig‘i emas — faqat siz kiritgan ma’lumot va matndagi belgilar. Hech narsa serverga yuborilmaydi.</span>
+          <span className="shrink-0 font-semibold text-primary">Batafsil</span>
+          <ChevronDown className="size-4 shrink-0 text-primary transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <ul className="list-disc space-y-1 pb-3 pl-9 text-muted">
+          <li>DalilBox bank, to‘lov tizimi yoki davlat organi bilan ulanmagan; to‘lovni tasdiqlamaydi.</li>
+          <li>Natija — izohli qoidalar asosidagi belgilar. Bu firibgarlik ehtimoli foizi yoki huquqiy xulosa emas.</li>
+          <li>Fayl va matnlar faqat shu brauzerda ishlanadi; saqlasangiz ham faqat shu qurilmada qoladi.</li>
+        </ul>
+      </details>
+
+      <div className="mt-4">
+        {TABS.map((t) => (
+          <div key={t.id} role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={tab !== t.id}>
+            {t.id === "chek" && <ReceiptCheck split />}
+            {t.id === "havola" && <UrlQrCheck split />}
+            {t.id === "xabar" && <MessageCheck split sample={sample} />}
+          </div>
+        ))}
       </div>
     </Container>
   );

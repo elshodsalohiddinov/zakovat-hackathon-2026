@@ -1,23 +1,16 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { Container, Skeleton } from "@/components/ui/basic";
-import { CheckCenter } from "@/features/checks/CheckCenter";
+import { type CheckTab, CheckCenter } from "@/features/checks/CheckCenter";
 
 export const metadata: Metadata = {
   title: "Tekshiruv markazi",
   description: "To‘lov cheki ma’lumotlarini solishtirish, havola va QR ni ochmasdan ko‘rish, shubhali xabardagi belgilarni tushunish. Bank tasdig‘i emas.",
 };
 
-export default function Page() {
-  return (
-    <Suspense
-      fallback={
-        <Container className="py-10">
-          <Skeleton className="h-96" />
-        </Container>
-      }
-    >
-      <CheckCenter />
-    </Suspense>
-  );
+const TABS: CheckTab[] = ["chek", "havola", "xabar"];
+
+// searchParams serverda o'qiladi: Suspense fallback almashinuvi (CLS) bo'lmaydi.
+export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string; namuna?: string }> }) {
+  const { tab, namuna } = await searchParams;
+  const initialTab = TABS.includes(tab as CheckTab) ? (tab as CheckTab) : "chek";
+  return <CheckCenter key={initialTab} initialTab={initialTab} sample={namuna === "1" && initialTab === "xabar"} />;
 }

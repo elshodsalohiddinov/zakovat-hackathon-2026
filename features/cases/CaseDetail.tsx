@@ -1,8 +1,8 @@
 "use client";
 
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { CalendarClock, ClipboardCheck, Download, FileDown, FolderOpen, ListChecks, Paperclip, Pencil, ScanLine, Trash2 } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { CalendarClock, ChevronDown, ClipboardCheck, Download, FileDown, FolderOpen, ListChecks, MoreHorizontal, Paperclip, Pencil, ScanLine, Trash2 } from "lucide-react";
 import type { CaseRecord, CaseStatus, OwnerRole } from "@/types/domain";
 import { Breadcrumbs, Button, ButtonLink, Callout, Card, Container, DemoBadge, EmptyState, Skeleton } from "@/components/ui/basic";
 import { Input, Select, Textarea } from "@/components/ui/form";
@@ -190,21 +190,79 @@ function Overview({ record, startEditing }: { record: CaseRecord; startEditing: 
   );
 }
 
-export function CaseDetail() {
+function ActionsMenu({ onExport, onDelete }: { onExport: () => void; onDelete: () => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        ref.current?.querySelector<HTMLButtonElement>("[data-testid=case-actions]")?.focus();
+      }
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  const item = "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold hover:bg-tint";
+  return (
+    <div className="relative" ref={ref}>
+      <Button variant="outline" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu" data-testid="case-actions">
+        <MoreHorizontal className="size-4" aria-hidden /> Amallar <ChevronDown className="size-4" aria-hidden />
+      </Button>
+      {open && (
+        <div role="menu" className="absolute right-0 z-30 mt-1.5 w-56 animate-fade-in rounded-xl border border-line bg-surface p-1.5 shadow-card">
+          <button
+            type="button"
+            role="menuitem"
+            className={item}
+            data-testid="case-export-one"
+            onClick={() => {
+              setOpen(false);
+              onExport();
+            }}
+          >
+            <Download className="size-4 text-muted" aria-hidden /> Eksport (zaxira fayl)
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={`${item} text-danger hover:bg-danger-bg`}
+            data-testid="case-delete-open"
+            onClick={() => {
+              setOpen(false);
+              onDelete();
+            }}
+          >
+            <Trash2 className="size-4" aria-hidden /> Ishni o‘chirish
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function CaseDetail({ initialTab = "umumiy", startEditing = false }: { initialTab?: string; startEditing?: boolean }) {
   const { id } = useParams<{ id: string }>();
-  const params = useSearchParams();
   const router = useRouter();
   const toast = useToast();
   const record = useCase(id);
   const attachments = useAttachments(id);
-  const [tab, setTab] = useState(params.get("tab") ?? "umumiy");
+  const [tab, setTab] = useState(initialTab);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   if (record === undefined) {
     return (
-      <Container className="py-10">
+      <Container className="min-h-[110vh] py-8">
         <Skeleton className="h-10 w-2/3" />
-        <Skeleton className="mt-4 h-80" />
+        <Skeleton className="mt-4 h-[560px]" />
       </Container>
     );
   }
@@ -229,21 +287,21 @@ export function CaseDetail() {
   const active = tabs.some((t) => t.id === tab) ? tab : "umumiy";
 
   return (
-    <Container className="py-8 sm:py-10">
+    <Container className="py-6 sm:py-8">
       <Breadcrumbs items={[{ label: "Dalillarim", href: "/dalillar" }, { label: record.title }]} />
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+          <div className="mb-1 flex flex-wrap items-center gap-1.5">
             <StatusBadge status={record.status} />
             {record.isDemo && <DemoBadge />}
           </div>
-          <h1 className="text-[24px] leading-tight font-bold tracking-tight break-words sm:text-[30px]" data-testid="case-title">
+          <h1 className="text-[22px] leading-tight font-bold tracking-tight break-words sm:text-[28px]" data-testid="case-title">
             {record.title}
           </h1>
-          <p className="mt-1 text-sm text-muted">Oxirgi o‘zgarish: {fmtDateTime(record.updatedAt)} · faqat shu qurilmada</p>
+          <p className="mt-1 text-[13px] text-muted">Oxirgi o‘zgarish: {fmtDateTime(record.updatedAt)} · faqat shu qurilmada</p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
-          <div className="w-52">
+          <div className="w-44">
             <Select
               label="Status"
               value={record.status}
@@ -264,13 +322,11 @@ export function CaseDetail() {
               ))}
             </Select>
           </div>
-          <ButtonLink href={`/murojaat?case=${record.id}`} variant="secondary" data-testid="case-pdf">
+          <ButtonLink href={`/murojaat?case=${record.id}`} data-testid="case-pdf">
             <FileDown className="size-4" aria-hidden /> Murojaat / PDF
           </ButtonLink>
-          <Button
-            variant="outline"
-            data-testid="case-export-one"
-            onClick={async () => {
+          <ActionsMenu
+            onExport={async () => {
               try {
                 await downloadBackup([record.id], "cases");
                 toast("Ish zaxira fayli yuklab olindi.");
@@ -278,22 +334,34 @@ export function CaseDetail() {
                 toast(storageMessage(err), "error");
               }
             }}
-          >
-            <Download className="size-4" aria-hidden /> Eksport
-          </Button>
-          <Button variant="outline" className="text-danger" onClick={() => setConfirmDelete(true)} data-testid="case-delete-open">
-            <Trash2 className="size-4" aria-hidden /> O‘chirish
-          </Button>
+            onDelete={() => setConfirmDelete(true)}
+          />
         </div>
       </div>
 
-      <div className="mt-6">
+      <dl className="mt-4 grid grid-cols-4 gap-2" data-testid="case-summary">
+        {[
+          ["Voqealar", String(record.events.length), "summary-events"],
+          ["Dalillar", String(attachments.length), "summary-files"],
+          ["Qaydlar", String(record.observations.length), "summary-notes"],
+          ["Checklist", `${done}/${record.checklist.length}`, "summary-checklist"],
+        ].map(([k, v, t]) => (
+          <div key={k} className="min-w-0 rounded-xl border border-line bg-surface px-2.5 py-2">
+            <dt className="truncate text-[11.5px] text-muted sm:text-xs">{k}</dt>
+            <dd className="text-lg leading-tight font-extrabold" data-testid={t}>
+              {v}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-4">
         <Tabs tabs={tabs} active={active} onChange={setTab} label="Ish bo‘limlari" />
       </div>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-8" role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`}>
-          {active === "umumiy" && <Overview key={record.id} record={record} startEditing={params.get("tahrir") === "1"} />}
+          {active === "umumiy" && <Overview key={record.id} record={record} startEditing={startEditing} />}
           {active === "voqealar" && <EventsPanel record={record} attachments={attachments} />}
           {active === "dalillar" && <EvidencePanel record={record} attachments={attachments} />}
           {active === "qaydlar" && <NotesPanel record={record} />}
@@ -302,33 +370,8 @@ export function CaseDetail() {
         <aside className="lg:col-span-4">
           <div className="space-y-4 lg:sticky lg:top-20">
             <Card>
-              <h2 className="font-bold">Qisqacha</h2>
-              <dl className="mt-3 grid grid-cols-2 gap-3 text-sm" data-testid="case-summary">
-                <div>
-                  <dt className="text-muted">Voqealar</dt>
-                  <dd className="text-xl font-extrabold">{record.events.length}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted">Dalil fayllari</dt>
-                  <dd className="text-xl font-extrabold" data-testid="summary-files">
-                    {attachments.length}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted">Tekshiruv qaydlari</dt>
-                  <dd className="text-xl font-extrabold">{record.observations.length}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted">Checklist</dt>
-                  <dd className="text-xl font-extrabold">
-                    {done}/{record.checklist.length}
-                  </dd>
-                </div>
-              </dl>
-            </Card>
-            <Card>
               <h2 className="font-bold">Status tarixi</h2>
-              <ol className="mt-3 space-y-1.5 text-sm" data-testid="status-log">
+              <ol className="mt-3 max-h-48 space-y-1.5 overflow-auto text-sm" data-testid="status-log">
                 {record.statusLog.map((s, i) => (
                   <li key={`${s.at}-${i}`} className="flex justify-between gap-3">
                     <span className="font-medium">{STATUS_LABEL[s.to]}</span>

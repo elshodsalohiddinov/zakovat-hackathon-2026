@@ -15,8 +15,11 @@ import { ResultView } from "@/features/checks/ResultView";
 import { SCHEMA_VERSION, checkStorage, db, storageMessage } from "@/lib/db/db";
 import { useRules, useScenarios, useSetting, useSources } from "@/lib/db/hooks";
 import { type CatalogPart, logAudit, removeDemo, resetCatalog, resetEverything, seedDemo, setSetting, wipeUserData } from "@/lib/db/repo";
-import { downloadBlob, fmtBytes, fmtDate, fmtDateTime, todayIsoDate } from "@/lib/format";
+import { downloadBlob, fmtBytes, fmtDateTime, todayIsoDate } from "@/lib/format";
 import { ENGINE_VERSION } from "@/lib/rules/engine";
+import { toCsv } from "@/lib/export/csv";
+import { GeminiAdmin } from "@/features/ai/GeminiAdmin";
+import { AiMessage } from "@/features/ai/AiMessage";
 import { type LabOutcome, runAnalysis, runLabTest } from "@/lib/rules/lab";
 import { newId, sanitizeText } from "@/lib/security/sanitize";
 
@@ -104,9 +107,9 @@ export function AdminDashboard() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <h2 className="font-bold">Oxirgi 7 kunda yaratilgan ishlar (shu brauzerda)</h2>
+          <h2 className="text-[15px] font-bold">Oxirgi 7 kunda yaratilgan ishlar (shu brauzerda)</h2>
           {hasChart ? (
-            <div className="mt-4 flex h-40 items-end gap-2" role="img" aria-label={`Oxirgi 7 kun: ${days.map((d) => `${d.label} — ${d.count} ta`).join(", ")}`} data-testid="chart">
+            <div className="mt-3 flex h-36 items-end gap-2" role="img" aria-label={`Oxirgi 7 kun: ${days.map((d) => `${d.label} — ${d.count} ta`).join(", ")}`} data-testid="chart">
               {days.map((d) => (
                 <div key={d.key} className="flex flex-1 flex-col items-center gap-1">
                   <span className="text-xs font-semibold">{d.count}</span>
@@ -116,27 +119,35 @@ export function AdminDashboard() {
               ))}
             </div>
           ) : (
-            <p className="mt-4 rounded-xl bg-bg p-4 text-sm text-muted" data-testid="chart-empty">
+            <div className="mt-3 flex items-center gap-3 rounded-xl bg-bg px-3 py-3 text-sm text-muted" data-testid="chart-empty">
+              <span className="flex h-10 shrink-0 items-end gap-1" aria-hidden>
+                {[3, 6, 4, 8, 5].map((h, i) => (
+                  <span key={i} className="w-1.5 rounded-t bg-line" style={{ height: `${h * 4}px` }} />
+                ))}
+              </span>
               Hozir statistika uchun ma’lumot yo‘q. Ish yaratilgach, bu yerda ustunlar paydo bo‘ladi.
-            </p>
+            </div>
           )}
         </Card>
         <Card>
-          <h2 className="font-bold">Tizim holati</h2>
-          <ul className="mt-3 space-y-2.5 text-sm" data-testid="system-status">
-            <li className="flex items-center justify-between gap-2">
+          <h2 className="text-[15px] font-bold">Tizim holati</h2>
+          <ul className="mt-2.5 divide-y divide-line text-sm" data-testid="system-status">
+            <li className="flex min-h-10 items-center justify-between gap-2">
               Lokal xotira (IndexedDB) <Flag ok={storageOk} yes="Ishlayapti" no="Xato" />
             </li>
-            <li className="flex items-center justify-between gap-2">
-              Bank API <Badge>Ulanmagan</Badge>
+            <li className="flex min-h-10 items-center justify-between gap-2">
+              QR o‘quvchi <Badge tone="success">Brauzerda</Badge>
             </li>
-            <li className="flex items-center justify-between gap-2">
-              AI API <Badge>Ulanmagan</Badge>
+            <li className="flex min-h-10 items-center justify-between gap-2">
+              PDF generatori <Badge tone="success">Brauzerda</Badge>
             </li>
-            <li className="flex items-center justify-between gap-2">
-              Server tomonda admin login <Badge>Yo‘q</Badge>
+            <li className="flex min-h-10 items-center justify-between gap-2">
+              Qoidalar dvigateli <Badge tone="success">v{ENGINE_VERSION}</Badge>
             </li>
           </ul>
+          <p className="mt-2 text-xs text-muted" data-testid="system-not-connected">
+            Bank, davlat API va server login — <b>ulanmagan</b>. Gemini AI — ixtiyoriy, faqat rozilik bilan (holati «Integratsiyalar»da).
+          </p>
           <Link href="/admin/integratsiyalar" className="mt-3 inline-flex min-h-9 items-center text-sm font-semibold text-primary hover:underline">
             Integratsiyalar holati
           </Link>
@@ -184,15 +195,19 @@ export function AdminDashboard() {
           </Link>
         </Card>
         <Card>
-          <h2 className="font-bold">3 daqiqalik namoyish rejasi</h2>
-          <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-ink/90">
-            <li>Sotuvchi: chek ma’lumoti → bank tekshirilmagan → ogohlantirish → ishga saqlash → PDF.</li>
-            <li>Xaridor: «Mahsulot kelmadi» → voqealar ketma-ketligi → dalil → murojaat.</li>
-            <li>QR yoki xabar → belgilar; adminda qoidani o‘chirib, natija o‘zgarishini ko‘rsatish.</li>
-          </ol>
-          <Callout tone="warning" className="mt-3">
-            Namoyishda haqiqiy shaxsiy ma’lumot ishlatmang. «Sozlamalar»da NAMUNA ma’lumotlarni yuklang.
-          </Callout>
+          <details className="group" data-testid="demo-plan">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2">
+              <h2 className="text-[15px] font-bold">3 daqiqalik namoyish rejasi</h2>
+              <span className="text-sm font-semibold text-primary group-open:hidden">Ochish</span>
+              <span className="hidden text-sm font-semibold text-primary group-open:inline">Yopish</span>
+            </summary>
+            <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-ink/90">
+              <li>Sotuvchi: chek ma’lumoti → bank tekshirilmagan → ogohlantirish → ishga saqlash → PDF.</li>
+              <li>Xaridor: «Mahsulot kelmadi» → voqealar ketma-ketligi → dalil → murojaat.</li>
+              <li>QR yoki xabar → belgilar; adminda qoidani o‘chirib, natija o‘zgarishini ko‘rsatish.</li>
+            </ol>
+            <p className="mt-2 text-xs text-muted">Namoyishda haqiqiy shaxsiy ma’lumot ishlatmang. «Sozlamalar»da NAMUNA ma’lumotlarni yuklang.</p>
+          </details>
         </Card>
       </div>
     </>
@@ -302,6 +317,12 @@ export function TestLab() {
               <Save className="size-4" aria-hidden /> Yangi test saqla
             </Button>
           </div>
+          {kind === "message" && (
+            <div className="mt-4 border-t border-line pt-4" data-testid="lab-live">
+              <p className="mb-2 text-xs font-bold tracking-wide text-tile-violet uppercase">Jonli API sinovi (mock emas) — faqat NAMUNA matn bilan</p>
+              <AiMessage text={input} platform="Boshqa" localCount={result?.findings.length} />
+            </div>
+          )}
         </Card>
 
         <div className="space-y-3" aria-live="polite">
@@ -385,6 +406,8 @@ export function TestLab() {
 /* ---------------- Fikrlar ---------------- */
 
 const FB_CAT: Record<Feedback["category"], string> = { ux: "Qulaylik (UX)", bug: "Xatolik", feature: "Yangi imkoniyat" };
+const FB_STATUS: Record<Feedback["status"], string> = { open: "Yangi", reviewed: "Ko‘rib chiqildi", resolved: "Yopildi" };
+const FB_TONE: Record<Feedback["status"], "primary" | "warning" | "success"> = { open: "primary", reviewed: "warning", resolved: "success" };
 
 export function FeedbackAdmin() {
   const toast = useToast();
@@ -394,7 +417,12 @@ export function FeedbackAdmin() {
   const [replies, setReplies] = useState<Record<string, string>>({});
   const [toDelete, setToDelete] = useState<Feedback | null>(null);
   const list = (items ?? []).filter((f) => (!status || f.status === status) && (!category || f.category === category));
-  const open = (items ?? []).filter((f) => f.status === "open").length;
+  const count = (st: Feedback["status"]) => (items ?? []).filter((f) => f.status === st).length;
+
+  async function setFbStatus(f: Feedback, next: Feedback["status"]) {
+    await db.feedback.update(f.id, { status: next });
+    await logAudit("feedback", "update", f.id, `Fikr holati: ${FB_STATUS[next]}`);
+  }
 
   return (
     <>
@@ -409,12 +437,15 @@ export function FeedbackAdmin() {
       />
       <div className="mb-4 grid gap-3 sm:grid-cols-[auto_200px_200px] sm:items-end">
         <p className="text-sm font-semibold" data-testid="fb-counts">
-          Jami: {items?.length ?? 0} · Ochiq: {open}
+          Jami: {items?.length ?? 0} · Yangi: {count("open")} · Ko‘rib chiqildi: {count("reviewed")} · Yopildi: {count("resolved")}
         </p>
         <Select label="Status" hideLabel value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">Barcha statuslar</option>
-          <option value="open">Ochiq</option>
-          <option value="resolved">Hal qilingan</option>
+          {(Object.keys(FB_STATUS) as Feedback["status"][]).map((st) => (
+            <option key={st} value={st}>
+              {FB_STATUS[st]}
+            </option>
+          ))}
         </Select>
         <Select label="Turi" hideLabel value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="">Barcha turlar</option>
@@ -435,7 +466,7 @@ export function FeedbackAdmin() {
             <li key={f.id}>
               <Card data-testid="fb-item">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge tone={f.status === "open" ? "primary" : "success"}>{f.status === "open" ? "Ochiq" : "Hal qilingan"}</Badge>
+                  <Badge tone={FB_TONE[f.status] ?? "primary"}>{FB_STATUS[f.status] ?? f.status}</Badge>
                   <Badge>{FB_CAT[f.category]}</Badge>
                   {f.anonymous && <Badge>Anonim</Badge>}
                   {f.isDemo && <DemoBadge />}
@@ -449,8 +480,18 @@ export function FeedbackAdmin() {
                   <Button variant="outline" size="sm" onClick={async () => { await db.feedback.update(f.id, { replyDraft: sanitizeText(replies[f.id] ?? f.replyDraft, 1000) }); toast("Javob qoralamasi saqlandi (yuborilmadi)."); }}>
                     Qoralamani saqlash
                   </Button>
-                  <Button variant="outline" size="sm" data-testid="fb-resolve" onClick={async () => { const next = f.status === "open" ? "resolved" : "open"; await db.feedback.update(f.id, { status: next }); await logAudit("feedback", "update", f.id, `Fikr holati: ${next}`); }}>
-                    {f.status === "open" ? "Hal qilindi deb belgilash" : "Qayta ochish"}
+                  <label className="inline-flex items-center gap-1.5 text-sm">
+                    <span className="sr-only">Fikr holati</span>
+                    <select value={f.status} onChange={(e) => void setFbStatus(f, e.target.value as Feedback["status"])} className="h-9 rounded-lg border border-line bg-surface px-2 text-sm font-semibold" data-testid="fb-status">
+                      {(Object.keys(FB_STATUS) as Feedback["status"][]).map((st) => (
+                        <option key={st} value={st}>
+                          {FB_STATUS[st]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <Button variant="outline" size="sm" data-testid="fb-resolve" onClick={() => void setFbStatus(f, f.status === "resolved" ? "open" : "resolved")}>
+                    {f.status === "resolved" ? "Qayta ochish" : "Yopish"}
                   </Button>
                   <Button variant="ghost" size="sm" className="text-danger" onClick={() => setToDelete(f)} data-testid="fb-delete">
                     <Trash2 className="size-4" aria-hidden /> O‘chirish
@@ -524,36 +565,49 @@ export function IntegrationsAdmin() {
   }
 
   const local = host.startsWith("localhost") || host.startsWith("127.");
-  const rows: { name: string; purpose: string; status: React.ReactNode; note: string; action?: React.ReactNode }[] = [
-    { name: "A. Lokal xotira (IndexedDB)", purpose: "Ishlar, dalil fayllari, katalog va sozlamalarni shu brauzerda saqlash.", status: <Flag ok={storageOk} yes="ISHLAYAPTI" no="XATO" />, note: "Brauzer xususiyati. Ma’lumot serverga chiqmaydi." },
-    { name: "B. PDF generatori", purpose: "Murojaat qoralamasini A4 PDF ga aylantirish (o‘zbek lotin va kirill).", status: <ProbeBadge state={pdf} />, note: "pdf-lib + DejaVu Sans, brauzer ichida.", action: <Button size="sm" variant="outline" onClick={probePdf} data-testid="probe-pdf">Sinab ko‘rish</Button> },
-    { name: "C. QR o‘quvchi", purpose: "QR rasm ichidagi matn yoki havolani ochmasdan o‘qish.", status: <ProbeBadge state={qr} />, note: "jsQR, brauzer ichida. Havola avtomatik ochilmaydi.", action: <Button size="sm" variant="outline" onClick={probeQr} data-testid="probe-qr">Sinab ko‘rish</Button> },
-    { name: "D. OCR (rasmdan matn o‘qish)", purpose: "Chek rasmidan summa va sanani avtomatik o‘qish.", status: <Badge>ULANMAGAN</Badge>, note: "Bu versiyada yo‘q. Ma’lumot qo‘lda kiritiladi. OCR bo‘lganda ham u bank tasdig‘i emas." },
-    { name: "E. LLM / AI provayder", purpose: "Matnni AI yordamida tahlil qilish.", status: <Badge>ULANMAGAN</Badge>, note: "Kalit ham, foydalanuvchi roziligi mexanizmi ham yo‘q. Tekshiruv faqat izohli qoidalar bilan ishlaydi." },
-    { name: "F. Bank va to‘lov tizimlari", purpose: "Sotuvchining o‘z tranzaksiyasini rasmiy API orqali tekshirish.", status: <Badge tone="primary">REJADA</Badge>, note: "Hozir to‘lovni bankdan tekshirish YO‘Q. Faqat rasmiy shartnoma va ruxsat bo‘lgandagina mumkin." },
-    { name: "G. Bulutli login va ma’lumotlar bazasi", purpose: "Akkaunt, qurilmalararo sinxronlash, haqiqiy admin.", status: <Badge tone="primary">REJADA</Badge>, note: "Hozir foydalanuvchi akkauntlari va markaziy baza yo‘q." },
-    { name: "H. E-mail / SMS xabarnoma", purpose: "Foydalanuvchiga eslatma yuborish.", status: <Badge tone="primary">REJADA</Badge>, note: "Hozir hech qanday xabar yuborilmaydi." },
-    { name: "I. Joylashtirish (deploy)", purpose: "Saytni internetda ochish.", status: host ? local ? <Badge>LOKAL: {host}</Badge> : <Badge tone="success">ONLAYN: {host}</Badge> : <Badge>…</Badge>, note: local ? "Hozir sayt shu kompyuterda ishlayapti. Internetga joylashtirish alohida bajariladi." : "Sayt shu manzilda ochilgan (brauzer manzilidan aniqlandi)." },
+  const rows: { name: string; purpose: string; status: React.ReactNode; note: string; action?: React.ReactNode; live: boolean }[] = [
+    { live: true, name: "A. Lokal xotira (IndexedDB)", purpose: "Ishlar, dalil fayllari, katalog va sozlamalarni shu brauzerda saqlash.", status: <Flag ok={storageOk} yes="ISHLAYAPTI" no="XATO" />, note: "Brauzer xususiyati. Ma’lumot serverga chiqmaydi." },
+    { live: true, name: "B. PDF generatori", purpose: "Murojaat qoralamasini A4 PDF ga aylantirish (o‘zbek lotin va kirill).", status: <ProbeBadge state={pdf} />, note: "pdf-lib + DejaVu Sans, brauzer ichida.", action: <Button size="sm" variant="outline" onClick={probePdf} data-testid="probe-pdf">Sinab ko‘rish</Button> },
+    { live: true, name: "C. QR o‘quvchi", purpose: "QR rasm ichidagi matn yoki havolani ochmasdan o‘qish.", status: <ProbeBadge state={qr} />, note: "jsQR, brauzer ichida. Havola avtomatik ochilmaydi.", action: <Button size="sm" variant="outline" onClick={probeQr} data-testid="probe-qr">Sinab ko‘rish</Button> },
+    { live: false, name: "D. Lokal OCR (brauzerda)", purpose: "Chek rasmidan summa va sanani qurilmaning o‘zida o‘qish.", status: <Badge>ULANMAGAN</Badge>, note: "Lokal OCR yo‘q. Ixtiyoriy o‘qish faqat yuqoridagi Gemini orqali, rozilik bilan. Har qanday o‘qish bank tasdig‘i emas." },
+    { live: false, name: "F. Bank va to‘lov tizimlari", purpose: "Sotuvchining o‘z tranzaksiyasini rasmiy API orqali tekshirish.", status: <Badge tone="primary">REJADA</Badge>, note: "Hozir to‘lovni bankdan tekshirish YO‘Q. Faqat rasmiy shartnoma va ruxsat bo‘lgandagina mumkin." },
+    { live: false, name: "G. Bulutli login va ma’lumotlar bazasi", purpose: "Akkaunt, qurilmalararo sinxronlash, haqiqiy admin.", status: <Badge tone="primary">REJADA</Badge>, note: "Hozir foydalanuvchi akkauntlari va markaziy baza yo‘q." },
+    { live: false, name: "H. E-mail / SMS xabarnoma", purpose: "Foydalanuvchiga eslatma yuborish.", status: <Badge tone="primary">REJADA</Badge>, note: "Hozir hech qanday xabar yuborilmaydi." },
+    { live: true, name: "I. Joylashtirish (deploy)", purpose: "Saytni internetda ochish.", status: host ? local ? <Badge>LOKAL: {host}</Badge> : <Badge tone="success">ONLAYN: {host}</Badge> : <Badge>…</Badge>, note: local ? "Hozir sayt shu kompyuterda ishlayapti. Internetga joylashtirish alohida bajariladi." : "Sayt shu manzilda ochilgan (brauzer manzilidan aniqlandi)." },
   ];
 
   return (
     <>
       <AdminHeader title="Integratsiyalar" text="Har bir xizmatning HAQIQIY holati. «Rejada» degani ishlamaydi degani. Bank logotiplari va «rasmiy hamkor» yozuvlari yo‘q — chunki hamkorlik yo‘q." />
-      <div className="grid gap-3" data-testid="integrations">
-        {rows.map((r) => (
-          <Card key={r.name} data-testid="integration-row">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-              <div className="min-w-0">
-                <h2 className="font-bold">{r.name}</h2>
-                <p className="text-sm text-ink/90">{r.purpose}</p>
-                <p className="mt-1 text-[13px] text-muted">{r.note}</p>
-              </div>
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
-                {r.status}
-                {r.action}
-              </div>
+      <GeminiAdmin />
+      <div className="space-y-5" data-testid="integrations">
+        {[
+          { title: "Hozir lokal ishlaydi", live: true, testId: "integrations-live" },
+          { title: "Hali ulanmagan", live: false, testId: "integrations-off" },
+        ].map((g) => (
+          <section key={g.title} data-testid={g.testId}>
+            <h2 className="mb-2 flex items-center gap-2 text-sm font-bold tracking-wide text-muted uppercase">
+              <span className={g.live ? "size-2 rounded-full bg-success" : "size-2 rounded-full bg-line"} aria-hidden />
+              {g.title}
+            </h2>
+            <div className="grid gap-2.5 md:grid-cols-2">
+              {rows
+                .filter((r) => r.live === g.live)
+                .map((r) => (
+                  <Card key={r.name} data-testid="integration-row" className="!p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <h3 className="min-w-0 font-bold">{r.name}</h3>
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
+                        {r.status}
+                        {r.action}
+                      </div>
+                    </div>
+                    <p className="mt-1 text-sm text-ink/90">{r.purpose}</p>
+                    <p className="mt-1 text-[13px] text-muted">{r.note}</p>
+                  </Card>
+                ))}
             </div>
-          </Card>
+          </section>
         ))}
       </div>
       <Card className="mt-4">
@@ -647,7 +701,7 @@ export function SettingsAdmin() {
         <Card>
           <h2 className="font-bold">B. Ko‘rinish</h2>
           <p className="mt-3 mb-1.5 text-sm font-semibold">Rang rejimi</p>
-          <ThemeSwitcher variant="full" testId="theme-settings" />
+          <ThemeSwitcher testId="theme-settings" />
           <p className="mt-1.5 text-[13px] text-muted">«Avtomatik» qurilmangiz sozlamasiga ergashadi va u o‘zgarsa darhol almashadi. Tanlov shu brauzerda saqlanadi (ochiq sayt va admin uchun umumiy).</p>
           <div className="mt-2 divide-y divide-line" data-testid="appearance">
             <Switch label="Ixcham kartalar" checked={compact} onChange={(v) => toggle("compact", v, "Ixcham kartalar")} id="set-compact" />
@@ -754,6 +808,7 @@ export function SettingsAdmin() {
         danger
         title="Barcha ishlarni o‘chirasizmi?"
         confirmLabel="Ha, o‘chirish"
+        requireText="O‘CHIRISH"
         text="Shu brauzerdagi barcha ishlar, dalil fayllari va qoralamalar o‘chiriladi. Katalog saqlanib qoladi. Buni qaytarib bo‘lmaydi."
         onConfirm={async () => {
           await wipeUserData();
@@ -768,6 +823,7 @@ export function SettingsAdmin() {
         danger
         title="Oxirgi tasdiq"
         confirmLabel="Ha, hammasini o‘chirish"
+        requireText="O‘CHIRISH"
         text="Bu amalni qaytarib bo‘lmaydi. Sayt birinchi ochilgandagi holatga qaytadi."
         onConfirm={async () => {
           try {
@@ -785,7 +841,13 @@ export function SettingsAdmin() {
 
 /* ---------------- Audit ---------------- */
 
-const ACTION_LABEL: Record<AuditEntry["action"], string> = { create: "Yaratish", update: "O‘zgartirish", archive: "Arxivlash", restore: "Tiklash", delete: "O‘chirish", reset: "Reset", import: "Import", export: "Eksport" };
+const ACTION_LABEL: Record<AuditEntry["action"], string> = { create: "Yaratish", update: "O‘zgartirish", archive: "Arxivlash", restore: "Tiklash", delete: "O‘chirish", reset: "Reset", import: "Import", export: "Eksport", analyze: "AI tahlil" };
+
+const AUDIT_PAGE = 25;
+
+export function auditCsv(rows: AuditEntry[]): string {
+  return toCsv(["Vaqt", "Bo‘lim", "Amal", "Xulosa", "Obyekt ID"], rows.map((a) => [a.timestamp, a.category, ACTION_LABEL[a.action] ?? a.action, a.summary, a.entityId].map((v) => String(v ?? ""))));
+}
 
 export function AuditAdmin() {
   const toast = useToast();
@@ -795,8 +857,16 @@ export function AuditAdmin() {
   const [query, setQuery] = useState("");
   const [from, setFrom] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [page, setPage] = useState(0);
   const categories = [...new Set((items ?? []).map((a) => a.category))].sort();
   const list = (items ?? []).filter((a) => (!category || a.category === category) && (!action || a.action === action) && (!from || a.timestamp.slice(0, 10) >= from) && (!query || `${a.summary} ${a.entityId}`.toLowerCase().includes(query.toLowerCase())));
+  const pages = Math.max(1, Math.ceil(list.length / AUDIT_PAGE));
+  const current = Math.min(page, pages - 1);
+  const shown = list.slice(current * AUDIT_PAGE, current * AUDIT_PAGE + AUDIT_PAGE);
+  const filter = <T,>(set: (v: T) => void) => (v: T) => {
+    set(v);
+    setPage(0);
+  };
 
   return (
     <>
@@ -806,7 +876,10 @@ export function AuditAdmin() {
         actions={
           <>
             <Button variant="outline" disabled={!items?.length} onClick={() => downloadBlob(new Blob([JSON.stringify(items ?? [], null, 2)], { type: "application/json" }), `dalilbox-audit-${todayIsoDate()}.json`)} data-testid="audit-export">
-              <Download className="size-4" aria-hidden /> Eksport
+              <Download className="size-4" aria-hidden /> JSON
+            </Button>
+            <Button variant="outline" disabled={!list.length} onClick={() => downloadBlob(new Blob([auditCsv(list)], { type: "text/csv;charset=utf-8" }), `dalilbox-audit-${todayIsoDate()}.csv`)} data-testid="audit-export-csv">
+              <Download className="size-4" aria-hidden /> CSV
             </Button>
             <Button variant="outline" className="text-danger" disabled={!items?.length} onClick={() => setConfirm(true)} data-testid="audit-clear">
               <Trash2 className="size-4" aria-hidden /> Tozalash
@@ -815,14 +888,14 @@ export function AuditAdmin() {
         }
       />
       <div className="mb-4 grid gap-3 rounded-2xl border border-line bg-surface p-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Input label="Qidirish" hideLabel placeholder="Xulosa yoki ID bo‘yicha" value={query} onChange={(e) => setQuery(e.target.value)} data-testid="audit-search" />
-        <Select label="Bo‘lim" hideLabel value={category} onChange={(e) => setCategory(e.target.value)}>
+        <Input label="Qidirish" hideLabel placeholder="Xulosa yoki ID bo‘yicha" value={query} onChange={(e) => filter(setQuery)(e.target.value)} data-testid="audit-search" />
+        <Select label="Bo‘lim" hideLabel value={category} onChange={(e) => filter(setCategory)(e.target.value)}>
           <option value="">Barcha bo‘limlar</option>
           {categories.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </Select>
-        <Select label="Amal" hideLabel value={action} onChange={(e) => setAction(e.target.value)}>
+        <Select label="Amal" hideLabel value={action} onChange={(e) => filter(setAction)(e.target.value)}>
           <option value="">Barcha amallar</option>
           {(Object.keys(ACTION_LABEL) as AuditEntry["action"][]).map((a) => (
             <option key={a} value={a}>
@@ -830,7 +903,7 @@ export function AuditAdmin() {
             </option>
           ))}
         </Select>
-        <Input label="Shu sanadan" hideLabel type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="Shu sanadan boshlab" />
+        <Input label="Shu sanadan" hideLabel type="date" value={from} onChange={(e) => filter(setFrom)(e.target.value)} aria-label="Shu sanadan boshlab" />
       </div>
       {items === undefined ? (
         <Skeleton className="h-64" />
@@ -850,7 +923,7 @@ export function AuditAdmin() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {list.map((a) => (
+                {shown.map((a) => (
                   <tr key={a.id} data-testid="audit-row">
                     <td className="px-4 py-2.5 whitespace-nowrap">{fmtDateTime(a.timestamp)}</td>
                     <td className="px-4 py-2.5">{a.category}</td>
@@ -864,9 +937,19 @@ export function AuditAdmin() {
               </tbody>
             </table>
           </div>
-          <p className="border-t border-line px-4 py-2 text-xs text-muted">
-            {list.length} ta yozuv ko‘rsatilmoqda (oxirgi 500 tadan) · {fmtDate(todayIsoDate())}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 text-xs text-muted">
+            <span data-testid="audit-page-info">
+              {list.length} ta yozuv (oxirgi 500 tadan) · {current * AUDIT_PAGE + 1}–{Math.min(list.length, (current + 1) * AUDIT_PAGE)} · sahifa {current + 1} / {pages}
+            </span>
+            <span className="flex gap-1.5">
+              <Button variant="outline" size="sm" disabled={current === 0} onClick={() => setPage(current - 1)} data-testid="audit-page-prev">
+                Oldingi
+              </Button>
+              <Button variant="outline" size="sm" disabled={current >= pages - 1} onClick={() => setPage(current + 1)} data-testid="audit-page-next">
+                Keyingi
+              </Button>
+            </span>
+          </div>
         </Card>
       )}
       <ConfirmDialog

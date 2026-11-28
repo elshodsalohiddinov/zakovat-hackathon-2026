@@ -1,24 +1,25 @@
 @import "tailwindcss";
 
+/* DalilBox dizayn tokenlari (V6). Batafsil: docs/V6_DESIGN_SPEC.md */
 @theme {
-  --color-navy: #10162f;
-  --color-indigo: #25205a;
-  /* Fon sifatida ishlatiladigan "solid" ranglar ikkala rejimda bir xil — ular ustidagi oq matn kontrasti saqlanadi. */
-  --color-primary: #7354f5;
-  --color-primary-hover: #5a3ee0;
+  --color-navy: #111632;
+  --color-indigo: #30246d;
+  /* Fon sifatida ishlatiladigan "solid" ranglar ikkala rejimda bir xil — ustidagi oq matn kontrasti saqlanadi. */
+  --color-primary: #7150f4;
+  --color-primary-hover: #5a3be0;
   --color-primary-soft: #a18bfa;
   --color-success-solid: #16845c;
   --color-danger-solid: #c24155;
   --color-danger-hover: #a93548;
-  /* Quyidagilar rejimga qarab almashadi (pastdagi [data-theme="dark"] ga qarang). */
-  --color-primary-dark: #5a3ee0; /* matn uchun */
-  --color-tint: #f1eefe;
-  --color-tint-strong: #e6e0fd;
-  --color-bg: #f6f7fc;
+  /* Quyidagilar rejimga qarab almashadi. */
+  --color-primary-dark: #5a3be0; /* matn uchun */
+  --color-tint: #f0ecfe;
+  --color-tint-strong: #e4ddfd;
+  --color-bg: #f6f7fb;
   --color-surface: #ffffff;
-  --color-ink: #18203d;
-  --color-muted: #64708b;
-  --color-line: #e7eaf2;
+  --color-ink: #10162d;
+  --color-muted: #5f6b85;
+  --color-line: #e6e9f2;
   --color-success: #16845c;
   --color-success-bg: #e8f6f0;
   --color-warning: #8f6112;
@@ -29,16 +30,31 @@
   --color-success-line: #bfe5d4;
   --color-warning-line: #ecd9ad;
   --color-danger-line: #f0c5cc;
+  /* Holat plitkalari uchun rang juftlari (ikonka / fon) */
+  --color-tile-rose: #d6336c;
+  --color-tile-rose-bg: #fde8ef;
+  --color-tile-violet: #6a48ef;
+  --color-tile-violet-bg: #efebfe;
+  --color-tile-blue: #2f6feb;
+  --color-tile-blue-bg: #e6eefd;
+  --color-tile-sky: #0b84b8;
+  --color-tile-sky-bg: #e2f4fb;
+  --color-tile-green: #16845c;
+  --color-tile-green-bg: #e5f5ee;
+  --color-tile-orange: #c8620f;
+  --color-tile-orange-bg: #fdefe2;
+  --color-tile-amber: #9a6510;
+  --color-tile-amber-bg: #fcf3dc;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
-  --shadow-card: 0 1px 2px rgb(16 22 47 / 0.04), 0 8px 24px rgb(16 22 47 / 0.06);
+  --shadow-card: 0 1px 2px rgb(16 22 47 / 0.04), 0 6px 18px rgb(16 22 47 / 0.05);
   --shadow-lift: 0 2px 4px rgb(16 22 47 / 0.06), 0 14px 32px rgb(16 22 47 / 0.1);
-  --animate-fade-up: fade-up 0.3s ease-out both;
-  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-fade-up: fade-up 0.25s ease-out both;
+  --animate-fade-in: fade-in 0.18s ease-out both;
 
   @keyframes fade-up {
     from {
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
@@ -65,35 +81,43 @@ html {
 @media screen {
   html[data-theme="dark"] {
     color-scheme: dark;
-    --color-primary-dark: #c4b5fd;
-    --color-tint: #231d4b;
-    --color-tint-strong: #2e2665;
-    --color-bg: #0b1020;
-    --color-surface: #141b2f;
-    --color-ink: #e6e9f5;
-    --color-muted: #9aa4bf;
-    --color-line: #283250;
+    --color-primary-dark: #c9bcff;
+    --color-tint: #261f52;
+    --color-tint-strong: #31296a;
+    --color-bg: #0d1324;
+    --color-surface: #151d33;
+    --color-ink: #f2f5ff;
+    --color-muted: #a3adc6;
+    --color-line: #303b55;
     --color-success: #4fd19e;
     --color-success-bg: #0f2a22;
     --color-warning: #e9b45a;
     --color-warning-bg: #2c2311;
     --color-danger: #f28b9b;
     --color-danger-bg: #33161d;
-    --color-primary-line: #3b3277;
+    --color-primary-line: #3e3580;
     --color-success-line: #1e4d3c;
     --color-warning-line: #574420;
     --color-danger-line: #5e2733;
+    --color-tile-rose: #f58ab0;
+    --color-tile-rose-bg: #3a1a2a;
+    --color-tile-violet: #b9a6ff;
+    --color-tile-violet-bg: #2a2155;
+    --color-tile-blue: #8db4ff;
+    --color-tile-blue-bg: #172c55;
+    --color-tile-sky: #7fd3f5;
+    --color-tile-sky-bg: #0f3244;
+    --color-tile-green: #5fd9a6;
+    --color-tile-green-bg: #0f2e24;
+    --color-tile-orange: #f6ae6e;
+    --color-tile-orange-bg: #3a2414;
+    --color-tile-amber: #f1c76b;
+    --color-tile-amber-bg: #36290f;
   }
-  /* Binafsha rang tugma foni sifatida qoladi; qorong'i fonda MATN sifatida ochroq tusi ishlatiladi (kontrast ≥ 4.5:1). */
+  /* Binafsha rang tugma foni sifatida qoladi; qorong'i fonda MATN sifatida ochroq tusi (kontrast ≥ 4.5:1). */
   html[data-theme="dark"] .text-primary,
   html[data-theme="dark"] .hover\:text-primary:hover {
     color: var(--color-primary-soft);
-  }
-  html[data-theme="dark"] .hero-bg {
-    background:
-      radial-gradient(900px 420px at 85% -10%, rgb(115 84 245 / 0.4), transparent 60%),
-      radial-gradient(600px 380px at 0% 110%, rgb(161 139 250 / 0.18), transparent 60%),
-      linear-gradient(135deg, #070b17 0%, #171340 60%, #2a1f6b 100%);
   }
 }
 
@@ -120,14 +144,24 @@ textarea {
 }
 
 dialog::backdrop {
-  background: rgb(16 22 47 / 0.55);
+  background: rgb(13 19 36 / 0.6);
 }
 
+/* Qorong'i header va hero: ikkala rejimda ham bir xil brend foni */
+.brand-bg {
+  background: #111632;
+}
 .hero-bg {
   background:
-    radial-gradient(900px 420px at 85% -10%, rgb(115 84 245 / 0.55), transparent 60%),
-    radial-gradient(600px 380px at 0% 110%, rgb(161 139 250 / 0.25), transparent 60%),
-    linear-gradient(135deg, #10162f 0%, #25205a 60%, #3a2a8c 100%);
+    radial-gradient(700px 360px at 82% 10%, rgb(113 80 244 / 0.5), transparent 62%),
+    radial-gradient(520px 300px at 8% 100%, rgb(161 139 250 / 0.18), transparent 60%),
+    linear-gradient(160deg, #111632 0%, #1d1850 55%, #30246d 100%);
+}
+.text-gradient {
+  background: linear-gradient(90deg, #c4b5fd 0%, #a18bfa 45%, #8b6cff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .card-pad {
@@ -135,6 +169,14 @@ dialog::backdrop {
 }
 html[data-compact="true"] .card-pad {
   padding: 0.75rem;
+}
+
+/* Gorizontal aylanadigan tablar uchun scrollbar yashirish (klaviatura va sensor bilan ishlaydi) */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

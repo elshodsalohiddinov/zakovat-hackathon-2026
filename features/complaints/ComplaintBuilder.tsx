@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, ExternalLink, FileDown, FolderOpen, Printer, Save, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, ExternalLink, FileDown, FolderOpen, ImageIcon, Printer, Save, Sparkles } from "lucide-react";
 import type { Attachment, CaseRecord, ComplaintDraft, ComplaintTemplate, ComplaintType } from "@/types/domain";
-import { Button, ButtonLink, Callout, Card, Container, DemoBadge, EmptyState, PageHeader, Skeleton } from "@/components/ui/basic";
+import { Button, ButtonLink, Callout, Card, Container, DemoBadge, EmptyState, PageHeader, Skeleton, cx } from "@/components/ui/basic";
 import { Checkbox, Input, Select, Textarea } from "@/components/ui/form";
 import { Stepper, useToast } from "@/components/ui/overlay";
 import { StatusBadge } from "@/components/cases/shared";
@@ -17,6 +16,8 @@ import { type TemplateValues, placeholderLabel, renderTemplate } from "@/lib/exp
 import { downloadBlob, fmtDate, todayIsoDate } from "@/lib/format";
 import { formatAmount } from "@/lib/receipt/compare";
 import { nowIso, sanitizeText } from "@/lib/security/sanitize";
+import { isImageMime, toPdfImage } from "@/lib/image/thumb";
+import { AiDraft } from "@/features/ai/AiDraft";
 
 const STEPS = ["Faktlar", "Kimga va kimdan", "Qoralama", "Eksport"];
 const TYPE_LABEL: Record<ComplaintType, string> = { shikoyat: "Shikoyat", refund: "Pulni qaytarish talabi", umumiy: "Tushuntirish xati" };
@@ -29,6 +30,29 @@ function timelineText(c: CaseRecord): string {
 
 function evidenceText(attachments: Attachment[]): string {
   return attachments.map((a, i) => `${i + 1}. ${a.displaySafeName}${a.fileDate ? ` (sana: ${fmtDate(a.fileDate)})` : ""}${a.sourceDescription ? ` — ${a.sourceDescription}` : ""}`).join("\n");
+}
+
+/** Ekrandagi A4 ko'rinish: qog'oz nisbati 210:297, ichida aylantiriladi. Chop etishda oddiy matn bo'lib chiqadi. */
+function A4Preview({ title, text, demo, className }: { title: string; text: string; demo?: boolean; className?: string }) {
+  return (
+    <div className={cx("rounded-2xl border border-line bg-bg p-3 print:border-0 print:bg-transparent print:p-0", className)} data-testid="complaint-a4">
+      <p className="no-print mb-2 flex items-center justify-between gap-2 text-xs font-semibold text-muted">
+        <span>A4 ko‘rinish</span>
+        <span>{text ? `${text.length} belgi` : "bo‘sh"}</span>
+      </p>
+      <div className="relative mx-auto aspect-[210/297] w-full max-w-[440px] overflow-auto bg-white p-[7%] text-[#10162d] shadow-card ring-1 ring-black/5 print:aspect-auto print:max-w-none print:overflow-visible print:p-0 print:shadow-none print:ring-0">
+        <p className="text-center text-[13px] font-bold print:text-[14pt]">{title}</p>
+        <div className="print-area mt-3 text-[10.5px] leading-[1.5] break-words whitespace-pre-wrap print:text-[11pt]" data-testid="complaint-preview">
+          {text || "Qoralama hali yaratilmagan. «Qoralama» bosqichida «Qoralamani yaratish» tugmasini bosing."}
+        </div>
+        {demo && (
+          <span className="pointer-events-none absolute inset-0 grid -rotate-45 place-items-center text-6xl font-extrabold text-danger/10 select-none" aria-hidden>
+            NAMUNA
+          </span>
+        )}
+      </div>
+    </div>
+  );
 }
 
 interface EditorProps {
@@ -54,6 +78,10 @@ function Editor({ record, attachments, templates, initial }: EditorProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [savedAt, setSavedAt] = useState(initial?.lastEditedAt ?? "");
+  const [withAnnex, setWithAnnex] = useState(false);
+  const [progress, setProgress] = useState("");
+  const images = attachments.filter((a) => isImageMime(a.mimeType));
+  const pdfFiles = attachments.length - images.length;
 
   const template = templates.find((t) => t.id === templateId);
   const values: TemplateValues = useMemo(
@@ -137,19 +165,40 @@ function Editor({ record, attachments, templates, initial }: EditorProps) {
     if (!(await saveDraft(true))) return;
     setBusy(true);
     try {
-      const { buildPdfInBrowser } = await import("@/lib/export/pdf");
-      const blob = await buildPdfInBrowser({
-        title: TYPE_LABEL[template.type],
-        body: content,
-        watermark: record.isDemo ? "NAMUNA" : undefined,
-        footer: "DalilBox yordamida tayyorlangan qoralama. Rasmiy organ hujjati emas.",
-      });
-      downloadBlob(blob, `murojaat-${todayIsoDate()}.pdf`);
-      toast("PDF yuklab olindi. Uni kimga yuborishni o‘zingiz hal qilasiz.");
+      const { buildPdfInBrowser, complaintFileName } = await import("@/lib/export/pdf");
+      const annexes = [];
+      let skipped = 0;
+      if (withAnnex) {
+        for (let i = 0; i < images.length; i += 1) {
+          setProgress(`Ilova rasmlari tayyorlanmoqda: ${i + 1} / ${images.length}`);
+          const a = images[i];
+          const img = await toPdfImage(a.blob);
+          if (!img) {
+            skipped += 1;
+            continue;
+          }
+          const caption = [a.fileDate ? `Sana: ${fmtDate(a.fileDate)}` : "", a.sourceDescription ? `Manba: ${a.sourceDescription}` : "", a.note ?? ""].filter(Boolean).join(" · ");
+          annexes.push({ title: `Ilova ${annexes.length + 1}: ${a.displaySafeName}`, caption: caption || undefined, ...img });
+        }
+      }
+      setProgress("PDF sahifalari yaratilmoqda…");
+      const blob = await buildPdfInBrowser(
+        {
+          title: TYPE_LABEL[template.type],
+          body: content,
+          watermark: record.isDemo ? "NAMUNA" : undefined,
+          footer: "DalilBox yordamida tayyorlangan qoralama. Rasmiy organ hujjati emas.",
+          annexes,
+        },
+        (done, total) => setProgress(`Ilova sahifalari: ${done} / ${total}`),
+      );
+      downloadBlob(blob, complaintFileName(todayIsoDate()));
+      toast(skipped > 0 ? `PDF yuklab olindi. ${skipped} ta rasmni o‘qib bo‘lmadi va u qo‘shilmadi.` : "PDF yuklab olindi. Uni kimga yuborishni o‘zingiz hal qilasiz.", skipped > 0 ? "info" : undefined);
     } catch {
       toast("PDF yaratib bo‘lmadi. Sahifani yangilab, qayta urinib ko‘ring yoki «Chop etish»dan foydalaning.", "error");
     } finally {
       setBusy(false);
+      setProgress("");
     }
   }
 
@@ -157,12 +206,14 @@ function Editor({ record, attachments, templates, initial }: EditorProps) {
 
   return (
     <>
-      <div className="no-print mt-6 rounded-2xl border border-line bg-surface p-4">
+      <div className="no-print mt-5 rounded-2xl border border-line bg-surface p-3 sm:p-4">
         <Stepper steps={STEPS} current={step} />
       </div>
 
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start xl:grid-cols-[minmax(0,1fr)_440px]">
+      <div className="min-w-0">
       {step === 0 && (
-        <div className="no-print mt-5 space-y-4" data-testid="complaint-step-0">
+        <div className="no-print space-y-4" data-testid="complaint-step-0">
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-bold">Faktlarni tekshiring</h2>
@@ -207,7 +258,7 @@ function Editor({ record, attachments, templates, initial }: EditorProps) {
       )}
 
       {step === 1 && (
-        <Card className="no-print mt-5" data-testid="complaint-step-1">
+        <Card className="no-print" data-testid="complaint-step-1">
           <h2 className="text-lg font-bold">Kimga va kimdan</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Select label="Murojaat turi (shablon)" value={templateId} onChange={(e) => setTemplateId(e.target.value)} error={errors.templateId} required data-testid="complaint-template">
@@ -238,7 +289,7 @@ function Editor({ record, attachments, templates, initial }: EditorProps) {
       )}
 
       {step === 2 && (
-        <div className="mt-5 space-y-4" data-testid="complaint-step-2">
+        <div className="no-print space-y-4" data-testid="complaint-step-2">
           <Card className="no-print">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-bold">Qoralama matni</h2>
@@ -257,7 +308,7 @@ function Editor({ record, attachments, templates, initial }: EditorProps) {
               </Callout>
             )}
             <div className="mt-3">
-              <Textarea label="Matnni o‘zingiz tahrirlang" rows={18} value={content} onChange={(e) => { setContent(e.target.value); setApproved(false); }} maxLength={20000} className="font-mono text-[14px]" placeholder="Avval «Qoralamani yaratish» tugmasini bosing." data-testid="complaint-content" />
+              <Textarea label="Matnni o‘zingiz tahrirlang" rows={14} value={content} onChange={(e) => { setContent(e.target.value); setApproved(false); }} maxLength={20000} className="font-mono text-[14px]" placeholder="Avval «Qoralamani yaratish» tugmasini bosing." data-testid="complaint-content" />
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <Button variant="outline" onClick={async () => (await saveDraft(false)) && toast("Qoralama shu qurilmada saqlandi.")} loading={busy} disabled={!content.trim()} data-testid="complaint-save">
@@ -266,20 +317,42 @@ function Editor({ record, attachments, templates, initial }: EditorProps) {
               {savedAt && <span className="text-xs text-muted">Oxirgi saqlash: {fmtDate(savedAt.slice(0, 10))}</span>}
             </div>
           </Card>
-          <Card>
-            <p className="no-print text-sm font-bold text-muted">Ko‘rinishi (oddiy matn sifatida)</p>
-            <div className="print-area mt-2 rounded-xl border border-line bg-bg p-4 text-[14px] leading-relaxed break-words whitespace-pre-wrap" data-testid="complaint-preview">
-              {content || "Qoralama hali yaratilmagan."}
-            </div>
-          </Card>
+          {template && (
+            <AiDraft
+              record={record}
+              attachments={attachments}
+              type={template.type}
+              recipient={recipient}
+              senderName={senderName}
+              senderContact={senderContact}
+              senderRegion={senderRegion}
+              requestText={requestText}
+              onDraft={(t) => {
+                setContent(t.slice(0, 20000));
+                setApproved(false);
+                toast("AI qoralamasi muharrirga qo‘yildi. Uni diqqat bilan o‘qib, tahrirlang.", "info");
+              }}
+            />
+          )}
         </div>
       )}
 
       {step === 3 && (
-        <div className="mt-5 space-y-4" data-testid="complaint-step-3">
+        <div className="no-print space-y-4" data-testid="complaint-step-3">
           <Card className="no-print">
             <h2 className="text-lg font-bold">Tasdiqlash va eksport</h2>
-            <Checkbox className="mt-2" checked={approved} onChange={(e) => setApproved(e.target.checked)} data-testid="complaint-approve" label="Matnni o‘qib chiqdim. Undagi faktlar mening so‘zlarim va ularning to‘g‘riligiga o‘zim javob beraman." />
+            <div className="mt-3 rounded-xl border border-line p-3">
+              <Checkbox checked={withAnnex} onChange={(e) => setWithAnnex(e.target.checked)} disabled={images.length === 0} data-testid="complaint-annex" label={`Ilova rasmlarini PDF oxiriga qo‘shish (${images.length} ta rasm)`} />
+              <p className="mt-1 flex items-start gap-1.5 pl-7 text-xs text-muted">
+                <ImageIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                <span>
+                  Har bir rasm alohida A4 sahifada, kesilmasdan sahifaga sig‘diriladi. Asl fayl o‘zgarmaydi.
+                  {pdfFiles > 0 && ` PDF ilovalar (${pdfFiles} ta) qo‘shilmaydi — ularni alohida biriktiring.`}
+                  {images.length === 0 && " Bu ishda rasm dalillari yo‘q."}
+                </span>
+              </p>
+            </div>
+            <Checkbox className="mt-3" checked={approved} onChange={(e) => setApproved(e.target.checked)} data-testid="complaint-approve" label="Matnni o‘qib chiqdim. Undagi faktlar mening so‘zlarim va ularning to‘g‘riligiga o‘zim javob beraman." />
             <div className="mt-3 flex flex-wrap gap-2">
               <Button onClick={downloadPdf} disabled={!approved || !content.trim()} loading={busy} data-testid="complaint-pdf">
                 <FileDown className="size-4" aria-hidden /> PDF yuklab olish
@@ -288,6 +361,11 @@ function Editor({ record, attachments, templates, initial }: EditorProps) {
                 <Printer className="size-4" aria-hidden /> Chop etish
               </Button>
             </div>
+            {progress && (
+              <p className="mt-3 text-sm font-medium text-primary" role="status" data-testid="complaint-progress">
+                {progress}
+              </p>
+            )}
             {!content.trim() && (
               <p className="mt-3 flex items-center gap-2 text-sm font-medium text-danger" role="alert">
                 <CircleAlert className="size-4" aria-hidden /> Avval «Qoralama» bosqichida matn yarating.
@@ -298,10 +376,6 @@ function Editor({ record, attachments, templates, initial }: EditorProps) {
                 <DemoBadge /> PDF ustiga «NAMUNA» belgisi qo‘yiladi.
               </p>
             )}
-          </Card>
-          <Card>
-            <p className="no-print text-sm font-bold text-muted">Chop etiladigan matn</p>
-            <div className="print-area mt-2 rounded-xl border border-line bg-bg p-4 text-[14px] leading-relaxed break-words whitespace-pre-wrap">{content || "Qoralama hali yaratilmagan."}</div>
           </Card>
           <Callout tone="neutral" title="Keyingi qadam sizda" className="no-print">
             DalilBox murojaatni hech kimga yubormaydi va imzo qo‘ymaydi. PDF ni chop eting, imzolang va tegishli tashkilotga o‘zingiz topshiring.
@@ -314,7 +388,7 @@ function Editor({ record, attachments, templates, initial }: EditorProps) {
         </div>
       )}
 
-      <div className="no-print mt-5 flex flex-wrap justify-between gap-2">
+      <div className="no-print mt-4 flex flex-wrap justify-between gap-2">
         <Button variant="outline" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} data-testid="complaint-back">
           <ArrowLeft className="size-4" aria-hidden /> Orqaga
         </Button>
@@ -331,6 +405,9 @@ function Editor({ record, attachments, templates, initial }: EditorProps) {
           </Button>
         )}
       </div>
+      </div>
+      <A4Preview title={template ? TYPE_LABEL[template.type] : "Murojaat"} text={content} demo={record.isDemo} className={cx("lg:sticky lg:top-20", step < 2 && "hidden lg:block")} />
+      </div>
     </>
   );
 }
@@ -346,21 +423,18 @@ function CaseEditor({ record }: { record: CaseRecord }) {
   return <Editor key={record.id} record={record} attachments={attachments} templates={templates} initial={frozen.draft} />;
 }
 
-export function ComplaintBuilder() {
+export function ComplaintBuilder({ initialCase = "" }: { initialCase?: string }) {
   const cases = useCases();
-  const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
+  const [selectedId, setSelectedId] = useState(initialCase);
   const list = Array.isArray(cases) ? cases : [];
-  const selectedId = params.get("case") ?? "";
   const record = list.find((c) => c.id === selectedId);
 
   return (
-    <Container className="py-8 sm:py-10">
+    <Container className="py-6 sm:py-8">
       <div className="no-print">
         <PageHeader eyebrow="Hujjat qoralamasi" title="Dalillardan tartibli murojaatgacha" text="Ishni tanlang, faktlarni tekshiring, matnni o‘zingiz tahrirlang va PDF ko‘rinishida yuklab oling. Murojaat avtomatik yuborilmaydi." />
         {cases === undefined ? (
-          <Skeleton className="mt-6 h-40" />
+          <Skeleton className="mt-6 h-40 min-h-[70vh]" />
         ) : list.length === 0 ? (
           <div className="mt-6" data-testid="complaint-empty">
             <EmptyState icon={<FolderOpen className="size-6" aria-hidden />} title="Murojaat uchun avval ish kerak" text="Hali birorta ish saqlanmagan. Voqea va dalillarni kiriting — murojaat shular asosida tuziladi." action={<ButtonLink href="/dalillar/yangi">Yangi ish yaratish</ButtonLink>} />
@@ -368,7 +442,10 @@ export function ComplaintBuilder() {
         ) : (
           <Card className="mt-6">
             <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
-              <Select label="Qaysi ish bo‘yicha murojaat tayyorlaysiz?" value={record ? selectedId : ""} onChange={(e) => router.replace(e.target.value ? `${pathname}?case=${e.target.value}` : pathname, { scroll: false })} data-testid="complaint-case">
+              <Select label="Qaysi ish bo‘yicha murojaat tayyorlaysiz?" value={record ? selectedId : ""} onChange={(e) => {
+                  setSelectedId(e.target.value);
+                  window.history.replaceState(null, "", e.target.value ? `/murojaat?case=${e.target.value}` : "/murojaat");
+                }} data-testid="complaint-case">
                 <option value="">Ishni tanlang…</option>
                 {list.map((c) => (
                   <option key={c.id} value={c.id}>

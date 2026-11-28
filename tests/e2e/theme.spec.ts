@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 import path from "node:path";
 import { ROOT, collectErrors } from "./helpers";
 
-const DARK_BG = "rgb(11, 16, 32)";
-const LIGHT_BG = "rgb(246, 247, 252)";
+// V6 palitrasi: --color-bg #f6f7fb (yorug‘), #0d1324 (qorong‘i)
+const DARK_BG = "rgb(13, 19, 36)";
+const LIGHT_BG = "rgb(246, 247, 251)";
 const bodyBg = (page: import("@playwright/test").Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
 test("M01 «Avtomatik» qurilma sozlamasiga ergashadi va u o‘zgarsa darhol almashadi", async ({ page }) => {
@@ -12,19 +13,23 @@ test("M01 «Avtomatik» qurilma sozlamasiga ergashadi va u o‘zgarsa darhol alm
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-theme-mode", "system");
   await expect(html).toHaveAttribute("data-theme", "light");
-  await expect(page.getByTestId("theme-header-system")).toHaveAttribute("aria-checked", "true");
+  await page.getByTestId("prefs-toggle").click();
+  await expect(page.getByTestId("prefs-system")).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
   expect(await bodyBg(page)).toBe(LIGHT_BG);
 
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(html).toHaveAttribute("data-theme", "dark");
   await expect.poll(() => bodyBg(page)).toBe(DARK_BG);
-  await expect(page.getByTestId("theme-header-system")).toHaveAttribute("title", /qorong‘i/);
+  await page.getByTestId("prefs-toggle").click();
+  await expect(page.getByTestId("prefs-system")).toContainText("hozir qorong‘i");
 });
 
 test("M02 tanlov saqlanadi, JavaScript'dan oldin qo‘llanadi, ochiq sayt va admin uchun umumiy", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await page.getByTestId("theme-header-dark").click();
+  await page.getByTestId("prefs-toggle").click();
+  await page.getByTestId("prefs-dark").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(await page.evaluate(() => localStorage.getItem("dalilbox:theme"))).toBe("dark");
 
@@ -35,17 +40,19 @@ test("M02 tanlov saqlanadi, JavaScript'dan oldin qo‘llanadi, ochiq sayt va adm
   await page.unroute("**/_next/static/chunks/**/*.js");
 
   await page.goto("/admin");
-  await expect(page.getByTestId("theme-admin-dark")).toHaveAttribute("aria-checked", "true");
+  await page.getByTestId("prefs-admin-toggle").click();
+  await expect(page.getByTestId("prefs-admin-dark")).toHaveAttribute("aria-checked", "true");
   expect(await bodyBg(page)).toBe(DARK_BG);
-  await page.getByTestId("theme-admin-light").click();
+  await page.getByTestId("prefs-admin-light").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
   // Qurilma qorong'i bo'lsa ham «Yorug'» tanlovi ustun turadi.
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.getByTestId("theme-header-light")).toHaveAttribute("aria-checked", "true");
-  await page.getByTestId("theme-header-system").click();
+  await page.getByTestId("prefs-toggle").click();
+  await expect(page.getByTestId("prefs-light")).toHaveAttribute("aria-checked", "true");
+  await page.getByTestId("prefs-system").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(await page.evaluate(() => localStorage.getItem("dalilbox:theme"))).toBeNull();
 });
@@ -54,7 +61,7 @@ test("M03 mobil menyu va admin sozlamalaridagi tanlagich", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
-  await expect(page.getByTestId("theme-header")).toBeHidden();
+  await expect(page.getByTestId("prefs-toggle")).toBeHidden();
   await page.getByTestId("menu-toggle").click();
   await page.getByTestId("theme-mobile-dark").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -70,7 +77,9 @@ test("M03 mobil menyu va admin sozlamalaridagi tanlagich", async ({ page }) => {
   await page.goto("/admin/sozlamalar");
   await expect(page.getByTestId("theme-settings-light")).toHaveAttribute("aria-checked", "true");
   await page.getByTestId("theme-settings-dark").click();
-  await expect(page.getByTestId("theme-admin-dark")).toHaveAttribute("aria-checked", "true");
+  await page.getByTestId("prefs-admin-toggle").click();
+  await expect(page.getByTestId("prefs-admin-dark")).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
   await page.getByTestId("theme-settings-system").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme-mode", "system");
 });
@@ -81,7 +90,7 @@ test("M04 chop etishda hujjat har doim yorug‘", async ({ page }) => {
   expect(await bodyBg(page)).toBe(DARK_BG);
   await page.emulateMedia({ media: "print" });
   expect(await bodyBg(page)).toBe("rgb(255, 255, 255)");
-  expect(await page.evaluate(() => getComputedStyle(document.body).color)).toBe("rgb(24, 32, 61)");
+  expect(await page.evaluate(() => getComputedStyle(document.body).color)).toBe("rgb(16, 22, 45)");
 });
 
 test("M05 qorong‘i rejimda: siljish yo‘q, konsol xatosi yo‘q, skrinshotlar", async ({ page }) => {

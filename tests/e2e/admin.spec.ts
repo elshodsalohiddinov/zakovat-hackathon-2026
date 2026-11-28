@@ -9,13 +9,14 @@ test("A01–A02 admin: LOCAL DEMO belgisi, haqiqiy lokal raqamlar va bo‘sh hol
   });
   await page.goto("/admin");
   await expect(page.getByTestId("local-demo-badge")).toHaveText("LOCAL DEMO");
-  await expect(page.getByTestId("admin-disclaimer")).toContainText("faqat shu brauzerdagi demo kontentni");
+  await expect(page.getByTestId("admin-disclaimer")).toContainText("faqat shu brauzerdagi demo kontent");
   await expect(page.getByTestId("kpi-Lokal ishlar")).toHaveText("0");
   await expect(page.getByTestId("kpi-Faol holatlar")).toHaveText("10");
   await expect(page.getByTestId("kpi-Yoqilgan qoidalar")).toHaveText("18");
   await expect(page.getByTestId("chart-empty")).toBeVisible();
-  await expect(page.getByTestId("system-status")).toContainText("Bank API");
-  await expect(page.getByTestId("system-status")).toContainText("Ulanmagan");
+  await expect(page.getByTestId("system-status")).toContainText("Qoidalar dvigateli");
+  await expect(page.getByTestId("system-not-connected")).toContainText("Bank, davlat API va server login — ulanmagan");
+  await expect(page.getByTestId("system-not-connected")).toContainText("Gemini AI — ixtiyoriy");
 
   await page.goto("/admin/sozlamalar");
   await page.getByTestId("demo-seed").click();
@@ -202,9 +203,11 @@ test("A08 fikr: ochiq formada lokal saqlanadi → adminda ko‘rinadi → hal qi
 
   await page.goto("/admin/feedback");
   await expect(page.getByTestId("fb-item")).toHaveCount(1);
-  await expect(page.getByTestId("fb-counts")).toHaveText("Jami: 1 · Ochiq: 1");
+  await expect(page.getByTestId("fb-counts")).toHaveText("Jami: 1 · Yangi: 1 · Ko‘rib chiqildi: 0 · Yopildi: 0");
+  await page.getByTestId("fb-status").selectOption("reviewed");
+  await expect(page.getByTestId("fb-counts")).toHaveText("Jami: 1 · Yangi: 0 · Ko‘rib chiqildi: 1 · Yopildi: 0");
   await page.getByTestId("fb-resolve").click();
-  await expect(page.getByTestId("fb-counts")).toHaveText("Jami: 1 · Ochiq: 0");
+  await expect(page.getByTestId("fb-counts")).toHaveText("Jami: 1 · Yangi: 0 · Ko‘rib chiqildi: 0 · Yopildi: 1");
   await page.getByTestId("fb-delete").click();
   await page.getByTestId("confirm-ok").click();
   await expect(page.getByTestId("fb-item")).toHaveCount(0);
@@ -227,6 +230,10 @@ test("A09 sozlamalar: ko‘rinish sozlamasi saqlanadi, to‘liq zaxira yuklanadi
   await expect(page.getByTestId("demo-count")).toHaveText("2");
   await page.getByTestId("settings-reset-all").click();
   await page.getByTestId("confirm-ok").click();
+  await expect(page.getByTestId("confirm-ok")).toBeDisabled();
+  await page.getByTestId("confirm-text").fill("noto‘g‘ri");
+  await expect(page.getByTestId("confirm-ok")).toBeDisabled();
+  await page.getByTestId("confirm-text").fill("O‘CHIRISH");
   await page.getByTestId("confirm-ok").click();
   await expect(page.getByTestId("demo-count")).toHaveText("0");
   await expect(page.locator("#set-compact")).toHaveAttribute("aria-checked", "false");
@@ -255,9 +262,13 @@ test("A10 audit o‘zgarishlarni yozadi, lekin ish matnini yozmaydi", async ({ p
 test("A11 integratsiyalar haqiqiy holatni ko‘rsatadi; PDF va QR sinovi brauzerda bajariladi", async ({ page }) => {
   await page.goto("/admin/integratsiyalar");
   const rows = page.getByTestId("integration-row");
-  await expect(rows).toHaveCount(9);
+  await expect(rows).toHaveCount(8);
+  await expect(page.getByTestId("integrations-live").getByTestId("integration-row")).toHaveCount(4);
+  await expect(page.getByTestId("integrations-off").getByTestId("integration-row")).toHaveCount(4);
   await expect(rows.filter({ hasText: "OCR" })).toContainText("ULANMAGAN");
-  await expect(rows.filter({ hasText: "LLM / AI" })).toContainText("ULANMAGAN");
+  // Gemini alohida kartada: production'da (bu testlar) yoqilmagan, sinov tugmasi o'chiq, kalit qiymati ko'rinmaydi.
+  await expect(page.getByTestId("gemini-card")).toBeVisible();
+  await expect(page.getByTestId("gemini-test")).toBeDisabled();
   await expect(rows.filter({ hasText: "Bank va to‘lov" })).toContainText("REJADA");
   await expect(rows.filter({ hasText: "PDF generatori" })).toContainText("Bu sessiyada sinalmagan");
   await page.getByTestId("probe-pdf").click();

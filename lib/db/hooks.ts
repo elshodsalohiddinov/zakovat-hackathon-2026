@@ -68,9 +68,9 @@ export function useAttachmentCounts(): Record<string, number> {
     useLiveQuery(async () => {
       const counts: Record<string, number> = {};
       try {
-        await db.attachments.each((a) => {
-          counts[a.caseId] = (counts[a.caseId] ?? 0) + 1;
-        });
+        // Faqat indeks kalitlari o'qiladi — fayl yozuvlari (blob) yuklanmaydi.
+        const keys = (await db.attachments.orderBy("caseId").keys()) as string[];
+        for (const k of keys) counts[k] = (counts[k] ?? 0) + 1;
       } catch {
         // xotira ishlamasa bo'sh qaytadi
       }

@@ -1,0 +1,230 @@
+{
+  "label": "before-dev",
+  "base": "http://localhost:3001",
+  "at": "2026-11-28T09:50:57.007Z",
+  "chrome": "157.0.8103.80",
+  "routes": [
+    {
+      "route": "/",
+      "pass": "sovuq",
+      "loadMs": 642,
+      "lcp": 1668,
+      "cls": 0,
+      "longTaskCount": 2,
+      "longTaskTotal": 266,
+      "longTaskMax": 142,
+      "jsKB": 895,
+      "jsFiles": 18
+    },
+    {
+      "route": "/",
+      "pass": "iliq",
+      "loadMs": 699,
+      "lcp": 728,
+      "cls": 0,
+      "longTaskCount": 2,
+      "longTaskTotal": 291,
+      "longTaskMax": 155,
+      "jsKB": 886,
+      "jsFiles": 18
+    },
+    {
+      "route": "/tekshiruv",
+      "pass": "sovuq",
+      "loadMs": 825,
+      "lcp": 672,
+      "cls": 0,
+      "longTaskCount": 3,
+      "longTaskTotal": 245,
+      "longTaskMax": 138,
+      "jsKB": 896,
+      "jsFiles": 20
+    },
+    {
+      "route": "/tekshiruv",
+      "pass": "iliq",
+      "loadMs": 610,
+      "lcp": 316,
+      "cls": 0,
+      "longTaskCount": 3,
+      "longTaskTotal": 293,
+      "longTaskMax": 163,
+      "jsKB": 981,
+      "jsFiles": 20
+    },
+    {
+      "route": "/holatlar",
+      "pass": "sovuq",
+      "loadMs": 1030,
+      "lcp": 720,
+      "cls": 0.029,
+      "longTaskCount": 2,
+      "longTaskTotal": 264,
+      "longTaskMax": 168,
+      "jsKB": 545,
+      "jsFiles": 18
+    },
+    {
+      "route": "/holatlar",
+      "pass": "iliq",
+      "loadMs": 547,
+      "lcp": 308,
+      "cls": 0.029,
+      "longTaskCount": 2,
+      "longTaskTotal": 230,
+      "longTaskMax": 134,
+      "jsKB": 894,
+      "jsFiles": 18
+    },
+    {
+      "route": "/holatlar/mahsulot-kelmadi",
+      "pass": "sovuq",
+      "loadMs": 1152,
+      "lcp": 780,
+      "cls": 0,
+      "longTaskCount": 2,
+      "longTaskTotal": 363,
+      "longTaskMax": 198,
+      "jsKB": 1428,
+      "jsFiles": 20
+    },
+    {
+      "route": "/holatlar/mahsulot-kelmadi",
+      "pass": "iliq",
+      "loadMs": 775,
+      "lcp": 460,
+      "cls": 0,
+      "longTaskCount": 2,
+      "longTaskTotal": 304,
+      "longTaskMax": 154,
+      "jsKB": 898,
+      "jsFiles": 20
+    },
+    {
+      "route": "/dalillar",
+      "pass": "sovuq",
+      "loadMs": 1070,
+      "lcp": 596,
+      "cls": 0,
+      "longTaskCount": 2,
+      "longTaskTotal": 300,
+      "longTaskMax": 204,
+      "jsKB": 981,
+      "jsFiles": 22
+    },
+    {
+      "route": "/dalillar",
+      "pass": "iliq",
+      "loadMs": 681,
+      "lcp": 372,
+      "cls": 0,
+      "longTaskCount": 2,
+      "longTaskTotal": 207,
+      "longTaskMax": 136,
+      "jsKB": 697,
+      "jsFiles": 22
+    },
+    {
+      "route": "/murojaat",
+      "pass": "sovuq",
+      "loadMs": 850,
+      "lcp": 512,
+      "cls": 0.07,
+      "longTaskCount": 2,
+      "longTaskTotal": 226,
+      "longTaskMax": 162,
+      "jsKB": 1146,
+      "jsFiles": 23
+    },
+    {
+      "route": "/murojaat",
+      "pass": "iliq",
+      "loadMs": 613,
+      "lcp": 260,
+      "cls": 0.07,
+      "longTaskCount": 2,
+      "longTaskTotal": 197,
+      "longTaskMax": 137,
+      "jsKB": 812,
+      "jsFiles": 23
+    },
+    {
+      "route": "/admin",
+      "pass": "sovuq",
+      "loadMs": 786,
+      "lcp": 584,
+      "cls": 0.079,
+      "longTaskCount": 2,
+      "longTaskTotal": 204,
+      "longTaskMax": 154,
+      "jsKB": 883,
+      "jsFiles": 24
+    },
+    {
+      "route": "/admin",
+      "pass": "iliq",
+      "loadMs": 608,
+      "lcp": 284,
+      "cls": 0.079,
+      "longTaskCount": 1,
+      "longTaskTotal": 168,
+      "longTaskMax": 168,
+      "jsKB": 896,
+      "jsFiles": 24
+    },
+    {
+      "route": "/admin/qoidalar",
+      "pass": "sovuq",
+      "loadMs": 834,
+      "lcp": 396,
+      "cls": 0,
+      "longTaskCount": 2,
+      "longTaskTotal": 238,
+      "longTaskMax": 181,
+      "jsKB": 2098,
+      "jsFiles": 23
+    },
+    {
+      "route": "/admin/qoidalar",
+      "pass": "iliq",
+      "loadMs": 642,
+      "lcp": 288,
+      "cls": 0,
+      "longTaskCount": 4,
+      "longTaskTotal": 305,
+      "longTaskMax": 128,
+      "jsKB": 1019,
+      "jsFiles": 23
+    }
+  ],
+  "actions": {
+    "upload6MB": {
+      "ms": 125,
+      "previewBox": {
+        "w": 729,
+        "h": 288
+      },
+      "longTaskTotal": 0,
+      "longTaskMax": 0,
+      "maxEvent": 0
+    },
+    "tabSwitch": {
+      "avgMs": 170,
+      "maxMs": 284,
+      "longTaskTotal": 0,
+      "maxEvent": 24
+    },
+    "longMessage": {
+      "fillMs": 50,
+      "analyzeMs": 126,
+      "longTaskTotal": 59,
+      "maxEvent": 40
+    },
+    "pdfExport": {
+      "ms": 447,
+      "file": "murojaat-2026-11-28.pdf",
+      "longTaskTotal": 165,
+      "longTaskMax": 94
+    }
+  }
+}

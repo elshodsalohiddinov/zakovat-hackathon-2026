@@ -1,0 +1,414 @@
+DALILBOX V5 — SCREENSHOT-BASED PREMIUM REDESIGN + FUNCTIONAL REPAIR
+VS CODE CODING AGENT UCHUN QAT'IY TEXNIK TOPSHIRIQ
+Til: O'zbek (lotin). Maqsad: ishlayotgan mahsulotni saqlab, real, tez, chiroyli va qulay MVPga aylantirish.
+
+================================================================================
+00. VAZIFA VA ISH USLUBI
+================================================================================
+Sen senior product designer, UX researcher, principal frontend engineer,
+full-stack developer, performance engineer, accessibility specialist va QA
+engineer rollarini birlashtirib ishlaysan. Mening haqiqiy foydalanuvchi
+fikrim: hozirgi DalilBox ishlatishda noqulay, katta bo'sh joylar, matn ko'p,
+rasmlar kam, ayrim tekshiruvlar foydasiz, PDF/upload ko'rinishi yomon,
+admin demo esa juda sodda. Oldingi avtomatik testlar bu muammolarni tutmagan.
+
+ISH PAPKASI: D:\30 Hakaton\zakovat-hackathon-2026
+REPO: https://github.com/elshodsalohiddinov/zakovat-hackathon-2026
+
+MUHIM CHEGARALAR:
+- Loyiha NOLDAN qayta yaratilmasin. Mavjud kod, funksiyalar va foydalanuvchi
+  ma'lumotlari saqlansin. Refaktor kerak bo'lsa ehtiyotkor amalga oshir.
+- GitHub push YO'Q. Vercel deploy YO'Q. Repo public qilinmasin.
+- Real shaxsiy fayl, chek, telefon, SMS, intervyu ma'lumotini testda ishlatma.
+- Bank API, bank tasdiqlashi, hukumat integratsiyasi, haqiqiy AI API mavjud
+  bo'lmasa bunday xizmat ishlamoqda degan taassurot yaratma.
+- Real OCR bo'lmasa upload'dan keyin avtomatik matn o'qildi deb yozma.
+- O'zing internetga chiqish imkoniga ega bo'lsang, amaldagi dizayn va texnik
+  hujjatlarni tekshir. Bo'lmasa tekshirmagan manbani tekshirildi deb aytma.
+- Foydalanuvchi yuborgan 13 screenshot mavjud. Agar VS Code workspace'da
+  bo'lsa ularni tahlil qil; mavjud bo'lmasa menga mavjud screenshots asosida
+  ushbu promptdagi auditni tatbiq et. Ular avtomatik ravishda lokal PC'da
+  bor deb faraz qilma.
+- Oldingi V4 yoki V3 promptni takroran boshidan qurma: BU — mavjud saytda
+  konkret vizual, funksional va performance tuzatishlar talabi.
+- Ish bajarildi deyishdan oldin real brauzer sinovlari, ekran rasmlari,
+  fayl eksporti, PDF ochilishi va reload'dan keyingi ma'lumot saqlanishi isbotlansin.
+
+================================================================================
+01. HOZIRGI SCREENSHOT'LARDAN ANIQLANGAN MUAMMOLAR
+================================================================================
+1) BOSH SAHIFA desktop 1440:
+   - Hero sarlavhasi juda uzun va ko'p qatorli, uning vazifasi noaniq.
+   - O'ngdagi chek/timeline/PDF dekorlari real mahsulotni yetarlicha
+     tushuntirmaydi; ko'rinish biroz sun'iy va eski templatega o'xshaydi.
+   - Hero ostida to'rtta juda o'xshash matnli karta va bo'sh joylar ko'p.
+   - CTA'lar tarqoq; foydalanuvchi qayerdan boshlashini darrov anglamaydi.
+2) BOSH SAHIFA mobil 375:
+   - Hamma bo'limlar ketma-ket juda uzun scroll bo'lib ketgan.
+   - Takroriy CTA, ogohlantirish, karta va FAQ'lar ma'lumot zichligini oshiradi.
+   - Muhim ishlar kontentning yuqori qismida va 1-2 bosishda bajarilishi kerak.
+3) HOLATLAR desktop/mobil:
+   - 10 kartaning hajmi va tuzilishi deyarli bir xil, har birida ko'p matn.
+   - Filterlar mobilda bir necha qatorni egallab, natijani juda pastga suradi.
+   - "Batafsil" va "Yangi ish" tugmalarining prioriteti noaniq.
+   - Har bir holatga mos maxsus rasm/ikon va 1 jumlalik foyda yetishmaydi.
+4) TEKSHIRUV desktop/mobil:
+   - Katta ogohlantirish bloklari bir ma'noni takrorlaydi.
+   - To'lov cheki uzun forma bo'lib, avval natijani ko'rmoqchi odamni charchatadi.
+   - Upload zonasi haddan tashqari katta, ammo ko'rinadigan preview va natija
+     mexanizmi yetarlicha yaxshi ifodalanmagan.
+   - Natijaga qanday o'tish, data qanday tekshirilishi aniq soddalashtirilsin.
+5) DALILLARIM / ISH BATAFSIL:
+   - NAMUNA sarlavhasi ko'p marta takrorlangan, uzun title layout'ni buzadi.
+   - Event timeline yaxshi boshlang'ich asos, ammo actionlar, tabs, sidebar
+     prioriteti kuchsiz; ma'lumotlar kompakt, tez tahrirlanadigan bo'lsin.
+6) ADMIN desktop/mobil:
+   - Juda katta bo'sh grafik/bo'lim; 0 statistikada professional ko'rinmaydi.
+   - Uzoq "LOCAL DEMO" izohlari boshqaruv ma'lumotidan ko'proq joy egallaydi.
+   - 11 menyu bor, ammo ishlatish / kirish yo'li kamroq ravshan.
+   - Mobil dashboard vertikal ravishda cho'zilib ketgan.
+7) LIGHT/DARK:
+   - Faqat rangni aylantirish emas; har ikkala rejimda kontrast, elevation,
+     border, hover, status va forma holatlari alohida puxta ishlansin.
+8) SCREENSHOT'LARGA QARAB xatolik deb taxmin qilma:
+   - Uzun full-page screenshot kichraytirilganda yozuv mayda ko'rinadi.
+   - Stitched screenshot'da sticky header o'rtada chiqishi capture artefakti
+     bo'lishi mumkin; haqiqiy Chrome'da scroll orqali tekshir.
+
+================================================================================
+02. YANGI MAHSULOT POZITSIYASI VA DESIGN GOAL
+================================================================================
+DalilBox — "Shubhali xaridlarni tushunish, dalillarni tartiblash va murojaatga
+tez tayyorlanish" platformasi. Texnik yoki qonuniy isbotni avtomatik beradigan
+rasmiy organ EMAS. Dastur UX'i bu farqni juda tushunarli ko'rsatsin.
+
+VISUAL DIRECTION:
+- Professional consumer protection + fintech, minimal, premium, ishonchli.
+- Bosh sahifa: to'q navy/violet premium hero, och fonli asosiy product UI.
+- Admin: oq/yengil kulrang, ixcham professional SaaS panel; dark mode ham puxta.
+- Primary #6E4CF6 atrofidagi aksent; navy #11162E; light surface #F6F7FB.
+- Juda ko'p gradient, shaffof karta, neon va keraksiz glow ishlatma.
+- O'zgacha original grafik: foydalanuvchi oqimi, chek mockup, evidence timeline,
+  mini case preview. Brend himoya qalqoni + dalil tashkil etish g'oyasini bersin.
+- Real bank/UZCARD/HUMO logolarini hamkorlik sifatida chiqarmagin.
+- Tartibli 8px spacing system, tokenized radius, shadow, typography.
+- Responsive 320/375/390/430/768/1024/1280/1440; zoom 200% ham ishlasin.
+- Main content desktop max-width 1180–1240px, reading width 60–80 belgiga yaqin.
+- Body matn 15–16px, ikkilamchi matn odatda 13–14px'dan kichik bo'lmasin.
+- Touch target >= 44px; ko'rinadigan fokus va keyboard navigation.
+- Mobilda hero va asosiy vazifa birinchi ekranlarda. Mahsulot 10 metr pastda
+  qolib ketmasin. Filter accordion/drawer orqali ixchamlashtirilsin.
+- Animatsiya 150–250ms, reduced-motion; og'ir background video/parallax YO'Q.
+- Sifatli iconlar yagona uslubda. Keraksiz stock fotosuratlar YO'Q.
+- Foydali rasm: original mahsulot illustratsiyasi, upload preview, QR preview,
+  timeline progress, product tour, status visual. Kontentga xizmat qilsin.
+
+================================================================================
+03. DESIGN SYSTEM VA GLOBAL COMPONENTLAR
+================================================================================
+- Design tokens: color, type-scale, font-weight, spacing, border, shadow,
+  radius, breakpoint, focus ring, success/warning/error/info variants.
+- Komponentlar: AppHeader, MobileNav, PageHeader, Breadcrumb, Button,
+  Input, Select, Textarea, FileDropzone, FileThumbnail, StatusBadge,
+  Notice, EmptyState, Skeleton, Tabs, Drawer, Dialog, Toast, Stepper,
+  CompactCard, StatCard, DataTable, Timeline, FAQ, Footer.
+- Bir xil tugmalar bir xil joylashuv va holatlarda ishlasin.
+- Har bir sahifada max-width va consistent paddings; random px yo'q.
+- Default light/dark browser preference + tanlash; reload'da saqlansin;
+  hydration mismatch va flash yo'q.
+- SVG/CSS asosida original, yengil illyustratsiyalar afzal.
+- Text overflow: uzun title, URL, tranzaksiya ID, fayl nomlari wrap/truncate;
+  hech qachon layoutni kengaytirmasin.
+- Loading, hover, active, disabled, success, error, empty state har bir
+  komponentda test qilinsin.
+- Bitta generic saytda hamma ogohlantirishni takrorlama: contextual UX.
+
+================================================================================
+04. BOSH SAHIFA — ANIQ REDESIGN
+================================================================================
+Header:
+- Brand chapda, 5–6 muhim menyu, bitta aniq "Tekshiruvni boshlash" CTA.
+- Theme toggle soddalashtir; 3 ta ikon o'rniga 1 toggle yoki menu.
+- Mobile: logo + menu; menu ochilganda barcha muhim bo'limlar, accessible.
+Hero:
+- Kichik eyebrow, 2 qator atrofidagi kuchli sarlavha:
+  "Onlayn xaridlarda o'zingizni himoya qiling"
+- Subline: "Chek va xabardagi shubhali belgilarni tushuning, dalillarni
+  yig'ing va murojaat qoralamasini tayyorlang."
+- CTA1 "Tekshiruvni boshlash"; CTA2 "Dalil yig'ish".
+- O'ngda haqiqiy mahsulot uslubida compact illustrative mockup:
+  ko'rinadigan chek, 3-step timeline, tayyorlangan PDF preview.
+- Desktop hero balandligi kontentga ko'ra optimallashsin; joyni bosmasin.
+- Mobile hero: text -> CTA -> ixcham mockup; ortiqcha bo'sh zonalar yo'q.
+Main:
+- 3 asosiy mahsulot yo'li: "Tekshirish", "Dalil to'plash", "Murojaat".
+- Tez tanlash: "Men xaridorman" / "Men sotuvchiman".
+- Eng ko'p uchraydigan 4 holatni ko'rsat, qolgan 6 ta "Barchasi" orqali.
+- "Qanday ishlaydi?" 3 qisqa qadam + real UI preview; uzun paragraf YO'Q.
+- Namuna walkthrough, demo ekanligi aniq.
+- FAQ maksimal 3–4 savol; qolganlar qo'llanma sahifasiga.
+- Footer ixcham, mobil oxirida ortiqcha ulkan bo'lmasin.
+- Boshlang'ich ekran tez yuklansin, LCP og'ir grafika sabab yomonlashmasin.
+
+================================================================================
+05. /TEKSHIRUV — HAQIQIY FOYDALANISHGA QULAY QIL
+================================================================================
+Tablar: To'lov cheki | Havola va QR | SMS / xabar.
+Har bir tabda 1) input 2) tahlil 3) xulosa 4) dalilga saqlash ketma-ketligi.
+
+A) CHEK:
+- 2 qismli compact stepper: "Chek ma'lumotlari" -> "Bank kirimi bilan
+  solishtirish". Upload mumkin, lekin OCR yo'q bo'lsa 'qo'lda to'ldiring'.
+- Upload maydonida fayl tanlanganda 120–180px cheklangan PREVIEW thumbnail.
+  Rasm hech qachon original o'lchamida sahifani egallab ketmasin.
+- Click -> modal lightbox, pan/zoom, close. Og'ir original faqat kerak bo'lsa.
+- Format, hajm, MIME validatsiyasi; chiroyli error. Object URL cleanup.
+- Chek summa, sana, ID, qabul qiluvchi; tasdiqlangan inputlar.
+- Bank ilovasidagi kirimni foydalanuvchi O'ZI kiritadi. Parol, karta PIN,
+  SMS kod va bank loginini hech qachon so'rama.
+- Natija "Maydonlar mos", "Nomuvofiqlik", "Ma'lumot yetarli emas";
+  "bank tasdiqladi" yoki "soxta ekan" degan qat'iy xulosa bo'lmasin.
+- Risk foizi yoki 99.83% soxta kabi asossiz baho chiqarma.
+- "Dalilga saqlash" -> ish yaratish/yangi ishga qo'shish haqiqatan ishlasin.
+- Bitta joyda kichik, aniq disclaimer; 3 joyda qaytarmagin.
+
+B) HAVOLA VA QR:
+- URL textbox + QR image upload. QR brauzerda decode qilinsin.
+- QR avtomatik link ochmasin; avval decode qilingan payload ko'rsatilsin.
+- URL syntax parsing: hostname, protocol, punycode, unusual subdomain,
+  suspicious patterns. Lexical heuristics haqiqiy reputatsiya tekshiruvi emas.
+- Network reputation API yo'q bo'lsa aniq "Reputatsiya tekshirilmagan".
+- Real URLni avtomatik serverda fetch qilib SSRF xavfini keltirma.
+- Natija ixcham insight cards, foydalanuvchi uchun tushunarli sabablar.
+
+C) XABAR:
+- Matn paste; 1 ta real demo sample.
+- OTP, PIN, CVV, shoshiltirish, oldindan to'lov, bank xodimi niqobi kabi
+  indikatorlar; o'zbek lotin/kirill va rus matnlar.
+- O'qish oson bo'lgan natija: topilgan belgi / nima uchun / nima qilish.
+- Kattta takroriy citata kartalari bo'lmasin; expand details.
+- Xulosani case'ga saqlash, yangi xabar, sample clear.
+
+Har tabni alohida e2e test bilan tekshir; hech bir tugma bo'sh bo'lmasin.
+
+================================================================================
+06. /HOLATLAR VA /HOLATLAR/[SLUG]
+================================================================================
+- Desktop 3-column card grid, tablet 2, mobile 1. Kartalar balandligi
+  kompakt; 1–2 jumla; 1 asosiy CTA.
+- 10 ikon original bitta icon-family'da, turiga mos.
+- Audience filter, category, qidiruv, natija count, no result, reset.
+- Mobile filterlar yengil bitta "Filtrlash" tugmasi ichida yoki collapsible.
+- Holatlar kartasida: nom, 1-liner, audience, "Boshlash".
+- Ichki sahifada: muammo, 3 ta asosiy xavf belgisi, qanday dalil kerak,
+  keyingi harakat, original maxsus form, ish ochish action.
+- 10 holatdan bittasiga kirib chiqish demo uchun 2 klikdan oshmasin.
+- Barcha slugs valid, 404 ishlaydi, uzun matn mobile overflow qilmaydi.
+
+================================================================================
+07. /DALILLAR — CASE MANAGEMENT REDESIGN
+================================================================================
+- Empty state foydali, eng birinchi "Yangi ish" CTA.
+- Ish kartalari compact: title, scenario, date, status, 2 action.
+- "Yangi ish" wizard: 4 bosqich, autosave, progress, draft state.
+- File manager: 100–160px thumbnail preview, type icon, filename,
+  uploadedAt, size, preview/download/remove. Gallery va list switch ixtiyoriy.
+- 30MB rasm bir zumda DOM'ni qotirmasin; image decode/thumbnail async.
+- Timeline edit/add/delete; 3-level actions easy accessible, confirmation.
+- NAMUNA badge sarlavhada 1 marta; actual title ichiga "NAMUNA"ni ikki marta
+  qo'shish mumkin emas. Demo/real holat ko'rinarli, lekin UI iflos bo'lmasin.
+- Desktop detail: main ~2/3, sticky compact case summary ~1/3.
+- Mobile: bitta ustun, status va primary CTA tepada, summary accordion.
+- Import/export local, accidental wipe confirmation va oldingi data saqlansin.
+- Browser IndexedDB'da qolishi, login yoki cloud sync yo'qligi aniq.
+
+================================================================================
+08. /MUROJAAT VA PDF — ALOHIDA QA
+================================================================================
+- Avval case tanlash, keyin yetishmayotgan ma'lumotlar, so'ng draft preview.
+- 2-column desktop: editable form + real document preview.
+- Mobile: Edit / Preview tab, bitta asosiy PDF action.
+- Hujjat A4 portrait, 15–20mm margin, font Uzbek Unicode support.
+- Matn qatorga sig'sin, sahifa bo'linishi, footer/page numbers to'g'ri.
+- Ilova rasmlari: default PDF'ga ulkan full-bleed image sifatida quyma.
+  Thumbnail/contact sheet yoki "Ilovalar ro'yxati", optional alohida
+  ilova PDF; aspect-ratio saqlanadi, maxWidth/maxHeight bounded.
+- PDF'da elementlar clipping, overlaps, overflow, blank extra page YO'Q.
+- Haqiqiy fayl download qilinsin, ochilganda UZ harflari, 2+ page ishlasin.
+- Preview faqat frontend rasmi emas, real export natijaga mos bo'lsin.
+- Long title, 5 ta voqea, 3 ta rasm, uzun matn bilan regressiya test.
+- Real hukumatga yuborildi deb ko'rsatma; huquqiy modda o'ylab topma.
+
+================================================================================
+09. /QOLLANMA /MAXFIYLIK /BIZ-HAQIMIZDA
+================================================================================
+- Kategoriya bo'yicha kichik FAQ va safety checklist, source citation
+  bo'lmasa yangilab tekshirilishi zarurligini bildir.
+- Qidiruv, accordion, deep links. Unverified tashkilot kontaktini o'ylama.
+- About: jamoa/OTM placeholder bo'lsa demo tashqi ko'rinishini buzmasin;
+  admin yoki configda ma'lumot kiritilmaguncha "jamoa tafsilotlari
+  tayyorlanmoqda" kabi halol neytral matn.
+- Maxfiylik: real local-first arxitekturaga mos. Help link navdan ishlasin.
+
+================================================================================
+10. /ADMIN — 11 MENU'NI HAQIQIY PRODUCT UI SIFATIDA QAYTA ISHLA
+================================================================================
+Global admin:
+- Desktop sidebar 220–240px, breadcrumb, qidiruv, compact toolbar.
+- Mobile hamburger drawer, overlay, escape, focus control, no overflow.
+- LOCAL DEMO banner 1 satr + "Batafsil" accordion; har ekranda 3 abzas YO'Q.
+- "User data"ni boshqa qurilmalardan ko'ra olamiz deb yolg'on aytma.
+- Admin content CRUD local rejimda faqat shu brauzerga ta'sir qiladi.
+
+A01 /admin — DASHBOARD:
+- 4 asosiy KPI: ishlar, faol holatlar, yoqilgan rules, murojaatlar.
+- 0 bo'lsa empty state + CTA; katta bo'sh plot YO'Q. Real data bo'lganda
+  ixcham chart ko'rsat, yo'q bo'lsa chart maydonini egallama.
+- Recent events, Quick Actions (Yangi holat, qoida, test, manba).
+- System status kichik bitta panel. "Bank/AI API yo'q" halol.
+- 3 daqiqalik demo rejasi dashboard pastida collapsible, joyni bosmasin.
+
+A02 /admin/holatlar:
+- Searchable table/card list, add/edit/archive/restore, order, icon,
+  category, audience, text. Edit preview public katalogda shu brauzerda
+  aks etsin, 10 default qaytarish mumkin.
+A03 /admin/qoidalar:
+- Rule id, pattern/keyword, language, severity, explanation, action,
+  active, priority. Add/edit/disable/delete, validation. Test-lab bilan aloqa.
+A04 /admin/test-lab:
+- Sample matn, QR sample, receipt metadata sample; analyzer actual output;
+  rule hits, reasoning, pass/fail. Fake AI/bank score yo'q.
+A05 /admin/shablonlar:
+- Name, document type, required fields, content/body, template preview,
+  edit/save; PDF generation bilan mos ishlasin.
+A06 /admin/qollanmalar:
+- FAQ/categories/articles CRUD, preview, publication flag local-only.
+A07 /admin/manbalar:
+- Name/URL/type/date/verification status, CRUD, external links safe.
+A08 /admin/feedback:
+- Local sample feedback, submit workflow, status/change/filter. Agar global
+  feedback backend yo'q bo'lsa "bu qurilmadan" yorlig'i.
+A09 /admin/integratsiyalar:
+- QR local decode, PDF local, storage local, rule engine status.
+- Bank/NBU/UZCARD/HUMO/Click/Payme, OCR, AI, cloud faqat roadmap, real
+  bog'lanmaganini aniq ko'rsat. "Connect" fake button bermagin.
+- Keyingi API integratsiyalari uchun provider interface va secure auth plan,
+  lekin ruxsatsiz bank so'rovi qilinmaydi.
+A10 /admin/sozlamalar:
+- Theme, local reset (two-step confirm), export/import, feature flags,
+  app version, privacy text, demo data loader. Har biri sinovdan o'tsin.
+A11 /admin/audit:
+- Shu brauzerda admin content edit history, timestamps, filter, export.
+- Real organization-wide audit trail degan noto'g'ri nom ishlatma.
+
+Har admin menu uchun: actual route, real state, save feedback, validation,
+empty state, desktop/mobile screenshots, keyboard UX va playwright test.
+
+================================================================================
+11. PERFORMANCE VA QOTISHNI TUGATISH
+================================================================================
+- DevTools performance profil, Web Vitals va request waterfall tahlili.
+- Next.js dev mode sekinligi bilan production build sekinligini ajrat.
+- Takroriy render, unbounded list, file preview decode, huge PDF bundle,
+  object URLs, layout shift, hydration, fonts, animations tekshir.
+- Next/Image yoki width/height aniq CSS/SVG, responsive sizes va lazy load.
+- PDF/OCR/QR kutubxonalarni dynamic import va faqat tegishli tabda load qil.
+- Unnecessary dependencies yo'q. Heavy visual effects va gradients optimize.
+- INP interaction lag uchun ish formalarida debounce, memoization zarur
+  bo'lgan joyda; IndexedDB access async.
+- Large attachment 8MB test, 10 ta case, uzun ro'yxat, repeated theme toggle,
+  3 marta export, browser back/forward, refresh va oldingi state restore.
+- Lighthouse mobil/desktop real o'lchov bo'lsa score va sharoitni yoz;
+  o'lchanmasa 90+ bo'ldi deb taxmin qilma.
+
+================================================================================
+12. SIFAT NAZORATI: DESIGN QA + FUNCTION QA
+================================================================================
+REAL BROWSER screenshot MATRIX (Playwright/Chrome):
+- Home light/dark @375, @768, @1440
+- Holatlar light/dark @375, @1440
+- Tekshiruv uchala tab @375, @1440
+- 1 ta holat detail @375, @1440
+- Case detail (timeline/attachments) @375, @1440
+- Murojaat edit/preview @375, @1440
+- Admin dashboard light/dark @375, @1440
+- Admin barcha 11 menyu kamida 375 va 1440 da smoke test.
+- Screenshotlarni /docs/evidence/v5/ ga saqla (secret/PII yo'q).
+
+QA ACCEPTANCE:
+[ ] 320px'da horizontal scroll yo'q (long URL exception xavfsiz wrap).
+[ ] Footer, drawer, modal, toast, sticky elementlar joylashuvi to'g'ri.
+[ ] Bosh sahifada 1–2 klikda birinchi mahsulot funksiyasi ishga tushadi.
+[ ] 10 holat kartasi CRUD flow ga haqiqatan ulanadi.
+[ ] QR sample image -> decode -> URL ko'rinadi -> avtomatik ochilmaydi.
+[ ] URL parser -> sababli natija -> reputation API mavjud emas yorlig'i.
+[ ] SMS matn -> 2+ indikator -> saqlash -> case detail'da ko'rish.
+[ ] Chek image -> bounded preview -> manual compare -> result -> case attach.
+[ ] Drag/drop, wrong type, >limit, cancel, delete va lightbox test.
+[ ] 5 voqea + 3 rasm -> PDF -> download -> real viewer'da clipping yo'q.
+[ ] Case save -> reload -> ma'lumot saqlangan; update/delete/export/import.
+[ ] Admin rule edit -> test-lab result va public UI shu brauzerda o'zgaradi.
+[ ] Demo label va bank tasdiqlanmasligi barcha tegishli joyda aniq.
+[ ] Error/loading/empty/success/disabled states ishlaydi.
+[ ] No unhandled console errors, hydration warning yoki failed resources.
+[ ] Mouse/touch/keyboard, focus, reduced-motion, tab-navigation.
+[ ] Lint/typecheck/unit/e2e/build ishlab, haqiqiy natijasi qayd etiladi.
+[ ] Eski ishlagan feature regress bo'lmagan.
+
+================================================================================
+13. ISHNI BOSQICHLARGA AJRAT (TARTIB MUHIM)
+================================================================================
+R0 Audit: repo, routes, screenshot holati, actual user journeys; baseline
+   screenshots va muammolar ro'yxati. Fikr emas, real dalil.
+R1 Design system: tokens, primitives, global header/footer, mobile menu,
+   dark/light va consistent typography. Build test.
+R2 Bosh sahifa + holatlar: visual hierarchy, compact cards, filters.
+R3 Tekshiruv: receipt, QR/URL, SMS, actual saved outputs.
+R4 Dalillar + upload: bounded previews, edit, timeline, browser storage.
+R5 Murojaat/PDF: real preview/export, 3 rasm, multi-page test.
+R6 Admin 11 menus: compact dashboard, CRUD, state, demo limitations.
+R7 Performance: profile, fix bottlenecks, accessibility.
+R8 Regression tests: Playwright, viewport matrix, artifacts.
+R9 Docs: QA summary, changelog, remaining issues, deployment readiness.
+
+DO NOT:
+- 1000 komponent yaratib ishni tashlab ketma.
+- Chiroyli screenshot uchun ishlaydigan funksiyani buzma.
+- API bo'lmasa fake loading -> "tekshirildi" deb yozma.
+- Soxta statistik, bank tasdig'i, tashkilot hamkorligi yoki fabricated review.
+- PDF/faylni browserga sahifa bo'ylab cheksiz kattalikda render qilma.
+- Boshqa foydalanuvchilarni boshqarayotgan "admin" ko'rinishini berma.
+- "Hammasi PASS" deb hisobot yozma, real test result bo'lmasa.
+- Githubga push, Vercelga deploy, public repo o'tkazish yoki credential
+  so'rashsiz maxfiy resurs ishlatish YO'Q.
+
+================================================================================
+14. YAKUNIY HISOBOTLAR VA TASLIMOT
+================================================================================
+Repo ichida yarat/yangi holatga mos yangila:
+- docs/V5_VISUAL_AUDIT.md — screenshot-by-screenshot OLD -> NEW muammolar,
+  nima uchun, exact file/route, before/after screenshot file names.
+- docs/V5_FUNCTIONAL_TEST_MATRIX.md — har bir menyu, action, test PASS/FAIL,
+  testdan o'tmaganlar NOT RUN, known limitations.
+- docs/V5_PERFORMANCE_REPORT.md — qotish sabablari, profiling data,
+  oldingi/keyingi o'lchov, usul va environment.
+- docs/V5_PDF_UPLOAD_QA.md — upload formats, bounded preview, PDF A4,
+  Unicode, multipage, 3-attachment tests, xatolar.
+- docs/V5_DESIGN_SYSTEM.md — tokens va components, breakpoints, UX rules.
+- docs/evidence/v5/ — screenshots va test artifacts.
+- FINAL_REPORT.md — nima haqiqatan tayyor, nima demo, qaysi muammo qolgan,
+  test commands / results, screenshot paths, manual demo instructions.
+
+Yakuniy chatda qisqa, faktli jadval:
+  Route/Menyu | Oldingi muammo | Qilingan tuzatish | Test | Screenshot
+va qolgan muammolar ro'yxati; localhost URL (haqiqiy ishlayotgan bo'lsa).
+
+BAJARILGAN DEB QABUL QILINISH UCHUN:
+- Men 375px va 1440px'da bosh sahifa, tekshiruv, case, PDF va adminni
+  ko'rganimda yangi dizayn avvalgisidan ravshan, ixcham va qulay bo'lishi,
+  ayni vaqtda asosiy funksiyalar foydalanuvchi yo'li bilan ishlashi kerak.
+- Hakamga uchta demo: sotuvchi chek solishtirishi; xaridor tovar kelmaganini
+  case + timeline + PDF; QR/xabar tekshiruvi + admin rule tahriri.
+
+HOZIR: avval repo va real UI holatini audit qil, muammolarni qayd et,
+so'ng R1 dan izchil ishlab, haqiqiy brauzer sinovlari bilan hisobot ber.

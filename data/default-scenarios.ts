@@ -66,7 +66,7 @@ const seeds: Seed[] = [
     fullDescUz: "Messenjerdagi sotuvchi yoki «tanish» nomidan yozgan shaxs shoshiltirib pul o‘tkazishni, kod aytishni yoki havolani bosishni so‘raydi.",
     knownUz: ["Xabar matnidagi shubhali iboralar (kod, shoshiltirish, pul so‘rash) ko‘rsatiladi."],
     unknownUz: ["Akkaunt egasi kimligini bu sayt aniqlay olmaydi.", "Belgi topilmasa ham xabar xavfsiz degani emas."],
-    icon: "MessageCircleWarning",
+    icon: "Send",
     actor: "all",
     category: "xabar",
     checkKind: "form",
@@ -82,7 +82,7 @@ const seeds: Seed[] = [
     fullDescUz: "O‘zini bank xodimi deb tanishtirgan shaxs kartangiz bloklanishini aytib qo‘rqitadi va SMS kod, PIN yoki karta ma’lumotlarini so‘raydi.",
     knownUz: ["Xabarda kod, PIN, CVV yoki parol so‘ralganini aniqlash mumkin."],
     unknownUz: ["Xabarni kim yuborganini bu sayt aniqlay olmaydi.", "Bankingizning haqiqiy xabari bilan solishtirish imkoni yo‘q."],
-    icon: "Landmark",
+    icon: "CreditCard",
     actor: "all",
     category: "xabar",
     checkKind: "form",
@@ -146,7 +146,7 @@ const seeds: Seed[] = [
     fullDescUz: "Sotuvchi yoki platforma qaytarishni va’da qilib, muddatni cho‘zadi. Sanalar va javoblar qayd etilmasa, talabni asoslash qiyin.",
     knownUz: ["Xarid, so‘rov va va’da sanalaridan vaqt ketma-ketligi tuziladi."],
     unknownUz: ["Qaytarish muddati bo‘yicha huquqiy xulosa berilmaydi.", "Pul qaytgan-qaytmaganini faqat bank ilovangiz ko‘rsatadi."],
-    icon: "Undo2",
+    icon: "RefreshCcw",
     actor: "buyer",
     category: "qaytarish",
     checkKind: "form",
@@ -162,7 +162,7 @@ const seeds: Seed[] = [
     fullDescUz: "«Kafolatlangan foyda» yoki «uydan oson ish» taklifi ortida oldindan to‘lov, pasport yoki karta ma’lumotini olish maqsadi bo‘lishi mumkin.",
     knownUz: ["Taklif matnidagi kafolatlangan daromad, oldindan to‘lov va shoshiltirish belgilarini ko‘rsatish mumkin."],
     unknownUz: ["Taklif qiluvchi tashkilot haqiqiyligini bu sayt tekshirmaydi.", "Bu moliyaviy maslahat emas."],
-    icon: "TrendingUp",
+    icon: "Coins",
     actor: "all",
     category: "taklif",
     checkKind: "form",
@@ -181,4 +181,4 @@ export const DEFAULT_SCENARIOS: Scenario[] = seeds.map((s, i) => ({
   updatedAt: T,
 }));
 
-export const ICON_NAMES = ["Receipt", "Store", "PackageX", "MessageCircleWarning", "Landmark", "QrCode", "Truck", "PackageSearch", "Undo2", "TrendingUp", "ShieldAlert", "FileText"] as const;
+export const ICON_NAMES = ["Receipt", "Store", "PackageX", "Send", "MessageCircleWarning", "CreditCard", "Landmark", "QrCode", "Truck", "PackageSearch", "RefreshCcw", "Undo2", "Coins", "TrendingUp", "ShieldAlert", "FileText"] as const;

@@ -81,7 +81,7 @@ test("X03 ish: qayd va voqeani tahrirlash/o‘chirish, checklist → «tayyor»,
   await page.getByRole("button", { name: "«Murojaatga tayyor» deb belgilash" }).click();
   await expect(page.getByTestId("case-status")).toHaveValue("ready");
 
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("case-export-one").click()]);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("case-actions").click().then(() => page.getByTestId("case-export-one").click())]);
   expect(download.suggestedFilename()).toMatch(/^dalilbox-ish-/);
 
   await createDemoCase(page, "soxta-taklif");

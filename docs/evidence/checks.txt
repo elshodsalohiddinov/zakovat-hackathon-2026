@@ -1,16 +1,6 @@
-=== npm run lint ===
-> dalilbox@0.1.0 lint
+28.11.2026
 > eslint .
 
-exit=0
-=== npm run typecheck ===
-> dalilbox@0.1.0 typecheck
-> tsc --noEmit
-
-=== npm test ===
- Test Files  3 passed (3)
-      Tests  63 passed (63)
-=== npm run build ===
-  Generating static pages using 7 workers (12/24) 
-  Generating static pages using 7 workers (18/24) 
-✓ Generating static pages using 7 workers (24/24) in 1542ms
+lint exit=0
+typecheck: 0 xato
+build: ✓ Compiled successfully (next build, 28.11.2026; 24 sahifa + 6 ta /api/ai route)

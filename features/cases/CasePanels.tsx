@@ -6,13 +6,13 @@ import type { Attachment, CaseEvent, CaseRecord } from "@/types/domain";
 import { Button, ButtonLink, Callout, Card, EmptyState } from "@/components/ui/basic";
 import { Checkbox, FileDrop, Input, Textarea } from "@/components/ui/form";
 import { ConfirmDialog, Dialog, useToast } from "@/components/ui/overlay";
-import { FilePreview } from "@/components/common/FilePreview";
+import { Lightbox, Thumb } from "@/components/common/Files";
 import { ResultView } from "@/features/checks/ResultView";
 import { db, storageMessage } from "@/lib/db/db";
-import { addAttachment, logAudit, removeAttachment, setCaseStatus, updateCase } from "@/lib/db/repo";
+import { addAttachment, logAudit, removeAttachment, saveThumb, setCaseStatus, updateCase } from "@/lib/db/repo";
 import { useSources } from "@/lib/db/hooks";
-import { downloadBlob, fmtDate, fmtDateTime } from "@/lib/format";
-import { newId, safeFileName, sanitizeText, validateFile } from "@/lib/security/sanitize";
+import { downloadBlob, fmtBytes, fmtDate, fmtDateTime } from "@/lib/format";
+import { MAX_FILE_LABEL, newId, safeFileName, sanitizeText, validateFile } from "@/lib/security/sanitize";
 
 /* ---------- Voqealar ---------- */
 
@@ -192,6 +192,8 @@ export function EvidencePanel({ record, attachments }: { record: CaseRecord; att
     }
   }
 
+  const [viewing, setViewing] = useState<Attachment | null>(null);
+
   async function saveMeta() {
     if (!editing) return;
     try {
@@ -211,7 +213,7 @@ export function EvidencePanel({ record, attachments }: { record: CaseRecord; att
 
   return (
     <div className="space-y-4">
-      <FileDrop label={busy ? "Saqlanmoqda…" : "Dalil fayllarini tanlang yoki shu yerga tashlang"} hint="PNG, JPG, WebP yoki PDF · har biri eng ko‘pi 8 MB · faqat shu qurilmada saqlanadi" accept="image/png,image/jpeg,image/webp,application/pdf" multiple onFiles={upload} testId="evidence-file" />
+      <FileDrop label={busy ? "Saqlanmoqda…" : "Dalil fayllarini tanlang yoki shu yerga tashlang"} hint={`PNG, JPG, WebP yoki PDF · har biri eng ko‘pi ${MAX_FILE_LABEL} · faqat shu qurilmada saqlanadi`} accept="image/png,image/jpeg,image/webp,application/pdf" multiple onFiles={upload} testId="evidence-file" />
       {error && (
         <Callout tone="danger" role="alert">
           <span data-testid="file-error">{error}</span>
@@ -220,40 +222,44 @@ export function EvidencePanel({ record, attachments }: { record: CaseRecord; att
       {attachments.length === 0 ? (
         <EmptyState icon={<Paperclip className="size-6" aria-hidden />} title="Dalil fayllari yo‘q" text="Skrinshot, chek yoki yozishma rasmlarini qo‘shing. Asl fayl o‘zgartirilmaydi." />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2" data-testid="evidence-list">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" data-testid="evidence-list">
           {attachments.map((a) => (
-            <li key={a.id} data-testid="evidence-item">
-              <Card className="space-y-3">
-                <FilePreview blob={a.blob} name={a.displaySafeName} mime={a.mimeType} bytes={a.bytes} />
-                <dl className="space-y-1 text-sm">
-                  <div className="flex gap-2">
-                    <dt className="text-muted">Fayl sanasi:</dt>
-                    <dd className="font-medium">{fmtDate(a.fileDate)}</dd>
-                  </div>
-                  <div className="flex gap-2">
-                    <dt className="shrink-0 text-muted">Manbasi:</dt>
-                    <dd className="font-medium break-words">{a.sourceDescription ?? "—"}</dd>
-                  </div>
-                  {a.note && <dd className="text-muted">{a.note}</dd>}
-                  <dd className="text-xs text-muted">Qo‘shilgan: {fmtDateTime(a.createdAt)}</dd>
-                </dl>
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setEditing(a)} data-testid="evidence-edit">
-                    <Pencil className="size-4" aria-hidden /> Tavsif
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => downloadBlob(a.blob, a.displaySafeName)}>
-                    <Download className="size-4" aria-hidden /> Yuklab olish
-                  </Button>
-                  <Button variant="ghost" size="sm" className="text-danger" onClick={() => setToDelete(a)} data-testid="evidence-delete">
-                    <Trash2 className="size-4" aria-hidden /> O‘chirish
-                  </Button>
+            <li key={a.id} data-testid="evidence-item" className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+              <button type="button" onClick={() => setViewing(a)} aria-label={`Ko‘rish: ${a.displaySafeName}`} className="block w-full focus-visible:outline-2 focus-visible:-outline-offset-2" data-testid="thumb-open">
+                <Thumb blob={a.blob} thumb={a.thumb} mime={a.mimeType} name={a.displaySafeName} className="h-32 w-full rounded-none border-0 border-b" onThumb={(t) => void saveThumb(a.id, t)} />
+              </button>
+              <div className="flex min-w-0 flex-1 flex-col gap-1 p-2.5">
+                <p className="truncate text-[13px] font-semibold" title={a.displaySafeName}>
+                  {a.displaySafeName}
+                </p>
+                <p className="truncate text-[11.5px] text-muted">
+                  {a.mimeType === "application/pdf" ? "PDF" : a.mimeType.replace("image/", "").toUpperCase()} · {fmtBytes(a.bytes)}
+                  {a.fileDate ? ` · ${fmtDate(a.fileDate)}` : ""}
+                </p>
+                {a.sourceDescription && (
+                  <p className="truncate text-[11.5px] text-muted" title={a.sourceDescription}>
+                    Manba: {a.sourceDescription}
+                  </p>
+                )}
+                <p className="sr-only">Qo‘shilgan: {fmtDateTime(a.createdAt)}</p>
+                <div className="mt-auto flex flex-wrap gap-0.5 pt-1">
+                  <button type="button" onClick={() => setEditing(a)} className="inline-grid size-9 place-items-center rounded-lg text-muted hover:bg-tint hover:text-primary" aria-label={`Tavsifni tahrirlash: ${a.displaySafeName}`} title="Tavsif" data-testid="evidence-edit">
+                    <Pencil className="size-4" aria-hidden />
+                  </button>
+                  <button type="button" onClick={() => downloadBlob(a.blob, a.displaySafeName)} className="inline-grid size-9 place-items-center rounded-lg text-muted hover:bg-tint hover:text-primary" aria-label={`Yuklab olish: ${a.displaySafeName}`} title="Yuklab olish">
+                    <Download className="size-4" aria-hidden />
+                  </button>
+                  <button type="button" onClick={() => setToDelete(a)} className="inline-grid size-9 place-items-center rounded-lg text-muted hover:bg-danger-bg hover:text-danger" aria-label={`O‘chirish: ${a.displaySafeName}`} title="O‘chirish" data-testid="evidence-delete">
+                    <Trash2 className="size-4" aria-hidden />
+                  </button>
                 </div>
-              </Card>
+              </div>
             </li>
           ))}
         </ul>
       )}
 
+      {viewing && <Lightbox blob={viewing.blob} name={viewing.displaySafeName} mime={viewing.mimeType} onClose={() => setViewing(null)} />}
       <Dialog
         open={editing !== null}
         onClose={() => setEditing(null)}

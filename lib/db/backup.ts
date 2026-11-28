@@ -34,7 +34,9 @@ export async function exportBackup(opts: { caseIds?: string[]; scope: "cases" | 
     scope: opts.scope,
     cases,
     attachments: await Promise.all(
-      attachments.map(async ({ blob, ...meta }) => ({
+      // Thumbnail va o'lchamlar zaxiraga yozilmaydi: import paytida asl fayldan qayta yaratiladi.
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      attachments.map(async ({ blob, thumb: _thumb, width: _w, height: _h, ...meta }) => ({
         ...meta,
         mimeType: meta.mimeType as BackupFile["attachments"][number]["mimeType"],
         dataBase64: await blobToBase64(blob),

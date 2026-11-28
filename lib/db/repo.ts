@@ -3,6 +3,7 @@ import type { Attachment, AuditEntry, CaseEvent, CaseRecord, CaseStatus, Observa
 import { newId, nowIso, safeFileName, sanitizeText } from "@/lib/security/sanitize";
 import { DEFAULT_SCENARIOS } from "@/data/default-scenarios";
 import { DEFAULT_RULES } from "@/data/default-rules";
+import { makeThumbnail } from "@/lib/image/thumb";
 import { DEFAULT_FAQS, DEFAULT_GUIDES, DEFAULT_LAB_TESTS, DEFAULT_SOURCES, DEFAULT_TEMPLATES, DEMO_FEEDBACK } from "@/data/default-content";
 
 /** Lokal audit: faqat texnik xulosa yoziladi. Ish matni, fayl mazmuni va shaxsiy ma'lumot YOZILMAYDI. */
@@ -95,6 +96,8 @@ export interface AttachmentMeta {
 }
 
 export async function addAttachment(caseId: string, file: File, meta: AttachmentMeta = {}): Promise<Attachment> {
+  // Thumbnail saqlashdan OLDIN, tranzaksiyadan tashqarida yaratiladi (IndexedDB tranzaksiyasi kutishga chidamaydi).
+  const t = typeof document !== "undefined" ? await makeThumbnail(file) : null;
   const att: Attachment = {
     id: newId("att"),
     caseId,
@@ -103,6 +106,9 @@ export async function addAttachment(caseId: string, file: File, meta: Attachment
     mimeType: file.type,
     bytes: file.size,
     blob: file.slice(0, file.size, file.type),
+    thumb: t?.thumb,
+    width: t?.width,
+    height: t?.height,
     createdAt: nowIso(),
     fileDate: meta.fileDate || undefined,
     sourceDescription: meta.sourceDescription ? sanitizeText(meta.sourceDescription, 200) : undefined,
@@ -128,6 +134,15 @@ export async function removeAttachment(att: Attachment): Promise<void> {
     }
   });
   await logAudit("attachment", "delete", att.id, "Dalil fayli o‘chirildi");
+}
+
+/** Import qilingan yoki eski yozuvlar uchun keyinroq yaratilgan thumbnail'ni saqlaydi. */
+export async function saveThumb(id: string, thumb: Blob): Promise<void> {
+  try {
+    await db.attachments.update(id, { thumb });
+  } catch {
+    // saqlanmasa ham ko'rinish ishlayveradi
+  }
 }
 
 /** Foydalanuvchining barcha ishlari, fayllari va qoralamalarini o'chiradi. Katalogga tegmaydi. */
@@ -204,14 +219,14 @@ export async function seedDemo(): Promise<void> {
   await createCase({
     ownerRole: "buyer",
     scenario: find("mahsulot-kelmadi"),
-    title: "NAMUNA: Telefon g‘ilofi kelmadi",
-    description: "NAMUNA matn. Onlayn do‘kondan g‘ilof buyurtma qilindi, to‘lov qilindi, va’da qilingan muddatda kelmadi.",
+    title: "Telefon g‘ilofi kelmadi",
+    description: "Onlayn do‘kondan g‘ilof buyurtma qilindi, to‘lov qilindi, va’da qilingan muddatda kelmadi.",
     amount: 85000,
     purchaseDate: "2026-11-10",
-    sellerName: "Namuna Do‘kon (haqiqiy emas)",
+    sellerName: "Onlayn do‘kon (misol)",
     events: [
-      { id: newId("ev"), date: "2026-11-10", title: "Buyurtma berildi va to‘lov qilindi", description: "NAMUNA", attachmentIds: [], sourceType: "user" },
-      { id: newId("ev"), date: "2026-11-15", title: "Va’da qilingan yetkazish sanasi", description: "NAMUNA", attachmentIds: [], sourceType: "user" },
+      { id: newId("ev"), date: "2026-11-10", title: "Buyurtma berildi va to‘lov qilindi", description: "", attachmentIds: [], sourceType: "user" },
+      { id: newId("ev"), date: "2026-11-15", title: "Va’da qilingan yetkazish sanasi", description: "", attachmentIds: [], sourceType: "user" },
     ],
     consent: true,
     isDemo: true,
@@ -219,10 +234,10 @@ export async function seedDemo(): Promise<void> {
   await createCase({
     ownerRole: "seller",
     scenario: find("soxta-chek"),
-    title: "NAMUNA: Xaridor chek yubordi, kirim ko‘rinmadi",
-    description: "NAMUNA matn. Xaridor to‘lov chekini yubordi. Bank ilovasida kirim ko‘rinmadi, mahsulot topshirilmadi.",
+    title: "Xaridor chek yubordi, kirim ko‘rinmadi",
+    description: "Xaridor to‘lov chekini yubordi. Bank ilovasida kirim ko‘rinmadi, mahsulot topshirilmadi.",
     amount: 250000,
-    sellerName: "Namuna xaridor (haqiqiy emas)",
+    sellerName: "Xaridor (misol)",
     status: "draft",
     consent: true,
     isDemo: true,

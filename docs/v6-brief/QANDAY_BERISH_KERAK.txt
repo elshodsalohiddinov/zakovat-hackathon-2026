@@ -1,0 +1,8 @@
+DALILBOX V6 — AI AGENTGA QANDAY BERISH
+
+1. Ushbu ZIP'ni loyihaga (docs/v6-brief/) ajrating yoki AI agentga biriktiring.
+2. DalilBox_V6_MASTER_PROMPT_UZ.txt faylini to'liq o'qitsin.
+3. screenshots/ papkasidagi 13 rasmni mavjud lokal UI bilan solishtirsin.
+4. Avval audit, keyin bug fix, keyin redesign, so'ng test/hisobot.
+5. GitHub'ga push ham Vercel deploy ham hozircha yo'q.
+6. Rasmlar dizayn review/evidence uchungina, public saytga ko'chirilmasin.

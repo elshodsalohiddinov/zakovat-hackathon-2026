@@ -64,29 +64,40 @@ interface ConfirmProps {
   text: ReactNode;
   confirmLabel?: string;
   danger?: boolean;
+  /** Berilsa, tasdiqlash tugmasi foydalanuvchi aynan shu so'zni yozmaguncha o'chiq turadi. */
+  requireText?: string;
 }
 
-export function ConfirmDialog({ open, onClose, onConfirm, title, text, confirmLabel = "Tasdiqlash", danger }: ConfirmProps) {
+export function ConfirmDialog({ open, onClose, onConfirm, title, text, confirmLabel = "Tasdiqlash", danger, requireText }: ConfirmProps) {
   const [busy, setBusy] = useState(false);
+  const [typed, setTyped] = useState("");
+  const norm = (v: string) => v.trim().toUpperCase().replace(/[‘’ʻʼ`']/g, "'");
+  const locked = Boolean(requireText) && norm(typed) !== norm(requireText ?? "");
+  const close = () => {
+    setTyped("");
+    onClose();
+  };
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={close}
       title={title}
       testId="confirm-dialog"
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={close}>
             Bekor qilish
           </Button>
           <Button
             variant={danger ? "danger" : "primary"}
             loading={busy}
+            disabled={locked}
             data-testid="confirm-ok"
             onClick={async () => {
               setBusy(true);
               try {
                 await onConfirm();
+                setTyped("");
               } finally {
                 setBusy(false);
               }
@@ -98,6 +109,21 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, text, confirmLa
       }
     >
       <div className="text-[15px] leading-relaxed">{text}</div>
+      {requireText && (
+        <label className="mt-4 block text-sm">
+          <span className="font-semibold">
+            Tasdiqlash uchun <span className="rounded bg-danger-bg px-1.5 py-0.5 font-mono text-danger">{requireText}</span> deb yozing
+          </span>
+          <input
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            className="mt-1.5 h-11 w-full rounded-xl border border-line bg-bg px-3 font-mono text-[15px] focus:border-danger focus:outline-none"
+            data-testid="confirm-text"
+          />
+        </label>
+      )}
     </Dialog>
   );
 }

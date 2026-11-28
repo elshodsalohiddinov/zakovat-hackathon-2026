@@ -2,19 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
-import { ButtonLink, Container, cx } from "@/components/ui/basic";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { BookOpen, FileText, FolderOpen, House, LayoutGrid, type LucideIcon, Menu, ScanSearch, X } from "lucide-react";
+import { Container, cx } from "@/components/ui/basic";
 import { Logo } from "@/components/layout/brand";
-import { ThemeSwitcher } from "@/components/ui/ThemeSwitcher";
+import { PrefsMenu, ThemeSwitcher } from "@/components/ui/ThemeSwitcher";
 
-const NAV = [
-  { href: "/", label: "Bosh sahifa" },
-  { href: "/tekshiruv", label: "Tekshiruv" },
-  { href: "/holatlar", label: "Holatlar" },
-  { href: "/dalillar", label: "Dalillarim" },
-  { href: "/murojaat", label: "Murojaat" },
-  { href: "/qollanma", label: "Qo‘llanma" },
+const NAV: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/", label: "Bosh sahifa", icon: House },
+  { href: "/tekshiruv", label: "Tekshiruv", icon: ScanSearch },
+  { href: "/holatlar", label: "Holatlar", icon: LayoutGrid },
+  { href: "/murojaat", label: "Murojaat", icon: FileText },
+  { href: "/qollanma", label: "Qo‘llanma", icon: BookOpen },
 ];
 
 function isActive(pathname: string, href: string): boolean {
@@ -24,24 +23,49 @@ function isActive(pathname: string, href: string): boolean {
 function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
+  // Mobil menyu: fokus tuzog'i, Esc, scroll bloki va yopilganda fokusni qaytarish.
   useEffect(() => {
     if (!open) return;
+    const panel = panelRef.current;
+    const focusables = () => Array.from(panel?.querySelectorAll<HTMLElement>("a,button:not([disabled])") ?? []);
+    focusables()[0]?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
+    const toggle = toggleRef.current;
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      toggle?.focus();
     };
   }, [open]);
 
+  const dalillarActive = isActive(pathname, "/dalillar");
+
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur">
-      <Container className="flex h-16 items-center justify-between gap-4">
-        <Logo />
+    <header className="no-print brand-bg sticky top-0 z-40 border-b border-white/10">
+      <Container className="flex h-16 items-center justify-between gap-3">
+        <Logo light />
         <nav aria-label="Asosiy menyu" className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {NAV.map((n) => {
@@ -52,10 +76,11 @@ function Header() {
                     href={n.href}
                     aria-current={active ? "page" : undefined}
                     className={cx(
-                      "inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold transition-colors duration-150",
-                      active ? "bg-tint text-primary-dark" : "text-muted hover:bg-bg hover:text-ink",
+                      "inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors duration-150",
+                      active ? "bg-primary/25 text-white ring-1 ring-primary-soft/50" : "text-white/75 hover:bg-white/10 hover:text-white",
                     )}
                   >
+                    <n.icon className="size-4" aria-hidden />
                     {n.label}
                   </Link>
                 </li>
@@ -63,18 +88,26 @@ function Header() {
             })}
           </ul>
         </nav>
-        <div className="flex items-center gap-2">
-          <span className="hidden sm:block">
-            <ThemeSwitcher testId="theme-header" />
-          </span>
-          <span className="hidden sm:block">
-            <ButtonLink href="/tekshiruv" data-testid="header-cta">
-              Tekshiruvni boshlash
-            </ButtonLink>
-          </span>
+        <div className="flex items-center gap-1.5">
+          <div className="hidden sm:block">
+            <PrefsMenu dark testId="prefs" />
+          </div>
+          <Link
+            href="/dalillar"
+            aria-current={dalillarActive ? "page" : undefined}
+            data-testid="header-cases"
+            className={cx(
+              "hidden min-h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white transition-colors duration-150 sm:inline-flex",
+              dalillarActive ? "bg-primary-hover ring-1 ring-primary-soft" : "bg-primary hover:bg-primary-hover",
+            )}
+          >
+            <FolderOpen className="size-4" aria-hidden />
+            Dalillarim
+          </Link>
           <button
+            ref={toggleRef}
             type="button"
-            className="grid size-11 place-items-center rounded-xl border border-line lg:hidden"
+            className="grid size-11 place-items-center rounded-xl text-white hover:bg-white/10 lg:hidden"
             aria-label={open ? "Menyuni yopish" : "Menyuni ochish"}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -87,10 +120,16 @@ function Header() {
       </Container>
       {open && (
         <div className="lg:hidden">
-          <button type="button" aria-label="Menyuni yopish" className="fixed inset-0 top-16 z-40 bg-navy/45" onClick={() => setOpen(false)} />
-          <nav id="mobile-menu" data-testid="mobile-menu" aria-label="Mobil menyu" className="absolute inset-x-0 top-16 z-50 animate-fade-in border-b border-line bg-surface shadow-lift">
-            <ul className="mx-auto flex max-w-[1220px] flex-col gap-1 p-3">
-              {NAV.map((n) => {
+          <button type="button" aria-label="Menyuni yopish" tabIndex={-1} className="fixed inset-0 top-16 z-40 bg-navy/55" onClick={() => setOpen(false)} />
+          <nav
+            ref={panelRef}
+            id="mobile-menu"
+            data-testid="mobile-menu"
+            aria-label="Mobil menyu"
+            className="absolute inset-x-0 top-16 z-50 max-h-[calc(100dvh-4rem)] animate-fade-in overflow-y-auto border-b border-line bg-surface shadow-lift"
+          >
+            <ul className="mx-auto grid max-w-[1220px] grid-cols-2 gap-1.5 p-3">
+              {[...NAV, { href: "/dalillar", label: "Dalillarim", icon: FolderOpen }].map((n) => {
                 const active = isActive(pathname, n.href);
                 return (
                   <li key={n.href}>
@@ -98,23 +137,20 @@ function Header() {
                       href={n.href}
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
-                      className={cx("flex min-h-12 items-center rounded-xl px-4 text-[15px] font-semibold", active ? "bg-tint text-primary-dark" : "text-ink hover:bg-bg")}
+                      className={cx("flex min-h-12 items-center gap-2.5 rounded-xl px-3 text-[15px] font-semibold", active ? "bg-tint text-primary-dark" : "text-ink hover:bg-bg")}
                     >
+                      <n.icon className="size-5 shrink-0" aria-hidden />
                       {n.label}
                     </Link>
                   </li>
                 );
               })}
-              <li className="pt-2">
-                <p className="mb-1.5 px-1 text-xs font-bold text-muted uppercase">Rang rejimi</p>
-                <ThemeSwitcher variant="full" testId="theme-mobile" />
-              </li>
-              <li className="pt-1">
-                <ButtonLink href="/tekshiruv" className="w-full" onClick={() => setOpen(false)}>
-                  Tekshiruvni boshlash
-                </ButtonLink>
-              </li>
             </ul>
+            <div className="mx-auto max-w-[1220px] border-t border-line px-3 pt-3 pb-4">
+              <p className="mb-1.5 px-1 text-xs font-bold text-muted uppercase">Rang rejimi</p>
+              <ThemeSwitcher testId="theme-mobile" />
+              <p className="mt-2 px-1 text-xs text-muted">Til: o‘zbekcha (ruscha tayyorlanmoqda)</p>
+            </div>
           </nav>
         </div>
       )}
@@ -122,51 +158,55 @@ function Header() {
   );
 }
 
-const FOOT_LINKS = [
-  { href: "/holatlar", label: "10 ta holat" },
-  { href: "/qollanma", label: "Qo‘llanma va savollar" },
-  { href: "/manbalar", label: "Manbalar" },
-  { href: "/maxfiylik", label: "Maxfiylik" },
-  { href: "/biz-haqimizda", label: "Biz haqimizda" },
-  { href: "/biz-haqimizda#fikr", label: "Fikr bildirish" },
+const FOOT_GROUPS: { title: string; links: { href: string; label: string }[] }[] = [
+  {
+    title: "Asosiy",
+    links: [
+      { href: "/tekshiruv", label: "Tekshiruv" },
+      { href: "/holatlar", label: "10 ta holat" },
+      { href: "/dalillar", label: "Dalillarim" },
+      { href: "/murojaat", label: "Murojaat" },
+    ],
+  },
+  {
+    title: "Yordam",
+    links: [
+      { href: "/qollanma", label: "Qo‘llanma" },
+      { href: "/manbalar", label: "Manbalar" },
+      { href: "/maxfiylik", label: "Maxfiylik" },
+      { href: "/biz-haqimizda", label: "Biz haqimizda" },
+      { href: "/biz-haqimizda#fikr", label: "Fikr bildirish" },
+    ],
+  },
 ];
 
 function Footer() {
   return (
-    <footer className="no-print mt-16 border-t border-line bg-surface">
-      <Container className="grid gap-8 py-10 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div>
+    <footer className="no-print mt-12 border-t border-line bg-surface">
+      <Container className="grid grid-cols-2 gap-6 py-8 sm:grid-cols-[1.3fr_1fr_1fr]">
+        <div className="col-span-2 sm:col-span-1">
           <Logo />
-          <p className="mt-3 max-w-sm text-sm text-muted">
-            Onlayn xariddagi shubhali belgilarni tushunish, dalillarni yig‘ish va murojaat qoralamasini tayyorlash uchun vosita. Zakovat Hackaton 2026 uchun yaratilgan MVP.
-          </p>
-        </div>
-        <nav aria-label="Foydali sahifalar">
-          <p className="mb-2 text-sm font-bold">Sahifalar</p>
-          <ul className="space-y-1">
-            {FOOT_LINKS.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="inline-flex min-h-9 items-center text-sm text-muted hover:text-primary hover:underline">
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div>
-          <p className="mb-2 text-sm font-bold">Cheklovlar</p>
-          <ul className="space-y-1.5 text-sm text-muted">
-            <li>Bank bilan ulanmagan, to‘lovni tasdiqlamaydi.</li>
-            <li>Bank, advokat yoki davlat organi emas.</li>
-            <li>Murojaatni avtomatik yubormaydi.</li>
-            <li>Ma’lumotlar faqat shu qurilmada saqlanadi.</li>
-          </ul>
-          <Link href="/admin" className="mt-3 inline-flex min-h-9 items-center text-sm font-semibold text-primary hover:underline">
+          <p className="mt-2 max-w-sm text-sm text-muted">Shubhali onlayn xaridni tushunish, dalilni saqlash va murojaatga tayyorlanish uchun MVP. Bank bilan ulanmagan; ma’lumotlar faqat shu qurilmada.</p>
+          <Link href="/admin" className="mt-2 inline-flex min-h-9 items-center text-sm font-semibold text-primary hover:underline">
             Admin demo (faqat shu brauzer)
           </Link>
         </div>
+        {FOOT_GROUPS.map((g) => (
+          <nav key={g.title} aria-label={g.title}>
+            <p className="mb-1 text-sm font-bold">{g.title}</p>
+            <ul>
+              {g.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="inline-flex min-h-9 items-center text-sm text-muted hover:text-primary hover:underline">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </Container>
-      <div className="border-t border-line py-4 text-center text-xs text-muted">DalilBox · 2026 · Ta’limiy maqsaddagi prototip. Huquqiy yoki moliyaviy maslahat emas.</div>
+      <div className="border-t border-line py-3 text-center text-xs text-muted">DalilBox · Zakovat Hackaton 2026 · Huquqiy yoki moliyaviy maslahat emas</div>
     </footer>
   );
 }

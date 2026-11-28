@@ -1,20 +1,10 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { Container, Skeleton } from "@/components/ui/basic";
 import { ComplaintBuilder } from "@/features/complaints/ComplaintBuilder";
 
 export const metadata: Metadata = { title: "Murojaat qoralamasi", description: "Dalillar asosida murojaat qoralamasini tuzing, tahrirlang va PDF ko‘rinishida yuklab oling. Avtomatik yuborilmaydi." };
 
-export default function Page() {
-  return (
-    <Suspense
-      fallback={
-        <Container className="py-10">
-          <Skeleton className="h-96" />
-        </Container>
-      }
-    >
-      <ComplaintBuilder />
-    </Suspense>
-  );
+// ?case= serverda o'qiladi (Suspense/useSearchParams almashinuvisiz — CLS yo'q).
+export default async function Page({ searchParams }: { searchParams: Promise<{ case?: string }> }) {
+  const { case: caseId } = await searchParams;
+  return <ComplaintBuilder initialCase={(caseId ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80)} />;
 }

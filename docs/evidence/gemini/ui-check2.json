@@ -1,0 +1,66 @@
+{
+  "at": "2026-11-28T15:56:56.039Z",
+  "base": "http://localhost:3001",
+  "report": [
+    {
+      "name": "qoralama: yuboriladigan matnda ism yo‘q",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "qoralama: AI javobi keldi",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "qoralama: so‘rovda ism/qabul qiluvchi yo‘q",
+      "pass": true,
+      "extra": "446 bayt"
+    },
+    {
+      "name": "qoralama: o‘rinbosarlar brauzerda qaytarildi",
+      "pass": true,
+      "extra": "Kimga: Onlayn do‘kon ma’muriyati Kimdan: Sinov Foydalanuvchi Aloqa: [ALOQA] Hudu"
+    },
+    {
+      "name": "qoralama: qonun moddasi to‘qilmagan",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "qoralama: to‘ldirilmagan o‘rinbosarlar ko‘rsatildi",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "qoralama: PDF yuklab olindi",
+      "pass": true,
+      "extra": "DalilBox_Murojaat_2026-11-28.pdf"
+    },
+    {
+      "name": "admin: «Kalit sozlangan»",
+      "pass": true,
+      "extra": "Kalit sozlangan Shu muhitda yoqilgan (development)"
+    },
+    {
+      "name": "admin: sahifada kalit qiymati yo‘q",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "admin: ulanish sinovi",
+      "pass": true,
+      "extra": "ISHLAYAPTI · gemini-3.5-flash-lite · 691 ms · 28.11.2026 20:56"
+    },
+    {
+      "name": "audit: AI yozuvlari bor, matn yo‘q",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "konsolda xato yo‘q",
+      "pass": true,
+      "extra": ""
+    }
+  ]
+}

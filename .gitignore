@@ -51,3 +51,6 @@ test-results/
 playwright-report/
 *.tsbuildinfo
 next-env.d.ts
+
+# Katta sinov fayllari (scripts/make-fixtures.mjs yaratadi)
+tests/fixtures/generated/

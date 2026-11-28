@@ -24,6 +24,7 @@ test("Q01 ish sahifasi va dialog telefon ekraniga sig‘adi", async ({ page }) =
   await page.setViewportSize({ width: 320, height: 700 });
   await createDemoCase(page);
   await expectNoHorizontalOverflow(page, "case@320");
+  await page.getByTestId("case-actions").click();
   await page.getByTestId("case-delete-open").click();
   const box = await page.getByTestId("confirm-dialog").boundingBox();
   expect(box).not.toBeNull();

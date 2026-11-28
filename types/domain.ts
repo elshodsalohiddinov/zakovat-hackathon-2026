@@ -140,6 +140,10 @@ export interface Attachment {
   mimeType: string;
   bytes: number;
   blob: Blob;
+  /** Faqat ekran uchun kichik nusxa (asl fayl o'zgarmaydi). Zaxira faylga kirmaydi. */
+  thumb?: Blob;
+  width?: number;
+  height?: number;
   createdAt: string;
   fileDate?: string;
   sourceDescription?: string;
@@ -222,7 +226,7 @@ export interface Feedback {
   category: "ux" | "bug" | "feature";
   message: string;
   anonymous: boolean;
-  status: "open" | "resolved";
+  status: "open" | "reviewed" | "resolved";
   replyDraft: string;
   isDemo?: boolean;
   createdAt: string;
@@ -231,7 +235,7 @@ export interface Feedback {
 export interface AuditEntry {
   id: string;
   category: string;
-  action: "create" | "update" | "archive" | "restore" | "delete" | "reset" | "import" | "export";
+  action: "create" | "update" | "archive" | "restore" | "delete" | "reset" | "import" | "export" | "analyze";
   entityId: string;
   summary: string;
   timestamp: string;

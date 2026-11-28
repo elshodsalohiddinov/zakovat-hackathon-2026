@@ -1,13 +1,13 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Save, Trash2 } from "lucide-react";
 import type { OwnerRole } from "@/types/domain";
 import { Breadcrumbs, Button, Callout, Card, Container, PageHeader, Skeleton } from "@/components/ui/basic";
 import { Checkbox, FileDrop, Input, Select, Textarea } from "@/components/ui/form";
 import { Stepper, useToast } from "@/components/ui/overlay";
-import { FilePreview } from "@/components/common/FilePreview";
+import { FileRow } from "@/components/common/Files";
 import { useHydrated } from "@/components/cases/shared";
 import { type FormField, formFor } from "@/data/scenario-forms";
 import { useScenarios } from "@/lib/db/hooks";
@@ -16,7 +16,7 @@ import { storageMessage } from "@/lib/db/db";
 import { ROLE_LABEL, fmtDate } from "@/lib/format";
 import { formatAmount, parseAmount } from "@/lib/receipt/compare";
 import { buildEvents, buildFacts, validateForm } from "@/lib/rules/scenario";
-import { newId, validateFile } from "@/lib/security/sanitize";
+import { MAX_FILE_LABEL, newId, validateFile } from "@/lib/security/sanitize";
 
 const STEPS = ["Vaziyat", "Faktlar", "Dalillar", "Tasdiqlash"];
 const STORAGE_KEY = "dalilbox:wizard";
@@ -54,12 +54,10 @@ function loadDraft(): Draft {
   }
 }
 
-function WizardInner() {
+function WizardInner({ preselect }: { preselect: string }) {
   const router = useRouter();
-  const params = useSearchParams();
   const toast = useToast();
   const scenarios = useScenarios();
-  const preselect = params.get("holat") ?? "";
   const [draft, setDraft] = useState<Draft>(() => {
     const d = loadDraft();
     return preselect ? { ...d, slug: preselect } : d;
@@ -281,7 +279,7 @@ function WizardInner() {
         {step === 2 && (
           <div className="space-y-5">
             <h2 className="text-lg font-bold">3. Dalillar</h2>
-            <FileDrop label="Fayllarni tanlang yoki shu yerga tashlang" hint="PNG, JPG, WebP yoki PDF · har biri eng ko‘pi 8 MB" accept="image/png,image/jpeg,image/webp,application/pdf" multiple onFiles={addFiles} testId="wizard-files" />
+            <FileDrop label="Fayllarni tanlang yoki shu yerga tashlang" hint={`PNG, JPG, WebP yoki PDF · har biri eng ko‘pi ${MAX_FILE_LABEL}`} accept="image/png,image/jpeg,image/webp,application/pdf" multiple onFiles={addFiles} testId="wizard-files" />
             {fileError && (
               <p role="alert" className="text-sm font-medium text-danger" data-testid="file-error">
                 {fileError}
@@ -292,18 +290,25 @@ function WizardInner() {
                 Dalilsiz ham saqlashingiz mumkin, lekin tekshiruv ro‘yxatida ular «yetishmaydi» deb ko‘rsatiladi.
               </Callout>
             ) : (
-              <ul className="grid gap-4 md:grid-cols-2">
+              <ul className="grid gap-3 xl:grid-cols-2">
                 {files.map((f) => (
-                  <li key={f.id} className="space-y-3 rounded-2xl border border-line p-3" data-testid="pending-file">
-                    <FilePreview blob={f.file} name={f.file.name} mime={f.file.type} bytes={f.file.size} />
-                    <Input label="Manbasi (siz aytgan)" value={f.source} onChange={(e) => patchFile(f.id, { source: e.target.value })} maxLength={200} placeholder="Masalan: Telegram yozishmasi" />
-                    <div className="grid gap-3 sm:grid-cols-2">
+                  <li key={f.id} className="min-w-0 space-y-2 rounded-2xl border border-line bg-bg/40 p-2.5" data-testid="pending-file">
+                    <FileRow
+                      blob={f.file}
+                      name={f.file.name}
+                      mime={f.file.type}
+                      bytes={f.file.size}
+                      actions={
+                        <button type="button" onClick={() => setFiles((p) => p.filter((x) => x.id !== f.id))} className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-danger hover:bg-danger-bg" data-testid="pending-remove">
+                          <Trash2 className="size-3.5" aria-hidden /> Olib tashlash
+                        </button>
+                      }
+                    />
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      <Input label="Manbasi" value={f.source} onChange={(e) => patchFile(f.id, { source: e.target.value })} maxLength={200} placeholder="Masalan: Telegram" />
                       <Input label="Sanasi" type="date" value={f.date} onChange={(e) => patchFile(f.id, { date: e.target.value })} />
                       <Input label="Izoh" value={f.note} onChange={(e) => patchFile(f.id, { note: e.target.value })} maxLength={300} />
                     </div>
-                    <Button variant="outline" size="sm" onClick={() => setFiles((p) => p.filter((x) => x.id !== f.id))}>
-                      <Trash2 className="size-4" aria-hidden /> Olib tashlash
-                    </Button>
                   </li>
                 ))}
               </ul>
@@ -371,14 +376,15 @@ function WizardInner() {
   );
 }
 
-export function CaseWizard() {
+export function CaseWizard({ preselect = "" }: { preselect?: string }) {
   const hydrated = useHydrated();
   if (!hydrated) {
+    // Balandlik ekrandan katta: kontent kelganda pastdagi (footer) siljishi ko'rinmaydi (CLS).
     return (
-      <Container className="py-10">
-        <Skeleton className="h-96" />
+      <Container className="min-h-[110vh] py-10">
+        <Skeleton className="h-[640px]" />
       </Container>
     );
   }
-  return <WizardInner />;
+  return <WizardInner preselect={preselect} />;
 }

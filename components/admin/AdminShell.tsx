@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
-import { BookOpen, ChevronsLeft, ChevronsRight, ExternalLink, FileStack, FlaskConical, History, LayoutDashboard, Library, ListChecks, type LucideIcon, Menu, MessagesSquare, Plug, Search, Settings, ShieldAlert, X } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronsLeft, ChevronsRight, ExternalLink, FileStack, FlaskConical, History, LayoutDashboard, Library, ListChecks, type LucideIcon, Menu, MessagesSquare, Plug, Search, Settings, ShieldAlert, X } from "lucide-react";
 import { Badge, cx } from "@/components/ui/basic";
 import { LogoMark } from "@/components/layout/brand";
-import { ThemeSwitcher } from "@/components/ui/ThemeSwitcher";
+import { PrefsMenu, ThemeSwitcher } from "@/components/ui/ThemeSwitcher";
 
 export const ADMIN_NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/admin", label: "Boshqaruv paneli", icon: LayoutDashboard },
@@ -79,7 +79,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh bg-bg">
-      <aside className={cx("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 lg:flex", collapsed ? "w-[72px]" : "w-[256px]")}>
+      <aside className={cx("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 lg:flex", collapsed ? "w-[72px]" : "w-[236px]")}>
         <div className={cx("flex h-16 items-center gap-2 border-b border-line px-4", collapsed && "justify-center px-0")}>
           <LogoMark className="size-8 shrink-0" />
           {!collapsed && (
@@ -114,7 +114,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </nav>
             <div className="border-t border-line p-3">
               <p className="mb-1.5 px-1 text-xs font-bold text-muted uppercase">Rang rejimi</p>
-              <ThemeSwitcher variant="full" testId="theme-admin-mobile" />
+              <ThemeSwitcher testId="theme-admin-mobile" />
             </div>
           </aside>
         </div>
@@ -147,15 +147,22 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </datalist>
           </div>
           <span className="ml-auto hidden shrink-0 sm:block md:ml-0">
-            <ThemeSwitcher testId="theme-admin" />
+            <PrefsMenu testId="prefs-admin" />
           </span>
           <Link href="/" className="ml-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-semibold hover:bg-bg sm:ml-0" data-testid="admin-view-site">
             <span className="hidden sm:inline">Saytni ko‘rish</span> <ExternalLink className="size-4" aria-hidden />
           </Link>
         </header>
-        <div className="border-b border-warning-line bg-warning-bg px-4 py-2 text-[13px] text-ink sm:px-6" data-testid="admin-disclaimer">
-          Bu panel faqat shu brauzerdagi demo kontentni boshqaradi. Login yo‘q, boshqa foydalanuvchilarning ma’lumoti ko‘rinmaydi, o‘zgarishlar boshqa qurilmalarga ta’sir qilmaydi.
-        </div>
+        <details className="group border-b border-warning-line bg-warning-bg px-4 text-[13px] text-ink sm:px-6" data-testid="admin-disclaimer">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2">
+            <span className="min-w-0 flex-1 truncate">
+              <b>LOCAL DEMO:</b> faqat shu brauzerdagi demo kontent boshqariladi — login yo‘q, server yo‘q.
+            </span>
+            <span className="shrink-0 font-semibold text-warning">Batafsil</span>
+            <ChevronDown className="size-4 shrink-0 text-warning transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <p className="pb-2.5 text-muted">Bu panel haqiqiy boshqaruv tizimi emas. Boshqa foydalanuvchilarning ma’lumoti ko‘rinmaydi, o‘zgarishlar boshqa qurilmalarga ta’sir qilmaydi. Haqiqiy ishga tushirishda autentifikatsiya, rollar va server tomonidagi audit kerak bo‘ladi.</p>
+        </details>
         <main id="main" className="min-w-0 flex-1 p-4 sm:p-6">
           <div className="mx-auto max-w-[1280px]">{children}</div>
         </main>

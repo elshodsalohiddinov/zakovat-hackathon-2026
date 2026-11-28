@@ -1,0 +1,32 @@
+{
+  "base": "http://localhost:3210",
+  "at": "2026-11-28T09:54:45.802Z",
+  "heights": {
+    "home-375": 5941,
+    "home-375-dark": 5941,
+    "holatlar-375": 4557,
+    "holat-detail-375": 3635,
+    "tekshiruv-chek-upload-375": 3493,
+    "tekshiruv-xabar-natija-375": 4090,
+    "tekshiruv-qr-375": 3455,
+    "ish-dalillar-3rasm-375": 3712,
+    "murojaat-375": 2347,
+    "admin-375": 1865,
+    "admin-375-dark": 1865,
+    "admin-qoidalar-375": 2328,
+    "home-1440": 2770,
+    "home-1440-dark": 2770,
+    "holatlar-1440": 2075,
+    "holat-detail-1440": 1765,
+    "tekshiruv-chek-upload-1440": 2026,
+    "tekshiruv-xabar-natija-1440": 2313,
+    "tekshiruv-qr-1440": 2102,
+    "ish-dalillar-3rasm-1440": 2090,
+    "murojaat-1440": 1458,
+    "admin-1440": 960,
+    "admin-1440-dark": 960,
+    "admin-qoidalar-1440": 1716,
+    "holatlar-1440-dark": 2075
+  },
+  "errors": []
+}

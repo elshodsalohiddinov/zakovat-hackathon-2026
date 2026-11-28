@@ -9,12 +9,12 @@ const ALL_SLUGS = ["soxta-chek", ...FORM_SLUGS.slice(0, 4), "qr-kod", ...FORM_SL
 
 test("T01 bosh sahifa: CTA lar, tezkor kartalar, cheklovlar, mobil menyu", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Onlayn xarid muammolarini tartibli hal qiling");
-  await expect(page.getByTestId("hero-trust")).toContainText("Bank tranzaksiyasini tasdiqlamaydi");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Onlayn xaridlaringizni xavfsiz qiling");
+  await expect(page.getByTestId("hero-trust")).toContainText("Bankdan to‘lov tasdiqlanmaydi");
   await expect(page.getByTestId("home-limits")).toContainText("Bank tasdig‘ini bermaymiz");
   const quick = page.getByTestId("quick-card");
   await expect(quick).toHaveCount(4);
-  expect(await quick.evaluateAll((els) => els.map((e) => e.getAttribute("href")))).toEqual(["/tekshiruv?tab=chek", "/tekshiruv?tab=xabar", "/tekshiruv?tab=havola", "/dalillar/yangi"]);
+  expect(await quick.evaluateAll((els) => els.map((e) => e.getAttribute("href")))).toEqual(["/tekshiruv?tab=chek", "/tekshiruv?tab=havola", "/tekshiruv?tab=xabar", "/murojaat"]);
 
   await page.getByTestId("hero-cta-how").click();
   await expect(page).toHaveURL(/#qanday-ishlaydi$/);
@@ -22,8 +22,9 @@ test("T01 bosh sahifa: CTA lar, tezkor kartalar, cheklovlar, mobil menyu", async
   await expect(page).toHaveURL(/\/tekshiruv$/);
   await page.goto("/");
   await page.getByTestId("hero-cta-cases").click();
+  await expect(page).toHaveURL(/\/dalillar\/yangi$/);
+  await page.getByTestId("header-cases").click();
   await expect(page).toHaveURL(/\/dalillar$/);
-  await expect(page.getByRole("link", { name: "Dalillarim", exact: true }).first()).toHaveAttribute("aria-current", "page");
 
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
@@ -37,15 +38,15 @@ test("T01 bosh sahifa: CTA lar, tezkor kartalar, cheklovlar, mobil menyu", async
 
 test("T02 persona tanlovi va 10 ta holat sahifasi", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("home-scenarios").getByTestId("scenario-card")).toHaveCount(6);
+  await expect(page.getByTestId("home-scenarios").getByTestId("scenario-card")).toHaveCount(10);
   await page.getByTestId("persona-sotuvchi").click();
   await expect(page).toHaveURL(/rol=sotuvchi/);
-  await expect(page.getByTestId("persona-tips")).toHaveAttribute("data-persona", "sotuvchi");
+  await expect(page.getByTestId("home-scenarios")).toHaveAttribute("data-persona", "sotuvchi");
   const slugs = await page.getByTestId("home-scenarios").getByTestId("scenario-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-slug")));
   expect(slugs).toContain("soxta-chek");
   expect(slugs).not.toContain("mahsulot-kelmadi");
   await page.getByTestId("persona-hamma").click();
-  await expect(page.getByTestId("persona-tips")).toHaveAttribute("data-persona", "hamma");
+  await expect(page.getByTestId("home-scenarios")).toHaveAttribute("data-persona", "hamma");
 
   await page.goto("/holatlar");
   await expect(page.getByTestId("scenario-card")).toHaveCount(10);
@@ -70,15 +71,17 @@ test("T02 persona tanlovi va 10 ta holat sahifasi", async ({ page }) => {
 test("T03 chek: fayl, qo‘lda ma’lumot, solishtirish, ishga saqlash, refresh", async ({ page }) => {
   await page.goto("/tekshiruv?tab=chek");
   await page.getByTestId("receipt-file").setInputFiles(DEMO_PNG);
-  await expect(page.getByAltText("Dalil: namuna-qr.png")).toBeVisible();
+  await expect(page.getByAltText("Kichik ko‘rinish: namuna-qr.png")).toBeVisible();
   await page.getByTestId("receipt-amount").fill("250 000");
   await page.getByTestId("receipt-datetime").fill("2026-11-20T14:05");
+  await page.getByTestId("receipt-next").click();
   await page.getByTestId("bank-seen-yes").click();
   await page.getByTestId("bank-amount").fill("25 000");
   await page.getByTestId("receipt-compare").click();
   const result = page.getByTestId("result");
   await expect(result).toHaveAttribute("data-compare", "MISMATCH");
-  await expect(page.getByTestId("result-headline")).toHaveText("Nomuvofiqlik topildi");
+  await expect(page.getByTestId("result-headline")).toHaveText("Farq aniqlandi");
+  await expect(page.getByTestId("compare-note").first()).toHaveText("Farq: 225 000 UZS");
   await expect(page.getByTestId("limitations")).toContainText("Bu bankdan olingan tasdiq emas");
 
   await page.getByTestId("add-to-case").click();
@@ -93,19 +96,21 @@ test("T03 chek: fayl, qo‘lda ma’lumot, solishtirish, ishga saqlash, refresh"
   await expect(page.getByTestId("case-title")).toHaveText("Chek sinovi E2E");
   await page.getByTestId("tab-qaydlar").click();
   await expect(page.getByTestId("observation")).toHaveCount(1);
-  await expect(page.getByTestId("observation")).toContainText("Nomuvofiqlik topildi");
+  await expect(page.getByTestId("observation")).toContainText("Farq aniqlandi");
 });
 
 test("T04 chek: bank tekshirilmagan holat, noto‘g‘ri fayl, OCR yo‘qligi halol aytiladi", async ({ page }) => {
   await page.goto("/tekshiruv?tab=chek");
-  await expect(page.getByText("Avtomatik o‘qish (OCR) bu versiyada ulanmagan")).toBeVisible();
-  await page.getByTestId("receipt-compare").click();
+  await expect(page.getByText("Avtomatik o‘qish (OCR) ulanmagan")).toBeVisible();
+  await page.getByTestId("receipt-next").click();
   await expect(page.getByText("Chekdagi summani to‘g‘ri kiriting")).toBeVisible();
   await page.getByTestId("receipt-amount").fill("120000");
+  await page.getByTestId("receipt-next").click();
   await page.getByTestId("bank-seen-unchecked").click();
   await page.getByTestId("receipt-compare").click();
   await expect(page.getByTestId("result")).toHaveAttribute("data-compare", "UNKNOWN");
-  await expect(page.getByTestId("result-headline")).toHaveText("Bank kirimi tekshirilmagan yoki ma’lumot yetarli emas");
+  await expect(page.getByTestId("result-headline")).toHaveText("Tekshirish uchun ma’lumot yetmaydi");
+  await page.getByTestId("receipt-back").click();
   await page.getByTestId("receipt-file").setInputFiles({ name: "virus.exe", mimeType: "application/octet-stream", buffer: Buffer.from("MZ fake") });
   await expect(page.getByTestId("file-error")).toContainText("qabul qilinmaydi");
   await page.getByTestId("receipt-file").setInputFiles({ name: "soxta.png", mimeType: "image/png", buffer: Buffer.from("bu png emas") });
@@ -170,7 +175,7 @@ test("T07 xabar: belgi → sabab → tavsiya; belgi yo‘q ≠ xavfsiz; HTML baj
   await expect(otp).toBeVisible();
   await expect(otp).toContainText("Nega muhim:");
   await expect(otp).toContainText("Tavsiya:");
-  await expect(page.getByTestId("result-count")).toContainText("Ehtiyot darajasi: yuqori");
+  await expect(page.getByTestId("result-count")).toContainText("ehtiyot darajasi: yuqori");
 
   await page.getByTestId("msg-text").fill("Salom, ertaga uchrashamizmi?");
   await page.getByTestId("msg-check").click();
@@ -194,11 +199,12 @@ test("T08 barcha 10 holat: to‘g‘ri kiritish ishga saqlanadi, noto‘g‘ri k
     await page.getByTestId("scenario-submit").click();
     await expect(page.getByTestId("form-errors"), `${slug}: bo‘sh forma rad etilishi kerak`).toBeVisible();
     await createDemoCase(page, slug);
-    await expect(page.getByTestId("case-title")).toContainText("NAMUNA");
+    await expect(page.getByTestId("case-title").locator("..").getByText("NAMUNA")).toBeVisible();
   }
   // 01: chek solishtiruvi holat sahifasida
   await page.goto("/holatlar/soxta-chek");
   await page.getByTestId("receipt-demo").click();
+  await page.getByTestId("receipt-next").click();
   await page.getByTestId("receipt-compare").click();
   await expect(page.getByTestId("result")).toHaveAttribute("data-compare", "UNKNOWN");
   await page.getByTestId("add-to-case").click();
@@ -305,6 +311,7 @@ test("T10 ishni tahrirlash, dalil qo‘shish/o‘chirish, checklist, status, o�
   await page.reload();
   await expect(page.getByTestId("case-status")).toHaveValue("ready");
 
+  await page.getByTestId("case-actions").click();
   await page.getByTestId("case-delete-open").click();
   await page.getByTestId("confirm-ok").click();
   await page.waitForURL(/\/dalillar$/);
@@ -317,6 +324,7 @@ test("T11 eksport, to‘liq o‘chirish, import va buzilgan faylni rad etish", a
   await page.goto("/tekshiruv?tab=chek");
   await page.getByTestId("receipt-file").setInputFiles(DEMO_PNG);
   await page.getByTestId("receipt-amount").fill("50000");
+  await page.getByTestId("receipt-next").click();
   await page.getByTestId("receipt-compare").click();
   await page.getByTestId("add-to-case").click();
   await page.getByTestId("save-title").fill("Eksport sinovi");
@@ -380,7 +388,7 @@ test("T12–T13 murojaat: yetishmovchilik, tahrir, tasdiq, haqiqiy PDF (o‘zbek
   await expect(page.getByTestId("complaint-pdf")).toBeDisabled();
   await page.getByTestId("complaint-approve").check();
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("complaint-pdf").click()]);
-  expect(download.suggestedFilename()).toMatch(/^murojaat-\d{4}-\d{2}-\d{2}\.pdf$/);
+  expect(download.suggestedFilename()).toMatch(/^DalilBox_Murojaat_\d{4}-\d{2}-\d{2}\.pdf$/);
   const pdfPath = path.join(ROOT, "test-results", "murojaat.pdf");
   await download.saveAs(pdfPath);
   const bytes = new Uint8Array(readFileSync(pdfPath));

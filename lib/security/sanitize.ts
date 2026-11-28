@@ -1,7 +1,8 @@
 // Kiritilgan matn va fayllar uchun xavfsizlik yordamchilari. Hech narsa bajarilmaydi yoki tarmoqqa yuborilmaydi.
 
 export const MAX_TEXT = 5000;
-export const MAX_FILE_BYTES = 8 * 1024 * 1024;
+export const MAX_FILE_BYTES = 15 * 1024 * 1024;
+export const MAX_FILE_LABEL = "15 MB";
 export const ALLOWED_MIME = ["image/png", "image/jpeg", "image/webp", "application/pdf"] as const;
 const ALLOWED_EXT = ["png", "jpg", "jpeg", "webp", "pdf"];
 
@@ -34,10 +35,12 @@ export function safeFileName(name: string): string {
 /** Fayl nomi, MIME va hajmini tekshiradi. Xato bo'lsa o'zbekcha sabab qaytaradi. */
 export function validateFileMeta(name: string, type: string, size: number): string | null {
   const ext = name.includes(".") ? name.split(".").pop()!.toLowerCase() : "";
+  if (ext === "heic" || ext === "heif" || type === "image/heic" || type === "image/heif")
+    return "HEIC (iPhone) formati brauzerda qo‘llab-quvvatlanmaydi. Telefoningizda rasmni JPG sifatida saqlang yoki skrinshot oling.";
   if (!ALLOWED_EXT.includes(ext)) return "Bu fayl turi qabul qilinmaydi. PNG, JPG, WebP yoki PDF yuklang.";
   if (!(ALLOWED_MIME as readonly string[]).includes(type)) return "Fayl turi (MIME) mos emas. PNG, JPG, WebP yoki PDF yuklang.";
   if (size <= 0) return "Fayl bo‘sh.";
-  if (size > MAX_FILE_BYTES) return "Fayl juda katta. Eng ko‘pi 8 MB.";
+  if (size > MAX_FILE_BYTES) return `Fayl juda katta (${(size / 1024 / 1024).toFixed(1)} MB). Eng ko‘pi 15 MB. Rasmni kichraytiring yoki skrinshot oling.`;
   return null;
 }
 

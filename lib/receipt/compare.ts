@@ -53,6 +53,7 @@ export function formatAmount(n: number | undefined): string {
 }
 
 function minutesBetween(a: string, b: string): number | null {
+  if (!a || !b) return null;
   const ta = Date.parse(a);
   const tb = Date.parse(b);
   if (Number.isNaN(ta) || Number.isNaN(tb)) return null;
@@ -107,7 +108,7 @@ export function compareReceipt(receipt: ReceiptFields, bank: BankFields): Analys
           ruleId: "receipt-amount",
           title: "Summalar mos emas",
           severity: "high",
-          reason: `Chekda ${formatAmount(rAmount)} UZS, bank ilovasida esa ${formatAmount(bAmount)} UZS ko‘rsatilgan.`,
+          reason: `Chekda ${formatAmount(rAmount)} UZS, bank ilovasida esa ${formatAmount(bAmount)} UZS. Farq: ${formatAmount(Math.abs(rAmount - bAmount))} UZS.`,
           advice,
         });
       }
@@ -169,7 +170,47 @@ export function compareReceipt(receipt: ReceiptFields, bank: BankFields): Analys
 }
 
 export function compareLabel(outcome: CompareOutcome | undefined): string {
-  if (outcome === "MATCH") return "Kiritilgan ma’lumotlar mos";
-  if (outcome === "MISMATCH") return "Nomuvofiqlik topildi";
-  return "Bank kirimi tekshirilmagan yoki ma’lumot yetarli emas";
+  if (outcome === "MATCH") return "Qo‘lda kiritilgan ma’lumotlar mos";
+  if (outcome === "MISMATCH") return "Farq aniqlandi";
+  return "Tekshirish uchun ma’lumot yetmaydi";
+}
+
+export interface CompareRow {
+  label: string;
+  receipt: string;
+  bank: string;
+  status: "ok" | "diff" | "none";
+  note?: string;
+}
+
+/** Natija jadvali uchun: har bir maydon chekda, bank ilovasida (foydalanuvchi aytgan) va holati. */
+export function compareRows(receipt: ReceiptFields, bank: BankFields): CompareRow[] {
+  const r = parseAmount(receipt.amount);
+  const b = parseAmount(bank.amount);
+  const seen = bank.seen === "yes";
+  const fmt = (n: number) => (Number.isFinite(n) ? `${formatAmount(n)} UZS` : "—");
+  const amountDiff = seen && Number.isFinite(r) && Number.isFinite(b) && Math.abs(r - b) >= 0.01;
+  const timeDiff = minutesBetween(receipt.dateTime, bank.dateTime);
+  return [
+    {
+      label: "Summa",
+      receipt: fmt(r),
+      bank: bank.seen === "no" ? "kirim yo‘q" : seen ? fmt(b) : "tekshirilmagan",
+      status: bank.seen === "no" ? "diff" : !Number.isFinite(r) || !seen || !Number.isFinite(b) ? "none" : amountDiff ? "diff" : "ok",
+      note: amountDiff ? `Farq: ${formatAmount(Math.abs(r - b))} UZS` : undefined,
+    },
+    {
+      label: "Sana va vaqt",
+      receipt: receipt.dateTime ? receipt.dateTime.replace("T", " ") : "—",
+      bank: seen && bank.dateTime ? bank.dateTime.replace("T", " ") : "—",
+      status: !seen || timeDiff === null ? "none" : timeDiff > 24 * 60 ? "diff" : "ok",
+      note: seen && timeDiff !== null && timeDiff > 30 ? `Farq: ~${Math.round(timeDiff)} daqiqa` : undefined,
+    },
+    {
+      label: "Tranzaksiya ID",
+      receipt: receipt.txId || "—",
+      bank: seen && bank.orderId ? bank.orderId : "—",
+      status: !seen || !receipt.txId || !bank.orderId ? "none" : receipt.txId.trim().toLowerCase() === bank.orderId.trim().toLowerCase() ? "ok" : "diff",
+    },
+  ];
 }

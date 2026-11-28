@@ -6,7 +6,9 @@
 - **Har bir test toza profil bilan:** yangi brauzer konteksti, bo‘sh IndexedDB.
 - **Dalillar:**
   - [evidence/e2e-results.txt](evidence/e2e-results.txt) — har bir e2e testning natijasi;
-  - [evidence/unit-tests.txt](evidence/unit-tests.txt) — 63 ta unit test;
+  - [evidence/unit-tests.txt](evidence/unit-tests.txt) — 113 ta unit test (28.11.2026);
+  - [evidence/v6/e2e-final.log](evidence/v6/e2e-final.log), [evidence/v6/e2e-results.json](evidence/v6/e2e-results.json) — 57 ta e2e (V6 yakuni);
+  - [evidence/gemini/](evidence/gemini/) — Gemini real sinovlari (dev, NAMUNA);
   - [evidence/checks.txt](evidence/checks.txt) — lint, typecheck, build;
   - [evidence/screenshots/](evidence/screenshots/) — skrinshotlar.
 
@@ -18,6 +20,23 @@
 | **NOT RUN** | Sinalmagan |
 | **NOT MEASURED** | O‘lchanmagan |
 | **BLOCKED** | Tashqi ruxsat yoki resurs kerak |
+
+## V6 va Gemini (28.11.2026) — qisqa
+
+| FEATURE | TEST | STATUS | EVIDENCE |
+|---|---|---|---|
+| T001–T040 (V6 talablari) | e2e + unit | **38 PASS, 2 QISMAN** (T037 zoom va kontrast, T038 stress) | [V6_FUNCTIONAL_MATRIX.md](V6_FUNCTIONAL_MATRIX.md) |
+| Fayl thumbnail ≤ 160 px, lightbox | e2e V01, V02 | PASS | evidence/v6/after |
+| CLS ≤ 0,1 (tekshiruv, murojaat, usta, holatlar) | e2e V03 | PASS | V6_PERFORMANCE_REPORT |
+| Chek: mos / farq 100 000 / ma'lumot yetmaydi | e2e V04, unit | PASS | — |
+| Xavfli sxema, QR turlari, QR bo'lmagan rasm | e2e V05 | PASS | — |
+| PDF rasm ilovalari | e2e V06 | PASS | evidence/v6/pdf |
+| Gemini: production'da yopiq, rozilisiz so'rov yo'q, origin 403 | e2e AI01 | PASS | — |
+| Gemini: PII maskalash preview | e2e AI02 | PASS | — |
+| Gemini: haqiqiy API (chek rasmi, 3 xabar, havola, qoralama, health) | `scripts/gemini-smoke.mjs` | PASS (REAL) | evidence/gemini/smoke.json |
+| Gemini: Chrome UI (desktop + mobil, admin sinovi, audit) | `scripts/gemini-ui-check*.mjs` | PASS 21/21 + 12/12 (REAL) | evidence/gemini/ui-check*.json |
+| Gemini: AI test matritsasi (A–H) | — | [GEMINI_TEST_MATRIX.md](GEMINI_TEST_MATRIX.md) | — |
+| Lighthouse | — | NOT MEASURED | — |
 
 ## Ochiq sahifalar
 

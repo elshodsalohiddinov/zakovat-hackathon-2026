@@ -1,169 +1,147 @@
 import Link from "next/link";
-import { Suspense } from "react";
-import { ArrowRight, Ban, FileDown, FolderPlus, Link2, Lock, MessageSquareText, Receipt, ShieldCheck } from "lucide-react";
-import { ButtonLink, Card, Container, Skeleton } from "@/components/ui/basic";
-import { FaqPreview, HomeScenarios } from "@/features/home/HomeSections";
+import { ArrowRight, Ban, FileText, FolderOpen, Link2, Lock, MessageSquareText, PlayCircle, Receipt, ShieldCheck } from "lucide-react";
+import { ButtonLink, Container } from "@/components/ui/basic";
+import { HeroIllustration } from "@/components/layout/brand";
+import { FaqPreview, HomeScenarios, QuickReceiptCard } from "@/features/home/HomeSections";
 
 const QUICK = [
-  { href: "/tekshiruv?tab=chek", title: "Chekdagi ma’lumotlarni solishtirish", text: "Chek va bank ilovasidagi kirimni yonma-yon qo‘ying.", icon: Receipt },
-  { href: "/tekshiruv?tab=xabar", title: "Shubhali xabarni tushunish", text: "Kod so‘rash, shoshiltirish kabi belgilarni ko‘ring.", icon: MessageSquareText },
-  { href: "/tekshiruv?tab=havola", title: "QR / havolani ko‘rish", text: "Manzilni ochmasdan turib tahlil qiling.", icon: Link2 },
-  { href: "/dalillar/yangi", title: "Yangi dalil yig‘ish", text: "Voqea, sanalar va fayllarni bir joyga to‘plang.", icon: FolderPlus },
+  { href: "/tekshiruv?tab=chek", title: "Chekni tekshirish", text: "To‘lov cheki ma’lumotini solishtiring", icon: Receipt, tone: "bg-tile-rose-bg text-tile-rose" },
+  { href: "/tekshiruv?tab=havola", title: "Havolani tekshirish", text: "Sayt manzili yoki QR-kod", icon: Link2, tone: "bg-tile-violet-bg text-tile-violet" },
+  { href: "/tekshiruv?tab=xabar", title: "Xabarni tahlil qilish", text: "SMS, Telegram yoki Instagram", icon: MessageSquareText, tone: "bg-tile-sky-bg text-tile-sky" },
+  { href: "/murojaat", title: "Murojaat tayyorlash", text: "Dalillar asosida qoralama va PDF", icon: FileText, tone: "bg-tile-blue-bg text-tile-blue" },
 ];
 
 const STEPS = [
-  { n: "01", title: "Vaziyatni kiriting", text: "Holatni tanlang va o‘zingiz bilgan faktlarni yozing.", href: "/holatlar", cta: "Holatni tanlash" },
-  { n: "02", title: "Dalillarni jamlang", text: "Skrinshot, chek va yozishmalarni sanasi bilan qo‘shing.", href: "/dalillar/yangi", cta: "Ish ochish" },
-  { n: "03", title: "Murojaat qoralamasini yuklang", text: "Tayyor matnni tahrirlang va PDF ko‘rinishida oling.", href: "/murojaat", cta: "Murojaat tayyorlash" },
+  { n: "01", title: "Muammoni tanlang", text: "Holatni tanlang yoki chek, havola, xabarni tekshiring.", href: "/holatlar", icon: ShieldCheck },
+  { n: "02", title: "Dalillarni tartiblang", text: "Fayl, sana va voqealar bitta ishda — shu qurilmada.", href: "/dalillar/yangi", icon: FolderOpen },
+  { n: "03", title: "Murojaatni tayyorlang", text: "Qoralamani tahrirlang va A4 PDF yuklab oling.", href: "/murojaat", icon: FileText },
 ];
 
-const NOT = [
-  { title: "Bank tasdig‘ini bermaymiz", text: "Sayt bank bilan ulanmagan. Pul tushganini faqat bankingizning rasmiy ilovasi ko‘rsatadi." },
-  { title: "«100% xavfsiz» demaymiz", text: "Natija — matndagi belgilar ro‘yxati. Bu firibgarlik ehtimoli foizi emas." },
-  { title: "Davlatga ariza yubormaymiz", text: "Biz faqat qoralama va PDF tayyorlaymiz. Uni kimga yuborishni o‘zingiz hal qilasiz." },
-];
+type Persona = "hamma" | "xaridor" | "sotuvchi";
 
-function HeroArt() {
-  return (
-    <div className="relative mx-auto h-[330px] w-full max-w-[440px] overflow-hidden select-none sm:overflow-visible" aria-hidden>
-      <div className="absolute top-2 left-2 w-[56%] rotate-[-4deg] rounded-2xl border border-line bg-surface p-4 shadow-lift">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold tracking-wider text-muted">TO‘LOV CHEKI</span>
-          <span className="rounded-full bg-warning-bg px-2 py-0.5 text-[10px] font-bold text-warning">NAMUNA</span>
-        </div>
-        <div className="mt-3 h-2.5 w-3/4 rounded bg-line" />
-        <div className="mt-2 h-2.5 w-1/2 rounded bg-line" />
-        <div className="mt-4 flex items-end justify-between">
-          <div className="h-6 w-24 rounded bg-tint" />
-          <div className="h-2.5 w-12 rounded bg-line" />
-        </div>
-        <div className="mt-3 rounded-lg bg-warning-bg px-2 py-1.5 text-[11px] font-semibold text-warning">Kirim bank ilovasida tekshirilmagan</div>
-      </div>
-      <div className="absolute top-24 right-0 z-10 w-[46%] rotate-[3deg] rounded-2xl border border-white/20 bg-indigo/80 p-4 text-white shadow-lift backdrop-blur">
-        <p className="text-[11px] font-bold tracking-wider text-primary-soft">VOQEALAR</p>
-        <ul className="mt-3 space-y-3 border-l border-white/25 pl-3">
-          {["Buyurtma berildi", "To‘lov qilindi", "Mahsulot kelmadi"].map((t, i) => (
-            <li key={t} className="relative text-[12px]">
-              <span className={`absolute top-1 -left-[17px] size-2 rounded-full ${i === 2 ? "bg-[#f3a6b2]" : "bg-primary-soft"}`} />
-              {t}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="absolute bottom-3 left-4 z-20 flex w-[62%] items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-lift">
-        <span className="grid size-11 place-items-center rounded-xl bg-danger-bg text-danger">
-          <FileDown className="size-5" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-[13px] font-bold text-ink">Murojaat qoralamasi.pdf</p>
-          <p className="text-[11px] text-muted">A4 · o‘zingiz tahrirlaysiz</p>
-        </div>
-      </div>
-      <div className="absolute right-4 bottom-4 z-20 grid size-16 sm:size-20 place-items-center rounded-3xl bg-gradient-to-br from-primary-soft to-primary text-white shadow-lift">
-        <ShieldCheck className="size-10" />
-      </div>
-    </div>
-  );
-}
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ rol?: string }> }) {
+  const { rol } = await searchParams;
+  const persona: Persona = rol === "xaridor" || rol === "sotuvchi" ? rol : "hamma";
 
-export default function HomePage() {
   return (
     <>
       <section className="hero-bg text-white">
-        <Container className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[55fr_45fr] lg:py-20">
-          <div className="animate-fade-up">
-            <p className="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-primary-soft">Onlayn savdoda dalillarga asoslangan yordam</p>
-            <h1 className="mt-4 text-[32px] leading-[1.12] font-extrabold tracking-tight sm:text-[44px] lg:text-[52px]">Onlayn xarid muammolarini tartibli hal qiling</h1>
-            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-white/80">Chek, xabar va buyurtma ma’lumotlarini jamlang. Shubhali belgilarni tushuning. Murojaat qoralamasini tayyorlang.</p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <ButtonLink href="/tekshiruv" data-testid="hero-cta-check" className="!bg-white !text-indigo hover:!bg-white/90">
-                Tekshiruvni boshlash <ArrowRight className="size-4" aria-hidden />
+        <Container className="grid items-center gap-6 pt-8 pb-24 sm:pt-10 lg:grid-cols-[52fr_48fr] lg:gap-8 lg:pt-10 lg:pb-28">
+          <div>
+            <p className="inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-primary-soft">Onlayn xaridlar uchun dalillarga asoslangan yordam</p>
+            <h1 className="mt-4 text-[clamp(2rem,4.2vw,3.25rem)] leading-[1.08] font-extrabold tracking-tight">
+              Onlayn xaridlaringizni <span className="text-gradient">xavfsiz qiling</span>
+            </h1>
+            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-white/80">Chek, havola va xabardagi shubhali belgilarni tekshiring, dalillarni yig‘ing va murojaatga tayyorlaning.</p>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <ButtonLink href="/tekshiruv" data-testid="hero-cta-check" className="rounded-full px-5 shadow-[0_8px_24px_rgb(113_80_244/0.45)]">
+                <ShieldCheck className="size-4" aria-hidden /> Tekshirish
               </ButtonLink>
-              <ButtonLink href="/dalillar" data-testid="hero-cta-cases" className="border border-white/30 !bg-white/10 !text-white hover:!bg-white/20">
-                Dalillarim
-              </ButtonLink>
-              <Link href="#qanday-ishlaydi" data-testid="hero-cta-how" className="inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-white/85 underline-offset-4 hover:underline">
-                Qanday ishlaydi?
+              <Link href="/dalillar/yangi" data-testid="hero-cta-cases" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-white/20">
+                <FolderOpen className="size-4" aria-hidden /> Dalil yig‘ish
+              </Link>
+              <Link href="/murojaat" data-testid="hero-cta-complaint" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-white/20">
+                <FileText className="size-4" aria-hidden /> Murojaat tayyorlash
               </Link>
             </div>
-            <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-white/70" data-testid="hero-trust">
-              <Lock className="size-4" aria-hidden /> Bank tranzaksiyasini tasdiqlamaydi <span aria-hidden>•</span> Dalillar qurilmangizda
+            <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-white/70" data-testid="hero-trust">
+              <Lock className="size-4" aria-hidden /> Bankdan to‘lov tasdiqlanmaydi <span aria-hidden>•</span> Dalillar qurilmangizda
+              <span aria-hidden>•</span>
+              <Link href="#qanday-ishlaydi" data-testid="hero-cta-how" className="font-semibold text-white/90 underline-offset-4 hover:underline">
+                Qanday ishlaydi?
+              </Link>
             </p>
           </div>
-          <div className="animate-fade-up [animation-delay:120ms]">
-            <HeroArt />
+          <div className="animate-fade-up [animation-delay:100ms]">
+            <HeroIllustration className="mx-auto h-auto max-h-[210px] w-full max-w-[560px] sm:max-h-[260px] lg:max-h-[310px]" />
           </div>
         </Container>
       </section>
 
-      <Container className="-mt-8">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {QUICK.map((q) => (
-            <Link
-              key={q.href}
-              href={q.href}
-              data-testid="quick-card"
-              className="card-pad group rounded-2xl border border-line bg-surface shadow-card transition duration-150 hover:-translate-y-0.5 hover:border-primary-soft hover:shadow-lift"
-            >
-              <span className="grid size-11 place-items-center rounded-xl bg-tint text-primary">
-                <q.icon className="size-5" aria-hidden />
-              </span>
-              <p className="mt-3 leading-snug font-bold group-hover:text-primary-dark">{q.title}</p>
-              <p className="mt-1 text-sm text-muted">{q.text}</p>
-            </Link>
-          ))}
-        </div>
-      </Container>
-
-      <Container className="mt-14">
-        <Suspense fallback={<Skeleton className="h-72" />}>
-          <HomeScenarios />
-        </Suspense>
-      </Container>
-
-      <section id="qanday-ishlaydi" className="mt-16 scroll-mt-20">
-        <Container>
-          <h2 className="text-[24px] font-bold tracking-tight sm:text-[30px]">Qanday ishlaydi?</h2>
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
-            {STEPS.map((s) => (
-              <Card key={s.n} className="relative overflow-hidden">
-                <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary to-primary-soft" aria-hidden />
-                <p className="text-3xl font-extrabold text-primary-soft">{s.n}</p>
-                <p className="mt-2 text-lg font-bold">{s.title}</p>
-                <p className="mt-1 text-sm text-muted">{s.text}</p>
-                <Link href={s.href} className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-primary hover:underline" data-testid="step-link">
-                  {s.cta} <ArrowRight className="size-4" aria-hidden />
+      <Container className="relative z-10 -mt-16">
+        <nav aria-label="Tezkor amallar" className="rounded-3xl border border-line bg-surface p-2 shadow-lift">
+          <ul className="grid grid-cols-2 gap-1 lg:grid-cols-4">
+            {QUICK.map((q, i) => (
+              <li key={q.href}>
+                <Link
+                  href={q.href}
+                  data-testid="quick-card"
+                  className={`group flex h-full items-center gap-3 rounded-2xl border p-3 transition-colors duration-150 sm:p-4 ${i === 0 ? "border-primary-line bg-tint/70" : "border-transparent hover:bg-bg"}`}
+                >
+                  <span className={`grid size-11 shrink-0 place-items-center rounded-xl sm:size-12 ${q.tone}`}>
+                    <q.icon className="size-5 sm:size-6" aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[14px] leading-tight font-bold group-hover:text-primary-dark sm:text-[15px]">{q.title}</span>
+                    <span className="mt-0.5 block text-[12.5px] leading-snug text-muted sm:text-[13px]">{q.text}</span>
+                  </span>
                 </Link>
-              </Card>
+              </li>
             ))}
-          </div>
-        </Container>
-      </section>
+          </ul>
+        </nav>
+      </Container>
 
-      <section className="mt-16">
+      <Container className="mt-10 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
+        <HomeScenarios initialPersona={persona} />
+        <QuickReceiptCard />
+      </Container>
+
+      <section id="qanday-ishlaydi" className="mt-12 scroll-mt-20" aria-labelledby="how-title">
         <Container>
-          <h2 className="text-[24px] font-bold tracking-tight sm:text-[30px]">Biz nimalarni qilmaymiz?</h2>
-          <p className="mt-1 text-[15px] text-muted">Halol bo‘lish uchun cheklovlarni oldindan aytamiz.</p>
-          <div className="mt-5 grid gap-4 md:grid-cols-3" data-testid="home-limits">
-            {NOT.map((n) => (
-              <Card key={n.title}>
-                <Ban className="size-6 text-danger" aria-hidden />
-                <p className="mt-2 font-bold">{n.title}</p>
-                <p className="mt-1 text-sm text-muted">{n.text}</p>
-              </Card>
+          <h2 id="how-title" className="text-xl font-bold tracking-tight sm:text-2xl">
+            Qanday ishlaydi?
+          </h2>
+          <ol className="mt-4 grid gap-3 md:grid-cols-3">
+            {STEPS.map((s) => (
+              <li key={s.n}>
+                <Link href={s.href} data-testid="step-link" className="flex h-full gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:border-primary-soft">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tint text-primary">
+                    <s.icon className="size-5" aria-hidden />
+                  </span>
+                  <span>
+                    <span className="text-xs font-bold text-primary">{s.n}</span>
+                    <span className="block font-bold">{s.title}</span>
+                    <span className="mt-0.5 block text-sm text-muted">{s.text}</span>
+                  </span>
+                </Link>
+              </li>
             ))}
+          </ol>
+          <div className="mt-3 flex flex-col gap-3 rounded-2xl border border-dashed border-primary-line bg-tint/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-start gap-2.5 text-sm">
+              <PlayCircle className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+              <span>
+                <span className="font-semibold">Namunani sinab ko‘ring:</span> shubhali SMS namunasi tekshiriladi. Hech narsa saqlanmaydi.
+              </span>
+            </p>
+            <ButtonLink href="/tekshiruv?tab=xabar&namuna=1" variant="secondary" size="sm" data-testid="home-try-sample">
+              Namunani ochish <ArrowRight className="size-4" aria-hidden />
+            </ButtonLink>
           </div>
         </Container>
       </section>
 
-      <section className="mt-16">
-        <Container className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+      <section className="mt-12" aria-labelledby="faq-title">
+        <Container className="grid gap-6 lg:grid-cols-[1fr_1.5fr]">
           <div>
-            <h2 className="text-[24px] font-bold tracking-tight sm:text-[30px]">Ko‘p beriladigan savollar</h2>
-            <p className="mt-1 text-[15px] text-muted">Qolgan savollar va qo‘llanmalar alohida sahifada.</p>
-            <ButtonLink href="/qollanma" variant="outline" className="mt-4" data-testid="home-guide-link">
-              Qo‘llanmaga o‘tish
-            </ButtonLink>
+            <h2 id="faq-title" className="text-xl font-bold tracking-tight sm:text-2xl">
+              Ko‘p beriladigan savollar
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm text-muted" data-testid="home-limits">
+              <li className="flex gap-2">
+                <Ban className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden /> Bank tasdig‘ini bermaymiz — sayt bank bilan ulanmagan.
+              </li>
+              <li className="flex gap-2">
+                <Ban className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden /> «100% xavfsiz» yoki foiz bermaymiz — faqat izohli belgilar.
+              </li>
+              <li className="flex gap-2">
+                <Ban className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden /> Murojaatni yubormaymiz — PDF ni o‘zingiz topshirasiz.
+              </li>
+            </ul>
+            <Link href="/qollanma" className="mt-3 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline" data-testid="home-guide-link">
+              Barcha savollar va qo‘llanma <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
           <FaqPreview />
         </Container>
