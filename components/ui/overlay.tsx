@@ -17,7 +17,9 @@ interface DialogProps {
 /** Native <dialog>: fokusni ushlab turadi, Esc bilan yopiladi. */
 export function Dialog({ open, onClose, title, children, footer, wide, testId }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const openRef = useRef(open);
   useEffect(() => {
+    openRef.current = open;
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) d.showModal();
@@ -29,7 +31,10 @@ export function Dialog({ open, onClose, title, children, footer, wide, testId }:
       ref={ref}
       data-testid={testId}
       aria-label={title}
-      onClose={onClose}
+      onClose={() => {
+        // Ota komponent open=false qilib yopganda qayta chaqirilmasin (ikki bosqichli tasdiqni buzmasligi uchun).
+        if (openRef.current) onClose();
+      }}
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}

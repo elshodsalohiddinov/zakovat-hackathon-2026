@@ -3,15 +3,17 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import type { Actor, ScenarioCategory } from "@/types/domain";
-import { Button, Container, EmptyState, PageHeader } from "@/components/ui/basic";
+import { Button, Container, EmptyState, PageHeader, Skeleton } from "@/components/ui/basic";
 import { Input, Select } from "@/components/ui/form";
 import { ScenarioCard } from "@/components/scenarios/ScenarioCard";
-import { useScenarios } from "@/lib/db/hooks";
+import { useScenarioRows } from "@/lib/db/hooks";
 import { CATEGORY_LABEL } from "@/lib/format";
 import { normalizeText } from "@/lib/rules/engine";
 
 export function ScenarioCatalog() {
-  const scenarios = useScenarios();
+  const rows = useScenarioRows();
+  const loading = rows === undefined;
+  const scenarios = useMemo(() => (rows ?? []).filter((s) => s.status === "active"), [rows]);
   const [query, setQuery] = useState("");
   const [actor, setActor] = useState<"" | Actor>("");
   const [category, setCategory] = useState<"" | ScenarioCategory>("");
@@ -37,7 +39,7 @@ export function ScenarioCatalog() {
 
   return (
     <Container className="py-8 sm:py-10">
-      <PageHeader eyebrow="Holatlar katalogi" title={`${scenarios.length} ta muammo — ${scenarios.length} ta yechim yo‘li`} text="O‘zingizga mos holatni tanlang. Har birida nimani tekshirish, qaysi dalillarni yig‘ish va keyin nima qilish ko‘rsatilgan." />
+      <PageHeader eyebrow="Holatlar katalogi" title={loading ? "Holatlar katalogi" : `${scenarios.length} ta muammo — ${scenarios.length} ta yechim yo‘li`} text="O‘zingizga mos holatni tanlang. Har birida nimani tekshirish, qaysi dalillarni yig‘ish va keyin nima qilish ko‘rsatilgan." />
       <div className="mt-6 grid gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_auto]" role="search" aria-label="Holatlarni saralash">
         <div className="relative">
           <Input label="Qidirish" hideLabel placeholder="Sarlavha yoki tavsif bo‘yicha qidirish" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-10" data-testid="scenario-search" />
@@ -65,9 +67,15 @@ export function ScenarioCatalog() {
         </Button>
       </div>
       <p className="mt-3 text-sm text-muted" aria-live="polite" data-testid="scenario-count">
-        {list.length} ta holat ko‘rsatilmoqda
+        {loading ? "Yuklanmoqda…" : `${list.length} ta holat ko‘rsatilmoqda`}
       </p>
-      {list.length === 0 ? (
+      {loading ? (
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-56" />
+          ))}
+        </div>
+      ) : list.length === 0 ? (
         <div className="mt-4">
           <EmptyState icon={<Search className="size-6" aria-hidden />} title="Hech narsa topilmadi" text="Qidiruv so‘zini o‘zgartiring yoki filtrlarni tozalang." action={<Button onClick={clear}>Filtrlarni tozalash</Button>} />
         </div>

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { Button, ButtonLink, Card, cx } from "@/components/ui/basic";
+import { Button, ButtonLink, Card, Skeleton, cx } from "@/components/ui/basic";
 import { ScenarioCard } from "@/components/scenarios/ScenarioCard";
-import { useFaqs, useScenarios } from "@/lib/db/hooks";
+import { useFaqs, useScenarioRows } from "@/lib/db/hooks";
 
 type Persona = "hamma" | "xaridor" | "sotuvchi";
 
@@ -29,7 +29,8 @@ const TIPS: Record<Persona, { title: string; text: string; href: string; cta: st
 };
 
 export function HomeScenarios() {
-  const scenarios = useScenarios();
+  const rows = useScenarioRows();
+  const scenarios = (rows ?? []).filter((s) => s.status === "active");
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -47,7 +48,7 @@ export function HomeScenarios() {
           <h2 className="text-[24px] font-bold tracking-tight sm:text-[30px]">Sizda qaysi holat bo‘ldi?</h2>
           <p className="mt-1 text-[15px] text-muted">Holatni tanlang — nimani tekshirish va qaysi dalillarni yig‘ishni ko‘rsatamiz.</p>
         </div>
-        <div className="inline-flex rounded-xl border border-line bg-surface p-1" role="radiogroup" aria-label="Kim sifatida">
+        <div className="flex w-full rounded-xl border border-line bg-surface p-1 sm:inline-flex sm:w-auto" role="radiogroup" aria-label="Kim sifatida">
           {(["hamma", "xaridor", "sotuvchi"] as const).map((p) => (
             <button
               key={p}
@@ -56,7 +57,7 @@ export function HomeScenarios() {
               aria-checked={persona === p}
               data-testid={`persona-${p}`}
               onClick={() => router.replace(p === "hamma" ? pathname : `${pathname}?rol=${p}`, { scroll: false })}
-              className={cx("min-h-10 rounded-lg px-3.5 text-sm font-semibold transition-colors duration-150", persona === p ? "bg-primary text-white" : "text-muted hover:text-ink")}
+              className={cx("min-h-10 flex-1 rounded-lg px-2 text-[13px] font-semibold transition-colors duration-150 sm:flex-none sm:px-3.5 sm:text-sm", persona === p ? "bg-primary text-white" : "text-muted hover:text-ink")}
             >
               {p === "hamma" ? "Hammasi" : p === "xaridor" ? "Xaridorman" : "Sotuvchiman"}
             </button>
@@ -64,10 +65,10 @@ export function HomeScenarios() {
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="home-scenarios">
-        {visible.map((s) => (
-          <ScenarioCard key={s.id} scenario={s} compact />
-        ))}
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="home-scenarios" aria-busy={rows === undefined}>
+        {rows === undefined
+          ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-24" />)
+          : visible.map((s) => <ScenarioCard key={s.id} scenario={s} compact />)}
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {list.length > 6 && (

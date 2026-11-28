@@ -25,8 +25,8 @@ const NOT = [
 
 function HeroArt() {
   return (
-    <div className="relative mx-auto h-[330px] w-full max-w-[440px] select-none" aria-hidden>
-      <div className="absolute top-2 left-2 w-[58%] rotate-[-4deg] rounded-2xl bg-white p-4 shadow-lift">
+    <div className="relative mx-auto h-[330px] w-full max-w-[440px] overflow-hidden select-none sm:overflow-visible" aria-hidden>
+      <div className="absolute top-2 left-2 w-[56%] rotate-[-4deg] rounded-2xl bg-white p-4 shadow-lift">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold tracking-wider text-muted">TO‘LOV CHEKI</span>
           <span className="rounded-full bg-warning-bg px-2 py-0.5 text-[10px] font-bold text-warning">NAMUNA</span>
@@ -39,7 +39,7 @@ function HeroArt() {
         </div>
         <div className="mt-3 rounded-lg bg-warning-bg px-2 py-1.5 text-[11px] font-semibold text-warning">Kirim bank ilovasida tekshirilmagan</div>
       </div>
-      <div className="absolute top-10 right-0 w-[50%] rotate-[3deg] rounded-2xl border border-white/15 bg-white/10 p-4 text-white backdrop-blur">
+      <div className="absolute top-24 right-0 z-10 w-[46%] rotate-[3deg] rounded-2xl border border-white/20 bg-indigo/80 p-4 text-white shadow-lift backdrop-blur">
         <p className="text-[11px] font-bold tracking-wider text-primary-soft">VOQEALAR</p>
         <ul className="mt-3 space-y-3 border-l border-white/25 pl-3">
           {["Buyurtma berildi", "To‘lov qilindi", "Mahsulot kelmadi"].map((t, i) => (
@@ -50,7 +50,7 @@ function HeroArt() {
           ))}
         </ul>
       </div>
-      <div className="absolute bottom-3 left-8 flex w-[62%] items-center gap-3 rounded-2xl bg-white p-3.5 shadow-lift">
+      <div className="absolute bottom-3 left-4 z-20 flex w-[62%] items-center gap-3 rounded-2xl bg-white p-3.5 shadow-lift">
         <span className="grid size-11 place-items-center rounded-xl bg-danger-bg text-danger">
           <FileDown className="size-5" />
         </span>
@@ -59,7 +59,7 @@ function HeroArt() {
           <p className="text-[11px] text-muted">A4 · o‘zingiz tahrirlaysiz</p>
         </div>
       </div>
-      <div className="absolute right-6 bottom-10 grid size-20 place-items-center rounded-3xl bg-gradient-to-br from-primary-soft to-primary text-white shadow-lift">
+      <div className="absolute right-4 bottom-4 z-20 grid size-16 sm:size-20 place-items-center rounded-3xl bg-gradient-to-br from-primary-soft to-primary text-white shadow-lift">
         <ShieldCheck className="size-10" />
       </div>
     </div>

@@ -63,9 +63,11 @@ function Header() {
           </ul>
         </nav>
         <div className="flex items-center gap-2">
-          <ButtonLink href="/tekshiruv" className="hidden sm:inline-flex" data-testid="header-cta">
-            Tekshiruvni boshlash
-          </ButtonLink>
+          <span className="hidden sm:block">
+            <ButtonLink href="/tekshiruv" data-testid="header-cta">
+              Tekshiruvni boshlash
+            </ButtonLink>
+          </span>
           <button
             type="button"
             className="grid size-11 place-items-center rounded-xl border border-line lg:hidden"

@@ -1,0 +1,5 @@
+ RUN  v5.1.2 D:/30 Hakaton/zakovat-hackathon-2026
+ Test Files  3 passed (3)
+      Tests  63 passed (63)
+   Start at  13:37:09
+   Duration  3.15s (import 42%, tests 38%, transform 18%, worker 2%)

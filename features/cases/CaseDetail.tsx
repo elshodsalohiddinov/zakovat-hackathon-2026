@@ -210,8 +210,10 @@ export function CaseDetail() {
   }
   if (record === null) {
     return (
-      <Container className="py-12" data-testid="case-missing">
+      <Container className="py-12">
+        <div data-testid="case-missing">
         <EmptyState icon={<FolderOpen className="size-6" aria-hidden />} title="Ish topilmadi" text="Ehtimol, bu boshqa qurilmada saqlangan yoki o‘chirilgan. Ishlar faqat yaratilgan brauzerda ko‘rinadi." action={<ButtonLink href="/dalillar">Dalillarimga qaytish</ButtonLink>} />
+        </div>
       </Container>
     );
   }
