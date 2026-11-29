@@ -45,7 +45,7 @@ export function HomeScenarios({ initialPersona }: { initialPersona: Persona }) {
             aria-checked={persona === p}
             data-testid={`persona-${p}`}
             onClick={() => choose(p)}
-            className={cx("min-h-10 flex-1 rounded-lg px-2 text-[13px] font-semibold transition-colors duration-150 sm:flex-none sm:px-4 sm:text-sm", persona === p ? "bg-primary text-white" : "text-muted hover:text-ink")}
+            className={cx("uiverse-button min-h-10 flex-1 rounded-lg px-2 text-[13px] font-semibold sm:flex-none sm:px-4 sm:text-sm", persona === p ? "bg-primary text-white shadow-sm" : "text-muted hover:bg-tint/50 hover:text-ink")}
           >
             {p === "hamma" ? "Hammasi" : p === "xaridor" ? "Xaridorman" : "Sotuvchiman"}
           </button>
@@ -64,9 +64,9 @@ export function HomeScenarios({ initialPersona }: { initialPersona: Persona }) {
                   href={`/holatlar/${s.slug}`}
                   data-testid="scenario-card"
                   data-slug={s.slug}
-                  className="flex h-[118px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-line bg-surface px-2 text-center shadow-card transition duration-150 hover:-translate-y-0.5 hover:border-primary-soft hover:shadow-lift"
+                  className="uiverse-scenario-card flex h-[118px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-line bg-surface px-2 text-center shadow-card"
                 >
-                  <ScenarioTile name={s.icon} size="lg" />
+                  <span className="uiverse-icon"><ScenarioTile name={s.icon} size="lg" /></span>
                   <span className="line-clamp-2 text-[13.5px] leading-tight font-semibold">{s.titleUz}</span>
                 </Link>
               </li>
@@ -105,7 +105,7 @@ export function QuickReceiptCard() {
   }
 
   return (
-    <section aria-labelledby="tez-chek-title" className="rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-5">
+    <section aria-labelledby="tez-chek-title" className="uiverse-card rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-5">
       <div className="flex items-center gap-2.5">
         <span className="grid size-10 place-items-center rounded-xl bg-tint text-primary">
           <CloudUpload className="size-5" aria-hidden />
@@ -128,7 +128,7 @@ export function QuickReceiptCard() {
             setOver(false);
             void take(e.dataTransfer.files?.[0]);
           }}
-          className={cx("flex min-h-36 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed p-4 text-center transition-colors", over ? "border-primary bg-tint" : "border-primary-line bg-bg")}
+          className={cx("uiverse-upload flex min-h-36 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed p-4 text-center", over ? "border-primary bg-tint" : "border-primary-line bg-bg")}
         >
           <CloudUpload className="size-7 text-primary" aria-hidden />
           <p className="text-sm font-semibold">Chek rasmini yuklang</p>
@@ -138,7 +138,7 @@ export function QuickReceiptCard() {
             onClick={() => inputRef.current?.click()}
             disabled={busy}
             data-testid="home-receipt-pick"
-            className="mt-1 inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
+            className="uiverse-button mt-1 inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
           >
             <ImageIcon className="size-4" aria-hidden /> Rasm tanlash
           </button>
@@ -163,7 +163,7 @@ export function QuickReceiptCard() {
         </div>
         <ul className="space-y-1.5">
           {RECEIPT_FEATURES.map((f) => (
-            <li key={f.title} className="flex items-center gap-2.5 rounded-xl border border-line px-3 py-2">
+            <li key={f.title} className="uiverse-action-card flex items-center gap-2.5 rounded-xl border border-line px-3 py-2">
               <span className={cx("grid size-8 shrink-0 place-items-center rounded-lg", f.tone)}>
                 <f.icon className="size-4" aria-hidden />
               </span>
@@ -187,7 +187,7 @@ export function FaqPreview() {
   return (
     <div className="space-y-2">
       {faqs.map((f) => (
-        <details key={f.id} className="group rounded-2xl border border-line bg-surface px-4 py-0.5 shadow-card">
+        <details key={f.id} className="uiverse-accordion group rounded-2xl border border-line bg-surface px-4 py-0.5 shadow-card">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold">
             {f.question}
             <ChevronDown className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden />

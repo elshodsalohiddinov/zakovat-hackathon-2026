@@ -50,6 +50,7 @@
   --shadow-lift: 0 2px 4px rgb(16 22 47 / 0.06), 0 14px 32px rgb(16 22 47 / 0.1);
   --animate-fade-up: fade-up 0.25s ease-out both;
   --animate-fade-in: fade-in 0.18s ease-out both;
+  --animate-premium-in: premium-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes fade-up {
     from {
@@ -67,6 +68,18 @@
     }
     to {
       opacity: 1;
+    }
+  }
+  @keyframes premium-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
     }
   }
 }
@@ -157,11 +170,269 @@ dialog::backdrop {
     radial-gradient(520px 300px at 8% 100%, rgb(161 139 250 / 0.18), transparent 60%),
     linear-gradient(160deg, #111632 0%, #1d1850 55%, #30246d 100%);
 }
+.hero-shell {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero-shell::before {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.8), transparent 92%);
+  content: "";
+}
+.hero-shell::after {
+  position: absolute;
+  top: -12rem;
+  right: -8rem;
+  z-index: -1;
+  width: 34rem;
+  height: 34rem;
+  border: 1px solid rgb(196 181 253 / 0.16);
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, rgb(161 139 250 / 0.2), transparent 62%);
+  box-shadow:
+    0 0 0 70px rgb(161 139 250 / 0.035),
+    0 0 0 140px rgb(161 139 250 / 0.02);
+  content: "";
+  animation: ambient-drift 12s ease-in-out infinite alternate;
+}
 .text-gradient {
   background: linear-gradient(90deg, #c4b5fd 0%, #a18bfa 45%, #8b6cff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* ---------- Uiverse'dan ilhomlangan, DalilBox'ga mos premium mikrointeraksiyalar ---------- */
+.premium-enter {
+  animation: premium-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.premium-enter-delay-1 {
+  animation-delay: 90ms;
+}
+.premium-enter-delay-2 {
+  animation-delay: 180ms;
+}
+
+.uiverse-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transform: translateZ(0);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.uiverse-button::before {
+  position: absolute;
+  inset: -40% auto -40% -45%;
+  z-index: 0;
+  width: 38%;
+  transform: translateX(-220%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.38), transparent);
+  content: "";
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.uiverse-button:active {
+  transform: translateY(0) scale(0.975);
+}
+.uiverse-button--glow {
+  box-shadow:
+    0 8px 24px rgb(113 80 244 / 0.32),
+    inset 0 1px rgb(255 255 255 / 0.25);
+}
+
+.uiverse-card {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+.uiverse-card:focus-within {
+  border-color: var(--color-primary-soft);
+  box-shadow: var(--shadow-lift), 0 0 0 3px rgb(113 80 244 / 0.1);
+}
+
+.uiverse-control {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent);
+  box-shadow: inset 0 1px 2px rgb(16 22 47 / 0.035);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    background-color 180ms ease;
+}
+.uiverse-control:focus {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 4px rgb(113 80 244 / 0.12),
+    0 8px 22px rgb(16 22 47 / 0.08);
+}
+
+.uiverse-upload {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+.uiverse-upload::after {
+  position: absolute;
+  inset: auto -15% -70% auto;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgb(113 80 244 / 0.16), transparent 68%);
+  content: "";
+  pointer-events: none;
+  transition: transform 300ms ease;
+}
+.uiverse-upload:hover::after,
+.uiverse-upload:focus-within::after {
+  transform: translate(-12px, -12px) scale(1.12);
+}
+
+.uiverse-ghost {
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.12);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.uiverse-ghost::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 20%, rgb(255 255 255 / 0.11), transparent 80%);
+  opacity: 0;
+  content: "";
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+
+.uiverse-action-card,
+.uiverse-scenario-card,
+.uiverse-step-card {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background-color 220ms ease;
+}
+.uiverse-action-card :is(svg, .uiverse-icon),
+.uiverse-scenario-card .uiverse-icon,
+.uiverse-step-card .uiverse-icon {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uiverse-glass-panel {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.98), rgb(249 247 255 / 0.96));
+  box-shadow:
+    0 18px 50px rgb(16 22 47 / 0.14),
+    inset 0 1px rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(18px);
+}
+html[data-theme="dark"] .uiverse-glass-panel {
+  background: linear-gradient(135deg, rgb(21 29 51 / 0.98), rgb(28 30 67 / 0.96));
+}
+
+.uiverse-accordion {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+.uiverse-accordion[open] {
+  border-color: var(--color-primary-line);
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-1px);
+}
+
+.hero-visual {
+  transform-origin: 50% 65%;
+  animation: hero-float 5.8s ease-in-out infinite;
+  filter: drop-shadow(0 20px 34px rgb(7 10 30 / 0.28));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .uiverse-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgb(16 22 47 / 0.16);
+  }
+  .uiverse-button:hover::before {
+    transform: translateX(520%) skewX(-18deg);
+  }
+  .uiverse-button--glow:hover {
+    box-shadow:
+      0 13px 34px rgb(113 80 244 / 0.46),
+      0 0 0 1px rgb(196 181 253 / 0.25),
+      inset 0 1px rgb(255 255 255 / 0.28);
+  }
+  .uiverse-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-primary-line);
+    box-shadow: var(--shadow-lift);
+  }
+  .uiverse-upload:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+  .uiverse-ghost:hover {
+    transform: translateY(-2px);
+    border-color: rgb(255 255 255 / 0.32);
+    box-shadow: 0 12px 28px rgb(5 7 24 / 0.22), inset 0 1px rgb(255 255 255 / 0.16);
+  }
+  .uiverse-ghost:hover::after {
+    opacity: 1;
+  }
+  .uiverse-action-card:hover,
+  .uiverse-step-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-primary-soft);
+    box-shadow: var(--shadow-lift);
+  }
+  .uiverse-scenario-card:hover {
+    transform: translateY(-5px) scale(1.015);
+    border-color: var(--color-primary-soft);
+    box-shadow: 0 16px 32px rgb(16 22 47 / 0.13);
+  }
+  .uiverse-action-card:hover :is(svg, .uiverse-icon),
+  .uiverse-scenario-card:hover .uiverse-icon,
+  .uiverse-step-card:hover .uiverse-icon {
+    transform: translateY(-2px) rotate(-4deg) scale(1.08);
+  }
+}
+
+@keyframes ambient-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-28px, 22px, 0) scale(1.06);
+  }
+}
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.35deg);
+  }
 }
 
 .card-pad {

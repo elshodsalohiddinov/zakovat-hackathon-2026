@@ -25,22 +25,22 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <section className="hero-bg text-white">
-        <Container className="grid items-center gap-6 pt-8 pb-24 sm:pt-10 lg:grid-cols-[52fr_48fr] lg:gap-8 lg:pt-10 lg:pb-28">
-          <div>
+      <section className="hero-bg hero-shell text-white">
+        <Container className="relative z-[1] grid items-center gap-6 pt-8 pb-24 sm:pt-10 lg:grid-cols-[52fr_48fr] lg:gap-8 lg:pt-10 lg:pb-28">
+          <div className="premium-enter">
             <p className="inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-primary-soft">Onlayn xaridlar uchun dalillarga asoslangan yordam</p>
             <h1 className="mt-4 text-[clamp(2rem,4.2vw,3.25rem)] leading-[1.08] font-extrabold tracking-tight">
               Onlayn xaridlaringizni <span className="text-gradient">xavfsiz qiling</span>
             </h1>
             <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-white/80">Chek, havola va xabardagi shubhali belgilarni tekshiring, dalillarni yig‘ing va murojaatga tayyorlaning.</p>
             <div className="mt-6 flex flex-wrap gap-2.5">
-              <ButtonLink href="/tekshiruv" data-testid="hero-cta-check" className="rounded-full px-5 shadow-[0_8px_24px_rgb(113_80_244/0.45)]">
+              <ButtonLink href="/tekshiruv" data-testid="hero-cta-check" className="uiverse-button--glow rounded-full px-5">
                 <ShieldCheck className="size-4" aria-hidden /> Tekshirish
               </ButtonLink>
-              <Link href="/dalillar/yangi" data-testid="hero-cta-cases" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-white/20">
+              <Link href="/dalillar/yangi" data-testid="hero-cta-cases" className="uiverse-ghost inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 text-[15px] font-semibold text-white hover:bg-white/20">
                 <FolderOpen className="size-4" aria-hidden /> Dalil yig‘ish
               </Link>
-              <Link href="/murojaat" data-testid="hero-cta-complaint" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-white/20">
+              <Link href="/murojaat" data-testid="hero-cta-complaint" className="uiverse-ghost inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 text-[15px] font-semibold text-white hover:bg-white/20">
                 <FileText className="size-4" aria-hidden /> Murojaat tayyorlash
               </Link>
             </div>
@@ -52,23 +52,23 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </Link>
             </p>
           </div>
-          <div className="animate-fade-up [animation-delay:100ms]">
-            <HeroIllustration className="mx-auto h-auto max-h-[210px] w-full max-w-[560px] sm:max-h-[260px] lg:max-h-[310px]" />
+          <div className="premium-enter premium-enter-delay-1">
+            <HeroIllustration className="hero-visual mx-auto h-auto max-h-[210px] w-full max-w-[560px] sm:max-h-[260px] lg:max-h-[310px]" />
           </div>
         </Container>
       </section>
 
-      <Container className="relative z-10 -mt-16">
-        <nav aria-label="Tezkor amallar" className="rounded-3xl border border-line bg-surface p-2 shadow-lift">
+      <Container className="premium-enter premium-enter-delay-2 relative z-10 -mt-16">
+        <nav aria-label="Tezkor amallar" className="uiverse-glass-panel rounded-3xl border border-line p-2">
           <ul className="grid grid-cols-2 gap-1 lg:grid-cols-4">
             {QUICK.map((q, i) => (
               <li key={q.href}>
                 <Link
                   href={q.href}
                   data-testid="quick-card"
-                  className={`group flex h-full items-center gap-3 rounded-2xl border p-3 transition-colors duration-150 sm:p-4 ${i === 0 ? "border-primary-line bg-tint/70" : "border-transparent hover:bg-bg"}`}
+                  className={`uiverse-action-card group flex h-full items-center gap-3 rounded-2xl border p-3 sm:p-4 ${i === 0 ? "border-primary-line bg-tint/70" : "border-transparent hover:bg-bg"}`}
                 >
-                  <span className={`grid size-11 shrink-0 place-items-center rounded-xl sm:size-12 ${q.tone}`}>
+                  <span className={`uiverse-icon grid size-11 shrink-0 place-items-center rounded-xl sm:size-12 ${q.tone}`}>
                     <q.icon className="size-5 sm:size-6" aria-hidden />
                   </span>
                   <span className="min-w-0">
@@ -95,8 +95,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <ol className="mt-4 grid gap-3 md:grid-cols-3">
             {STEPS.map((s) => (
               <li key={s.n}>
-                <Link href={s.href} data-testid="step-link" className="flex h-full gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:border-primary-soft">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tint text-primary">
+                <Link href={s.href} data-testid="step-link" className="uiverse-step-card flex h-full gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+                  <span className="uiverse-icon grid size-11 shrink-0 place-items-center rounded-xl bg-tint text-primary">
                     <s.icon className="size-5" aria-hidden />
                   </span>
                   <span>
@@ -108,7 +108,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </li>
             ))}
           </ol>
-          <div className="mt-3 flex flex-col gap-3 rounded-2xl border border-dashed border-primary-line bg-tint/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="uiverse-card mt-3 flex flex-col gap-3 rounded-2xl border border-dashed border-primary-line bg-tint/40 p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-start gap-2.5 text-sm">
               <PlayCircle className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
               <span>

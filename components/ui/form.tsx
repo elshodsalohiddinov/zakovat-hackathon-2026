@@ -5,7 +5,7 @@ import { Upload } from "lucide-react";
 import { cx } from "@/components/ui/basic";
 
 const CONTROL =
-  "w-full rounded-xl border bg-surface px-3.5 py-2.5 text-ink placeholder:text-muted/70 transition-colors duration-150 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 disabled:bg-bg disabled:text-muted";
+  "uiverse-control w-full rounded-xl border bg-surface px-3.5 py-2.5 text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none disabled:bg-bg disabled:text-muted";
 
 interface FieldShell {
   label: string;
@@ -104,9 +104,9 @@ export function Switch({ label, checked, onChange, id: givenId }: { label: strin
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={cx("relative h-7 w-12 shrink-0 rounded-full transition-colors duration-150", checked ? "bg-primary" : "bg-line")}
+        className={cx("uiverse-button relative h-7 w-12 shrink-0 rounded-full", checked ? "bg-primary shadow-[0_0_0_3px_rgb(113_80_244/0.12)]" : "bg-line")}
       >
-        <span className={cx("absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform duration-150", checked && "translate-x-5")} />
+        <span className={cx("absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform duration-200", checked && "translate-x-5")} />
       </button>
     </div>
   );
@@ -148,7 +148,7 @@ export function FileDrop({ label, accept, hint, multiple, onFiles, testId }: Fil
       onDragLeave={() => setOver(false)}
       onDrop={onDrop}
       className={cx(
-        "flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed px-4 py-5 text-center transition-colors duration-150 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25",
+        "uiverse-upload flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed px-4 py-5 text-center focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25",
         over ? "border-primary bg-tint" : "border-line bg-bg hover:border-primary-soft",
       )}
     >

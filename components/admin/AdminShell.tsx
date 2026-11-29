@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
-import { BookOpen, ChevronDown, ChevronsLeft, ChevronsRight, ExternalLink, FileStack, FlaskConical, History, LayoutDashboard, Library, ListChecks, type LucideIcon, Menu, MessagesSquare, Plug, Search, Settings, ShieldAlert, X } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronsLeft, ChevronsRight, ExternalLink, FileStack, FlaskConical, History, LayoutDashboard, Library, ListChecks, type LucideIcon, LogOut, Menu, MessagesSquare, Plug, Search, Settings, ShieldAlert, X } from "lucide-react";
 import { Badge, cx } from "@/components/ui/basic";
 import { LogoMark } from "@/components/layout/brand";
 import { PrefsMenu, ThemeSwitcher } from "@/components/ui/ThemeSwitcher";
@@ -57,6 +57,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [jump, setJump] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
   const current = [...ADMIN_NAV].reverse().find((n) => (n.href === "/admin" ? pathname === "/admin" : pathname.startsWith(n.href))) ?? ADMIN_NAV[0];
 
   useEffect(() => {
@@ -76,6 +77,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
       router.push(target.href);
     }
   }
+
+  async function logout() {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+    } finally {
+      router.replace("/admin/login");
+      router.refresh();
+      setLoggingOut(false);
+    }
+  }
+
+  if (pathname === "/admin/login") return <>{children}</>;
 
   return (
     <div className="flex min-h-dvh bg-bg">
@@ -152,16 +166,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <Link href="/" className="ml-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-semibold hover:bg-bg sm:ml-0" data-testid="admin-view-site">
             <span className="hidden sm:inline">Saytni ko‘rish</span> <ExternalLink className="size-4" aria-hidden />
           </Link>
+          <button type="button" onClick={logout} disabled={loggingOut} className="grid size-10 shrink-0 place-items-center rounded-xl border border-line text-muted hover:bg-danger-bg hover:text-danger disabled:opacity-50" aria-label="Admin paneldan chiqish" title="Chiqish" data-testid="admin-logout">
+            <LogOut className="size-4" aria-hidden />
+          </button>
         </header>
         <details className="group border-b border-warning-line bg-warning-bg px-4 text-[13px] text-ink sm:px-6" data-testid="admin-disclaimer">
           <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2">
             <span className="min-w-0 flex-1 truncate">
-              <b>LOCAL DEMO:</b> faqat shu brauzerdagi demo kontent boshqariladi — login yo‘q, server yo‘q.
+              <b>LOCAL DEMO:</b> faqat shu brauzerdagi demo kontent boshqariladi — panel login bilan himoyalangan.
             </span>
             <span className="shrink-0 font-semibold text-warning">Batafsil</span>
             <ChevronDown className="size-4 shrink-0 text-warning transition-transform group-open:rotate-180" aria-hidden />
           </summary>
-          <p className="pb-2.5 text-muted">Bu panel haqiqiy boshqaruv tizimi emas. Boshqa foydalanuvchilarning ma’lumoti ko‘rinmaydi, o‘zgarishlar boshqa qurilmalarga ta’sir qilmaydi. Haqiqiy ishga tushirishda autentifikatsiya, rollar va server tomonidagi audit kerak bo‘ladi.</p>
+          <p className="pb-2.5 text-muted">Admin sahifalari server tomondagi sessiya bilan himoyalangan. Boshqarilayotgan demo kontent IndexedDB orqali faqat shu brauzerda saqlanadi; o‘zgarishlar boshqa qurilmalarga ta’sir qilmaydi.</p>
         </details>
         <main id="main" className="min-w-0 flex-1 p-4 sm:p-6">
           <div className="mx-auto max-w-[1280px]">{children}</div>

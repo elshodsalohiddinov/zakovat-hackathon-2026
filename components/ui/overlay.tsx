@@ -38,13 +38,13 @@ export function Dialog({ open, onClose, title, children, footer, wide, testId }:
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className={cx("m-auto max-h-[92dvh] w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-lift", wide ? "max-w-3xl" : "max-w-lg")}
+      className={cx("premium-enter m-auto max-h-[92dvh] w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-lift", wide ? "max-w-3xl" : "max-w-lg")}
     >
       {open && (
         <div className="flex max-h-[92dvh] flex-col">
           <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
             <h2 className="text-lg font-bold">{title}</h2>
-            <button type="button" onClick={onClose} aria-label="Yopish" className="grid size-10 place-items-center rounded-lg text-muted hover:bg-bg">
+            <button type="button" onClick={onClose} aria-label="Yopish" className="uiverse-button grid size-10 place-items-center rounded-lg text-muted hover:bg-bg">
               <X className="size-5" aria-hidden />
             </button>
           </div>
@@ -119,7 +119,7 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, text, confirmLa
             onChange={(e) => setTyped(e.target.value)}
             autoComplete="off"
             spellCheck={false}
-            className="mt-1.5 h-11 w-full rounded-xl border border-line bg-bg px-3 font-mono text-[15px] focus:border-danger focus:outline-none"
+            className="uiverse-control mt-1.5 h-11 w-full rounded-xl border border-line bg-bg px-3 font-mono text-[15px] focus:border-danger focus:outline-none"
             data-testid="confirm-text"
           />
         </label>
@@ -160,7 +160,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             data-testid="toast"
             className={cx(
-              "pointer-events-auto flex max-w-md animate-fade-up items-start gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-lift",
+              "pointer-events-auto flex max-w-md animate-premium-in items-start gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-lift",
               t.kind === "success" && "border-success-line bg-success-bg text-success",
               t.kind === "error" && "border-danger-line bg-danger-bg text-danger",
               t.kind === "info" && "border-line bg-surface text-ink",
@@ -196,7 +196,7 @@ export function Tabs({ tabs, active, onChange, label }: { tabs: TabDef[]; active
           aria-controls={`panel-${t.id}`}
           onClick={() => onChange(t.id)}
           className={cx(
-            "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors duration-150",
+            "uiverse-button inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold",
             active === t.id ? "bg-primary text-white shadow-sm" : "text-muted hover:bg-tint/60 hover:text-ink",
           )}
         >

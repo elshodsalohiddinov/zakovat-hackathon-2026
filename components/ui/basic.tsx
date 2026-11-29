@@ -18,7 +18,7 @@ const VARIANT: Record<Variant, string> = {
 };
 const SIZE: Record<Size, string> = { md: "min-h-11 px-4 text-[15px]", sm: "min-h-9 px-3 text-sm" };
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-55 select-none";
+  "uiverse-button inline-flex items-center justify-center gap-2 rounded-xl font-semibold disabled:cursor-not-allowed disabled:opacity-55 select-none";
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", extra?: string): string {
   return cx(BASE, VARIANT[variant], SIZE[size], extra);
@@ -45,7 +45,7 @@ export function ButtonLink({ variant = "primary", size = "md", className, ...res
 
 export function Card({ className, children, pad = true, ...rest }: { className?: string; children: ReactNode; pad?: boolean } & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx("rounded-2xl border border-line bg-surface shadow-card", pad && "card-pad", className)} {...rest}>
+    <div className={cx("uiverse-card rounded-2xl border border-line bg-surface shadow-card", pad && "card-pad", className)} {...rest}>
       {children}
     </div>
   );
