@@ -31,6 +31,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
     timeout: 120_000,
-    env: { ...process.env, ADMIN_PASSWORD, ADMIN_SESSION_SECRET, ADMIN_USERNAME },
+    env: { ...process.env, ADMIN_PASSWORD, ADMIN_SESSION_SECRET, ADMIN_USERNAME, GEMINI_ENABLED_IN_PRODUCTION: "false" },
   },
 });

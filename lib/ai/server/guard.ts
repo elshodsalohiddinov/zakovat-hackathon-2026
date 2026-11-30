@@ -15,6 +15,13 @@ interface Bucket {
 const buckets = new Map<string, Bucket>();
 let inFlight = 0;
 
+export const AI_PRIVATE_HEADERS = {
+  "Cache-Control": "private, no-store, max-age=0",
+  Pragma: "no-cache",
+  "X-AI-Data-Retention": "none",
+  "X-Content-Type-Options": "nosniff",
+} as const;
+
 export const RATE = { perMinute: 6, perDay: 80, concurrent: 2 } as const;
 
 export function clientKey(req: Request): string {
@@ -93,7 +100,7 @@ export function fail(code: AiErrorCode, retryAfter?: number): Response {
   const body: AiResponse<never> = { ok: false, code, message: AI_ERROR_TEXT[code], ...(retryAfter ? { retryAfter } : {}) };
   return Response.json(body, {
     status: STATUS[code],
-    headers: { "Cache-Control": "no-store", ...(retryAfter ? { "Retry-After": String(retryAfter) } : {}) },
+    headers: { ...AI_PRIVATE_HEADERS, ...(retryAfter ? { "Retry-After": String(retryAfter) } : {}) },
   });
 }
 

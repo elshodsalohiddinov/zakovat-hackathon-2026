@@ -23,8 +23,8 @@ export function readAiConfig(): AiConfig {
   const key = process.env.GEMINI_API_KEY ?? "";
   const configured = key.trim().length >= 20;
   const env = (process.env.NODE_ENV ?? "development") as AiConfig["env"];
-  // Production'da (deploy) haqiqiy autentifikatsiya va bardoshli kvota bo'lmaguncha sukut bo'yicha YOPIQ.
-  const allowedHere = env !== "production" || process.env.GEMINI_ENABLED_IN_PRODUCTION === "true";
+  // Kalit mavjud bo'lsa production'da ham ishlaydi. Favqulodda o'chirish uchun flagni false qiling.
+  const allowedHere = env !== "production" || process.env.GEMINI_ENABLED_IN_PRODUCTION !== "false";
   const enabled = configured && allowedHere;
   return {
     configured,

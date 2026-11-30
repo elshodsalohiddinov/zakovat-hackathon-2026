@@ -209,6 +209,8 @@ test("AI01 production: AI yopiq, halol xabar, rozilisiz so‘rov yo‘q, lokal t
   const errors = collectErrors(page);
   const status = await (await request.get("/api/ai/status")).json();
   expect(status.enabled).toBe(false);
+  expect(status.dataRetention).toBe("not_stored");
+  expect(status.activation).toBe("explicit_click");
   expect(JSON.stringify(status)).not.toMatch(/AIza|AQ\.[A-Za-z0-9_-]{20,}/);
   const posts: string[] = [];
   page.on("request", (r) => r.url().includes("/api/ai/") && r.method() === "POST" && posts.push(r.url()));
@@ -223,6 +225,11 @@ test("AI01 production: AI yopiq, halol xabar, rozilisiz so‘rov yo‘q, lokal t
   await expect(page.getByTestId("ai-message-run")).toBeDisabled();
   await expect(page.getByTestId("ai-masked-text")).not.toContainText("8600");
   expect(posts).toEqual([]);
+  await page.goto("/tekshiruv?tab=havola");
+  await page.getByTestId("url-input").fill("https://example.uz");
+  await page.getByTestId("url-check").click();
+  await expect(page.getByTestId("ai-url-toggle")).toBeVisible();
+  await expect(page.getByTestId("ai-screenshot-toggle")).toBeVisible();
   // Endpoint o'zi ham himoyalangan
   const bad = await request.post("/api/ai/message", { data: { consent: true, platform: "SMS", text: "sms kodni ayting" }, headers: { Origin: "https://evil.example" } });
   expect(bad.status()).toBe(403);

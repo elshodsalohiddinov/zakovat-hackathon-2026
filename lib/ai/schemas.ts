@@ -35,6 +35,14 @@ export const UrlRequest = z.object({
   qrKind: z.string().max(40).optional(),
 });
 
+export const ScreenshotRequest = z.object({
+  consent,
+  mime: z.enum(["image/jpeg", "image/png"]),
+  imageBase64: z.string().min(100).max(Math.ceil((AI_LIMITS.imageBytes * 4) / 3) + 8),
+  redacted: z.boolean(),
+  urlContext: z.string().trim().max(AI_LIMITS.urlChars).optional(),
+});
+
 export const DraftRequest = z.object({
   consent,
   type: z.enum(["shikoyat", "refund", "umumiy"]),
@@ -90,6 +98,21 @@ export const UrlExplanation = z.object({
 });
 export type UrlExplanation = z.infer<typeof UrlExplanation>;
 
+export const ScreenshotAnalysis = z.object({
+  summary: z.string(),
+  observedSignals: z.array(
+    z.object({
+      label: z.string(),
+      evidence: z.string().describe("Screenshotda ko‘rinib turgan qisqa matn yoki vizual belgi."),
+      explanation: z.string(),
+      severity: z.enum(["info", "caution", "high"]),
+    }),
+  ),
+  unknowns: z.array(z.string()),
+  saferActions: z.array(z.string()),
+});
+export type ScreenshotAnalysis = z.infer<typeof ScreenshotAnalysis>;
+
 export const DraftOutput = z.object({
   draft: z.string().describe("To'liq murojaat matni, o'rinbosarlar [ISM], [ALOQA], [HUDUD], [QABUL_QILUVCHI] saqlangan holda."),
   ambiguities: z.array(z.string()).describe("Foydalanuvchi aniqlashtirishi kerak bo'lgan joylar."),
@@ -119,6 +142,7 @@ export interface AiMeta {
   model: string;
   ms: number;
   source: "gemini";
+  retention: "not_stored";
 }
 
 export type AiResponse<T> = { ok: true; data: T; meta: AiMeta; notices?: string[] } | { ok: false; code: AiErrorCode; message: string; retryAfter?: number };

@@ -36,7 +36,7 @@ export function useAiStatus(): AiStatus | null | undefined {
   return s;
 }
 
-export async function postAi<T>(path: "receipt" | "message" | "url" | "draft", body: unknown, signal?: AbortSignal): Promise<AiResponse<T>> {
+export async function postAi<T>(path: "receipt" | "message" | "url" | "screenshot" | "draft", body: unknown, signal?: AbortSignal): Promise<AiResponse<T>> {
   try {
     const res = await fetch(`/api/ai/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
     const json = (await res.json().catch(() => null)) as AiResponse<T> | null;

@@ -15,7 +15,7 @@ test("A01–A02 admin: LOCAL DEMO belgisi, haqiqiy lokal raqamlar va bo‘sh hol
   await expect(page.getByTestId("kpi-Yoqilgan qoidalar")).toHaveText("18");
   await expect(page.getByTestId("chart-empty")).toBeVisible();
   await expect(page.getByTestId("system-status")).toContainText("Qoidalar dvigateli");
-  await expect(page.getByTestId("system-not-connected")).toContainText("Bank, davlat API va server login — ulanmagan");
+  await expect(page.getByTestId("system-not-connected")).toContainText("Bank va davlat API — ulanmagan");
   await expect(page.getByTestId("system-not-connected")).toContainText("Gemini AI — ixtiyoriy");
 
   await page.goto("/admin/sozlamalar");

@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { redactText, sanitizeUrlForAi, withPlaceholders, fillPlaceholders } from "@/lib/ai/redact";
-import { MessageRequest, ReceiptRequest } from "@/lib/ai/schemas";
+import { MessageRequest, ReceiptRequest, ScreenshotRequest } from "@/lib/ai/schemas";
 import { readAiConfig, sanitizeModel } from "@/lib/ai/server/config";
 import { RATE, resetRateLimits, sameOrigin, takeToken } from "@/lib/ai/server/guard";
 import { __setGeneratorForTests, mapProviderError } from "@/lib/ai/server/gemini";
 import { imageInfo, LAW_REF, quoteInText } from "@/lib/ai/server/tasks";
 import { POST as messagePOST } from "@/app/api/ai/message/route";
 import { POST as receiptPOST } from "@/app/api/ai/receipt/route";
+import { POST as screenshotPOST } from "@/app/api/ai/screenshot/route";
 import { GET as statusGET } from "@/app/api/ai/status/route";
 
 const FAKE_KEY = "TEST_ONLY_not_a_real_key_0123456789";
@@ -51,6 +52,7 @@ describe("so‘rov sxemalari", () => {
   });
   it("faqat JPEG/PNG", () => {
     expect(ReceiptRequest.safeParse({ consent: true, mime: "image/gif", imageBase64: "x".repeat(200), redacted: true }).success).toBe(false);
+    expect(ScreenshotRequest.safeParse({ consent: true, mime: "image/jpeg", imageBase64: "x".repeat(200), redacted: true, urlContext: "https://example.uz" }).success).toBe(true);
   });
 });
 
@@ -60,7 +62,7 @@ describe("server yordamchilari", () => {
     expect(quoteInText("karta raqamingiz", "Salom, ertaga uchrashamizmi?")).toBe(false);
   });
   it("rasm signaturasi va o‘lchami", () => {
-    const png = new Uint8Array(32);
+    const png = new Uint8Array(128);
     png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 3, 0x20, 0, 0, 2, 0x58]);
     expect(imageInfo(png, "image/png")).toEqual({ ok: true, width: 800, height: 600 });
     expect(imageInfo(new TextEncoder().encode("bu rasm emas, matn"), "image/png")).toEqual({ ok: false });
@@ -155,6 +157,9 @@ describe("AI route'lar (mock generator, haqiqiy API EMAS)", () => {
     const json = await res.json();
     expect(json.ok).toBe(true);
     expect(json.meta.source).toBe("gemini");
+    expect(json.meta.retention).toBe("not_stored");
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    expect(res.headers.get("x-ai-data-retention")).toBe("none");
     expect(json.data.observedRedFlags).toHaveLength(1);
     expect(json.notices[0]).toContain("1 ta belgini");
     expect(lastPrompt).toContain("[KARTA]");
@@ -181,12 +186,28 @@ describe("AI route'lar (mock generator, haqiqiy API EMAS)", () => {
     expect(res.status).toBe(400);
     expect(calls).toBe(0);
   });
-  it("production’da sukut bo‘yicha o‘chiq", () => {
+  it("screenshot: valid rasm tahlil qilinadi va saqlanmaslik metasi qaytadi", async () => {
+    const png = new Uint8Array(128);
+    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 3, 0x20, 0, 0, 2, 0x58]);
+    __setGeneratorForTests(async () => ({ text: JSON.stringify({ summary: "Ko‘rinadigan belgi tahlil qilindi.", observedSignals: [], unknowns: ["Domen egasi"], saferActions: ["Rasmiy manbani tekshiring."] }) }));
+    const res = await screenshotPOST(req({ consent: true, mime: "image/png", imageBase64: Buffer.from(png).toString("base64"), redacted: true, urlContext: "https://example.uz" }));
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.meta.retention).toBe("not_stored");
+    expect(json.data.unknowns).toContain("Domen egasi");
+  });
+  it("production’da kalit bilan ishlaydi, false flag bilan favqulodda o‘chadi", () => {
     const env = process.env as Record<string, string | undefined>;
     const prev = env.NODE_ENV;
+    const prevFlag = env.GEMINI_ENABLED_IN_PRODUCTION;
     env.NODE_ENV = "production";
+    delete env.GEMINI_ENABLED_IN_PRODUCTION;
+    expect(readAiConfig().enabled).toBe(true);
+    env.GEMINI_ENABLED_IN_PRODUCTION = "false";
     expect(readAiConfig().enabled).toBe(false);
     expect(readAiConfig().reason).toBe("disabled");
     env.NODE_ENV = prev;
+    if (prevFlag === undefined) delete env.GEMINI_ENABLED_IN_PRODUCTION;
+    else env.GEMINI_ENABLED_IN_PRODUCTION = prevFlag;
   });
 });

@@ -14,6 +14,7 @@ import { analyzeQrContent, analyzeUrl, classifyQr } from "@/lib/rules/url";
 import { decodeQrFromFile } from "@/lib/qr/decode";
 import { MAX_FILE_LABEL, validateFile } from "@/lib/security/sanitize";
 import { AiUrl } from "@/features/ai/AiUrl";
+import { AiScreenshot } from "@/features/ai/AiScreenshot";
 
 type Mode = "url" | "qr";
 
@@ -252,7 +253,10 @@ export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, spli
           <>
             {form}
             {result && raw !== null && (mode === "url" || qrType?.kind === "url") && (
-              <AiUrl key={raw} raw={raw} localFindings={result.findings.map((f) => f.title)} qrKind={mode === "qr" ? qrType?.label : undefined} scenarioSlug={scenarioSlug} />
+              <>
+                <AiUrl key={raw} raw={raw} localFindings={result.findings.map((f) => f.title)} qrKind={mode === "qr" ? qrType?.label : undefined} scenarioSlug={scenarioSlug} />
+                <AiScreenshot urlContext={raw} />
+              </>
             )}
           </>
         }

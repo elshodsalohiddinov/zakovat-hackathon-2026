@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { AiErrorCode, AiResponse } from "@/lib/ai/schemas";
 import { apiKey, readAiConfig } from "@/lib/ai/server/config";
-import { acquireSlot, clientKey, fail, readJson, releaseSlot, sameOrigin, takeToken } from "@/lib/ai/server/guard";
+import { acquireSlot, AI_PRIVATE_HEADERS, clientKey, fail, readJson, releaseSlot, sameOrigin, takeToken } from "@/lib/ai/server/guard";
 
 export class AiError extends Error {
   constructor(public code: AiErrorCode) {
@@ -133,8 +133,8 @@ export async function handleAi<I extends z.ZodType, O>(req: Request, opts: Handl
   if (!acquireSlot()) return fail("rate_limited", 5);
   try {
     const r = await opts.run(input.data, req.signal);
-    const res: AiResponse<O> = { ok: true, data: r.data, meta: { model: r.model, ms: r.ms, source: "gemini" }, ...(r.notices?.length ? { notices: r.notices } : {}) };
-    return Response.json(res, { headers: { "Cache-Control": "no-store" } });
+    const res: AiResponse<O> = { ok: true, data: r.data, meta: { model: r.model, ms: r.ms, source: "gemini", retention: "not_stored" }, ...(r.notices?.length ? { notices: r.notices } : {}) };
+    return Response.json(res, { headers: AI_PRIVATE_HEADERS });
   } catch (e) {
     const code = mapProviderError(e);
     // Faqat kod va vaqt yoziladi — matn, rasm yoki kalit EMAS.

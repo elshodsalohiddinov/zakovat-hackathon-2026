@@ -86,7 +86,7 @@ export function AiSection({ status, title, children, className, testId }: { stat
           <span className="block text-[14.5px] font-bold">{title}</span>
           <span className="block text-xs text-muted">Ixtiyoriy · faqat roziligingiz bilan · {status?.enabled ? `model: ${status.model}` : "hozir mavjud emas"}</span>
         </span>
-        <span className="text-sm font-semibold text-primary group-open:hidden">Ochish</span>
+        <span className="text-sm font-semibold text-primary group-open:hidden">AI tekshiruvini ochish</span>
         <span className="hidden text-sm font-semibold text-primary group-open:inline">Yopish</span>
       </summary>
       {opened && (
@@ -96,6 +96,7 @@ export function AiSection({ status, title, children, className, testId }: { stat
               {unavailable}
             </p>
           )}
+          {status?.enabled && <p className="rounded-xl border border-success-line bg-success-bg px-3 py-2 text-[12.5px] text-success">AI tayyor · so‘rov faqat tugmani bosganingizda yuboriladi · DalilBox serverida saqlanmaydi.</p>}
           {children}
         </div>
       )}

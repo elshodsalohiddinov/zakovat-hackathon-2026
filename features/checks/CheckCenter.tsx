@@ -84,7 +84,7 @@ export function CheckCenter({ initialTab, sample }: { initialTab: CheckTab; samp
       <details className="group mt-3 rounded-xl border border-line bg-surface px-3 text-[13px]" data-testid="check-disclaimer">
         <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 text-muted">
           <Lock className="size-4 shrink-0 text-primary" aria-hidden />
-          <span className="flex-1">Bank yoki davlat tasdig‘i emas — faqat siz kiritgan ma’lumot va matndagi belgilar. Hech narsa serverga yuborilmaydi.</span>
+          <span className="flex-1">Bank yoki davlat tasdig‘i emas. Lokal tekshiruv qurilmada; AI faqat rozilik va tugma bosilganda ishlaydi.</span>
           <span className="shrink-0 font-semibold text-primary">Batafsil</span>
           <ChevronDown className="size-4 shrink-0 text-primary transition-transform group-open:rotate-180" aria-hidden />
         </summary>
@@ -92,6 +92,7 @@ export function CheckCenter({ initialTab, sample }: { initialTab: CheckTab; samp
           <li>DalilBox bank, to‘lov tizimi yoki davlat organi bilan ulanmagan; to‘lovni tasdiqlamaydi.</li>
           <li>Natija — izohli qoidalar asosidagi belgilar. Bu firibgarlik ehtimoli foizi yoki huquqiy xulosa emas.</li>
           <li>Fayl va matnlar faqat shu brauzerda ishlanadi; saqlasangiz ham faqat shu qurilmada qoladi.</li>
+          <li>AI tanlansa, ekranda ko‘rsatilgan maskalangan nusxa Gemini’ga yuboriladi; DalilBox serverida saqlanmaydi.</li>
         </ul>
       </details>
 

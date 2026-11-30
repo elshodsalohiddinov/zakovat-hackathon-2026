@@ -146,7 +146,7 @@ export function AdminDashboard() {
             </li>
           </ul>
           <p className="mt-2 text-xs text-muted" data-testid="system-not-connected">
-            Bank, davlat API va server login — <b>ulanmagan</b>. Gemini AI — ixtiyoriy, faqat rozilik bilan (holati «Integratsiyalar»da).
+            Bank va davlat API — <b>ulanmagan</b>. Admin panel server sessiyasi bilan himoyalangan. Gemini AI — ixtiyoriy, faqat rozilik va tugma bosilganda (holati «Integratsiyalar»da).
           </p>
           <Link href="/admin/integratsiyalar" className="mt-3 inline-flex min-h-9 items-center text-sm font-semibold text-primary hover:underline">
             Integratsiyalar holati
