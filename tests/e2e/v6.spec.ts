@@ -62,7 +62,11 @@ test("V02 ishga 3 ta katta rasm: grid thumbnail, har biri ≤ 160px, saqlangan t
   await expect(pdfItem.getByTestId("thumb").locator("img")).toHaveCount(0);
   expect((await pdfItem.getByTestId("thumb").boundingBox())!.height).toBeLessThanOrEqual(160);
   // Lightbox va o'chirish
-  await page.getByTestId("evidence-item").first().getByTestId("thumb-open").click();
+  // Attachment IDs are generated independently, so IndexedDB order is not
+  // guaranteed. Pick an actual image card rather than assuming the first row.
+  const imageItem = page.getByTestId("evidence-item").filter({ hasNotText: "PDF" }).first();
+  await expect(imageItem.getByTestId("thumb").locator("img")).toBeVisible();
+  await imageItem.getByTestId("thumb-open").click();
   await expect(page.getByTestId("lightbox-image")).toBeVisible();
   await page.getByTestId("lightbox-close").click();
   await expect(page.getByTestId("lightbox")).toBeHidden();
@@ -194,6 +198,9 @@ test("V08 admin: mobil jadval karta ko‘rinishida, CSV audit BOM bilan, sahifal
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/admin/sozlamalar");
   await page.getByTestId("demo-seed").click();
+  // IndexedDB seed is asynchronous; wait for the UI confirmation before
+  // navigating so audit pagination does not race the write on slower runs.
+  await expect(page.getByTestId("demo-count")).toHaveText("2");
   await page.goto("/admin/audit");
   await expect(page.getByTestId("audit-page-info")).toBeVisible();
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByTestId("audit-export-csv").click()]);

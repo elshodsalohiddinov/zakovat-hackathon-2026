@@ -71,6 +71,39 @@ export interface AnalysisResult {
   limitations: string[];
   generatedAt: string;
   engineVersion: string;
+  /** Faqat havola/QR tekshiruvida: manba, umumiy holat va tashqi baza natijasi. Eski yozuvlarda bo'lmasligi mumkin. */
+  scan?: ScanMeta;
+}
+
+/** no_known_signals ≠ xavfsiz; unknown ≠ xavfsiz; tashqi bazada topilmagani ≠ xavf yo'q. */
+export type ScanOverall = "known_malicious" | "suspicious" | "no_known_signals" | "unknown" | "invalid";
+export type ScanInputType = "url" | "qr-url" | "qr-text" | "qr-wifi" | "qr-other";
+export type ExternalStatus = "not_requested" | "blocked_sensitive" | "blocked_private" | "unconfigured" | "checked" | "failed" | "rate_limited";
+
+export interface ExternalCheck {
+  status: ExternalStatus;
+  provider?: string;
+  /** full = to'liq havola; host = faqat https://domen/ sahifasi (to'liq havola obro'si EMAS). */
+  scope?: "full" | "host";
+  checkedAt?: string;
+  threats?: string[];
+  message?: string;
+}
+
+export interface ScanMeta {
+  inputType: ScanInputType;
+  /** Maxfiy qiymatlari yashirilgan ko'rinish (ekran, saqlash, PDF uchun). */
+  safeDisplay: string;
+  host?: string;
+  hostUnicode?: string;
+  sensitive: boolean;
+  /** Faqat parametr nomlari, qiymatlar emas. */
+  sensitiveKeys: string[];
+  overall: ScanOverall;
+  external: ExternalCheck;
+  /** QR matni ichidagi havolalar (maskalangan). */
+  extractedUrls?: string[];
+  rulesVersion: string;
 }
 
 export type CaseStatus = "draft" | "collecting" | "ready" | "closed";

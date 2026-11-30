@@ -31,7 +31,16 @@ export const MessageRequest = z.object({
 export const UrlRequest = z.object({
   consent,
   url: z.string().trim().min(3).max(AI_LIMITS.urlChars),
-  localFindings: z.array(z.string().max(200)).max(15),
+  /** Lokal qoidalar topgan dalillar: AI faqat shularga (va tashqi baza javobiga) tayanadi. */
+  evidence: z.array(z.object({ id: z.string().max(60), title: z.string().max(200), severity: z.enum(["info", "caution", "high"]) })).max(20),
+  external: z
+    .object({
+      status: z.enum(["not_requested", "blocked_sensitive", "blocked_private", "unconfigured", "checked", "failed", "rate_limited"]),
+      provider: z.string().max(60).optional(),
+      scope: z.enum(["full", "host"]).optional(),
+      threats: z.array(z.string().max(60)).max(5).optional(),
+    })
+    .optional(),
   qrKind: z.string().max(40).optional(),
 });
 
@@ -91,12 +100,22 @@ export const MessageAnalysis = z.object({
 export type MessageAnalysis = z.infer<typeof MessageAnalysis>;
 
 export const UrlExplanation = z.object({
-  summary: z.string(),
-  points: z.array(z.object({ label: z.string(), explanation: z.string() })),
-  notChecked: z.array(z.string()),
-  saferSteps: z.array(z.string()),
+  summary: z.string().describe("1-2 jumla: faqat berilgan dalillarga asoslangan xulosa."),
+  risks: z.array(
+    z.object({
+      label: z.string(),
+      explanation: z.string(),
+      evidenceId: z.string().describe("Berilgan dalil ID si (masalan url-userinfo) yoki tashqi baza uchun 'external'. Boshqa qiymat bo'lmasin."),
+    }),
+  ),
+  whatKnown: z.array(z.string()).describe("Dalillardan aniq ma'lum bo'lgan narsalar."),
+  whatUnknown: z.array(z.string()).describe("Tekshirilmagan va bilinmaydigan narsalar."),
+  safeNextSteps: z.array(z.string()),
 });
 export type UrlExplanation = z.infer<typeof UrlExplanation>;
+
+/** Server qayta ishlagan javob: dalilsiz bandlar olib tashlangan, qo'llab-quvvatlovchi dalil ID lari va cheklov qo'shilgan. */
+export type UrlExplanationResult = UrlExplanation & { supportingEvidenceIds: string[]; limitation: string };
 
 export const ScreenshotAnalysis = z.object({
   summary: z.string(),

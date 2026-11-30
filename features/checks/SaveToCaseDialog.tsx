@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CircleCheck } from "lucide-react";
 import type { AnalysisResult, OwnerRole } from "@/types/domain";
 import { Button, ButtonLink, Callout } from "@/components/ui/basic";
@@ -8,7 +8,7 @@ import { Input, Select } from "@/components/ui/form";
 import { Dialog, useToast } from "@/components/ui/overlay";
 import { useCases, useScenarios } from "@/lib/db/hooks";
 import { addAttachment, addObservation, createCase } from "@/lib/db/repo";
-import { storageMessage } from "@/lib/db/db";
+import { db, isInAppBrowser, requestPersistence, storageMessage } from "@/lib/db/db";
 import { ROLE_LABEL } from "@/lib/format";
 import { newId, nowIso } from "@/lib/security/sanitize";
 
@@ -38,6 +38,12 @@ export function SaveToCaseDialog({ open, onClose, result, inputSummary, file, sc
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [env, setEnv] = useState<{ inApp: boolean; host: string } | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- brauzer ma'lumoti faqat mijozda ma'lum
+    setEnv({ inApp: isInAppBrowser(navigator.userAgent), host: location.host });
+  }, []);
 
   function close() {
     setSavedId(null);
@@ -65,6 +71,10 @@ export function SaveToCaseDialog({ open, onClose, result, inputSummary, file, sc
         await addObservation(id, { inputSummary, result });
       }
       if (file) await addAttachment(id, file, { sourceDescription: "Tekshiruv markazidan qo‘shilgan" });
+      // «Saqlandi» faqat yozuv bazadan qayta o'qilgandan keyin ko'rsatiladi (tranzaksiya haqiqatan yakunlangan).
+      const stored = await db.cases.get(id);
+      if (!stored || stored.observations.length === 0) throw new Error("not-persisted");
+      setPersisted(await requestPersistence());
       setSavedId(id);
       toast("Tekshiruv natijasi shu qurilmadagi ishga saqlandi.");
     } catch (e) {
@@ -106,7 +116,10 @@ export function SaveToCaseDialog({ open, onClose, result, inputSummary, file, sc
         <div className="flex flex-col items-center py-4 text-center" data-testid="save-success">
           <CircleCheck className="size-12 text-success" aria-hidden />
           <p className="mt-2 text-lg font-bold">Saqlandi</p>
-          <p className="mt-1 text-sm text-muted">Natija faqat shu qurilmadagi brauzeringizda saqlanadi. Endi dalil fayllarini qo‘shishingiz yoki murojaat tayyorlashingiz mumkin.</p>
+          <p className="mt-1 text-sm text-muted">Natija faqat shu qurilmadagi brauzeringizda{env ? ` (${env.host})` : ""} saqlanadi. Endi dalil fayllarini qo‘shishingiz yoki murojaat tayyorlashingiz mumkin.</p>
+          <p className="mt-2 text-xs text-muted" data-testid="save-persisted">
+            {persisted === true ? "Brauzer doimiy saqlashga ruxsat berdi." : "Brauzer doimiy saqlashni kafolatlamadi: muhim ishlar uchun «Dalillarim» sahifasidan zaxira nusxa oling."}
+          </p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -164,7 +177,12 @@ export function SaveToCaseDialog({ open, onClose, result, inputSummary, file, sc
               {error}
             </Callout>
           )}
-          <p className="text-xs text-muted">Ma’lumot serverga yuborilmaydi. Brauzer ma’lumotlari tozalansa, u ham o‘chadi.</p>
+          {env?.inApp && (
+            <div data-testid="inapp-warning">
+              <Callout tone="warning">Siz ilova (Telegram, Instagram va h.k.) ichidagi brauzerdasiz. Bunday brauzerda saqlangan ma’lumot ilova yopilganda o‘chishi mumkin. Saytni Chrome yoki Safari’da oching.</Callout>
+            </div>
+          )}
+          <p className="text-xs text-muted">Ma’lumot serverga yuborilmaydi va boshqa qurilmaga sinxronlanmaydi. Faqat shu brauzerda{env ? ` va shu manzilda (${env.host})` : ""} ko‘rinadi; brauzer ma’lumotlari tozalansa yoki inkognito oyna yopilsa, u ham o‘chadi.</p>
         </div>
       )}
     </Dialog>

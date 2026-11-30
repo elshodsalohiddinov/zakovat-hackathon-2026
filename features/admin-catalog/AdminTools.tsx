@@ -19,6 +19,7 @@ import { downloadBlob, fmtBytes, fmtDateTime, todayIsoDate } from "@/lib/format"
 import { ENGINE_VERSION } from "@/lib/rules/engine";
 import { toCsv } from "@/lib/export/csv";
 import { GeminiAdmin } from "@/features/ai/GeminiAdmin";
+import { fetchReputationStatus, type ReputationStatus } from "@/lib/scan/provider-client";
 import { AiMessage } from "@/features/ai/AiMessage";
 import { type LabOutcome, runAnalysis, runLabTest } from "@/lib/rules/lab";
 import { newId, sanitizeText } from "@/lib/security/sanitize";
@@ -538,9 +539,15 @@ export function IntegrationsAdmin() {
   const [pdf, setPdf] = useState<Probe>("idle");
   const [qr, setQr] = useState<Probe>("idle");
   const [host, setHost] = useState("");
+  const [webRisk, setWebRisk] = useState<ReputationStatus | null | undefined>(undefined);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- manzil faqat brauzerda ma'lum
     setHost(window.location.host);
+    let alive = true;
+    void fetchReputationStatus().then((s) => alive && setWebRisk(s));
+    return () => {
+      alive = false;
+    };
   }, []);
 
   async function probePdf() {
@@ -568,7 +575,15 @@ export function IntegrationsAdmin() {
   const rows: { name: string; purpose: string; status: React.ReactNode; note: string; action?: React.ReactNode; live: boolean }[] = [
     { live: true, name: "A. Lokal xotira (IndexedDB)", purpose: "Ishlar, dalil fayllari, katalog va sozlamalarni shu brauzerda saqlash.", status: <Flag ok={storageOk} yes="ISHLAYAPTI" no="XATO" />, note: "Brauzer xususiyati. Ma’lumot serverga chiqmaydi." },
     { live: true, name: "B. PDF generatori", purpose: "Murojaat qoralamasini A4 PDF ga aylantirish (o‘zbek lotin va kirill).", status: <ProbeBadge state={pdf} />, note: "pdf-lib + DejaVu Sans, brauzer ichida.", action: <Button size="sm" variant="outline" onClick={probePdf} data-testid="probe-pdf">Sinab ko‘rish</Button> },
-    { live: true, name: "C. QR o‘quvchi", purpose: "QR rasm ichidagi matn yoki havolani ochmasdan o‘qish.", status: <ProbeBadge state={qr} />, note: "jsQR, brauzer ichida. Havola avtomatik ochilmaydi.", action: <Button size="sm" variant="outline" onClick={probeQr} data-testid="probe-qr">Sinab ko‘rish</Button> },
+    { live: true, name: "C. QR o‘quvchi", purpose: "QR rasm yoki kamera kadri ichidagi matnni ochmasdan o‘qish.", status: <ProbeBadge state={qr} />, note: "BarcodeDetector / jsQR, brauzer ichida. Kamera faqat tugma bosilganda yoqiladi; havola avtomatik ochilmaydi.", action: <Button size="sm" variant="outline" onClick={probeQr} data-testid="probe-qr">Sinab ko‘rish</Button> },
+    {
+      live: Boolean(webRisk?.configured),
+      name: "E. Tashqi xavf bazasi (Google Web Risk)",
+      purpose: "Havolani ma’lum zararli/fishing ro‘yxatida qidirish — faqat foydalanuvchi roziligi va tugmasi bilan.",
+      status: webRisk === undefined ? <Badge>…</Badge> : webRisk?.configured ? <Badge tone="success">KALIT SOZLANGAN</Badge> : <Badge>ULANMAGAN</Badge>,
+      note: webRisk?.configured ? "Server → Google so‘rovi; maxfiy havola va ichki manzillar yuborilmaydi. Narx va shartlarni Google Cloud’da tekshiring." : "WEB_RISK_API_KEY sozlanmagan. Foydalanuvchiga «tashqi baza tekshirilmadi» deb ko‘rsatiladi.",
+    },
+    { live: false, name: "J. Sayt xatti-harakatini izolyatsiyada tekshirish", purpose: "Saytni sandbox’da ochib, yo‘naltirish, yuklab olish va ruxsat so‘rovlarini kuzatish.", status: <Badge>ULANMAGAN</Badge>, note: "Xavfsiz izolyatsiyalangan provayder yo‘q. Oddiy server yoki Playwright bilan almashtirilmaydi — sayt hech qachon ochilmaydi." },
     { live: false, name: "D. Lokal OCR (brauzerda)", purpose: "Chek rasmidan summa va sanani qurilmaning o‘zida o‘qish.", status: <Badge>ULANMAGAN</Badge>, note: "Lokal OCR yo‘q. Ixtiyoriy o‘qish faqat yuqoridagi Gemini orqali, rozilik bilan. Har qanday o‘qish bank tasdig‘i emas." },
     { live: false, name: "F. Bank va to‘lov tizimlari", purpose: "Sotuvchining o‘z tranzaksiyasini rasmiy API orqali tekshirish.", status: <Badge tone="primary">REJADA</Badge>, note: "Hozir to‘lovni bankdan tekshirish YO‘Q. Faqat rasmiy shartnoma va ruxsat bo‘lgandagina mumkin." },
     { live: false, name: "G. Bulutli login va ma’lumotlar bazasi", purpose: "Akkaunt, qurilmalararo sinxronlash, haqiqiy admin.", status: <Badge tone="primary">REJADA</Badge>, note: "Hozir foydalanuvchi akkauntlari va markaziy baza yo‘q." },

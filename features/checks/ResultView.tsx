@@ -6,6 +6,7 @@ import type { AnalysisResult, Finding, Severity, Source } from "@/types/domain";
 import { Badge, cx } from "@/components/ui/basic";
 import { SEVERITY_LABEL, fmtDateTime } from "@/lib/format";
 import { compareLabel } from "@/lib/receipt/compare";
+import { overallHeadline, overallSummary, sourceLine } from "@/lib/scan/overall";
 
 const SEV_TONE: Record<Severity, "neutral" | "warning" | "danger"> = { info: "neutral", caution: "warning", high: "danger" };
 const SEV_ICON: Record<Severity, ReactNode> = {
@@ -16,6 +17,7 @@ const SEV_ICON: Record<Severity, ReactNode> = {
 
 export function resultHeadline(result: AnalysisResult): string {
   if (result.kind === "receipt") return compareLabel(result.compare);
+  if (result.scan) return overallHeadline(result);
   const n = result.findings.length;
   if (result.state === "findings") return result.level === "high" ? `Ehtiyot bo‘ling — ${n} ta xavf belgisi topildi` : `Diqqat qiling — ${n} ta belgi topildi`;
   if (result.state === "no-findings") return "Belgi topilmadi";
@@ -28,6 +30,7 @@ function summary(result: AnalysisResult): string {
     if (result.compare === "MISMATCH") return "Kiritilgan ma’lumotlar orasida farq bor. Bu firibgarlik hukmi emas, lekin mahsulotni topshirishdan oldin tekshiring.";
     return "Bank ilovangizda kirimni o‘zingiz tekshirib, ko‘rgan ma’lumotingizni kiriting.";
   }
+  if (result.scan) return overallSummary(result);
   if (result.state === "findings") return "Bu xulosa emas va foiz emas — matndagi aniq belgilar ro‘yxati.";
   if (result.state === "no-findings") return "Ko‘rib chiqilgan matnda belgi topilmadi. Bu xavfsizlik kafolati emas.";
   return result.limitations[0] ?? "Tekshirish uchun ma’lumot yetarli emas.";
@@ -39,6 +42,7 @@ function nextStep(result: AnalysisResult): string {
     if (result.compare === "MISMATCH") return "Mahsulotni topshirmang. Bank ilovasida kirimni tekshiring va yozishmani dalil sifatida saqlang.";
     return "Bank ilovangizni o‘zingiz oching (xabardagi havola orqali emas) va kirim bor-yo‘qligini tekshiring.";
   }
+  if (result.scan?.overall === "known_malicious") return "Havolani ochmang, hech kimga yubormang. Agar ochgan bo‘lsangiz va ma’lumot kiritgan bo‘lsangiz — parolni almashtiring va bankingizga rasmiy raqam orqali murojaat qiling.";
   const top = [...result.findings].sort((a, b) => (a.severity === "high" ? -1 : 0) - (b.severity === "high" ? -1 : 0))[0];
   if (top) return top.advice;
   if (result.state === "no-findings") return "Pul, kod yoki karta ma’lumoti so‘ralgan bo‘lsa, baribir xizmatning rasmiy kanali orqali o‘zingiz tekshiring.";
@@ -99,7 +103,28 @@ interface Props {
 export function ResultView({ result, sources = [], children, actions, focusOnMount, compact }: Props) {
   const headRef = useRef<HTMLHeadingElement>(null);
   const [showAll, setShowAll] = useState(false);
-  const tone = result.kind === "receipt" ? (result.compare === "MATCH" ? "success" : result.compare === "MISMATCH" ? "danger" : "neutral") : result.state === "findings" ? (result.level === "high" ? "danger" : "warning") : result.state === "no-findings" ? "success" : "neutral";
+  const scan = result.scan;
+  // Havola/QR: «belgi topilmadi» yashil «xavfsiz» bo'lib ko'rinmasligi kerak — neytral rang.
+  const tone = scan
+    ? scan.overall === "known_malicious" || (scan.overall === "suspicious" && result.level === "high")
+      ? "danger"
+      : scan.overall === "suspicious"
+        ? "warning"
+        : "neutral"
+    : result.kind === "receipt"
+      ? result.compare === "MATCH"
+        ? "success"
+        : result.compare === "MISMATCH"
+          ? "danger"
+          : "neutral"
+      : result.state === "findings"
+        ? result.level === "high"
+          ? "danger"
+          : "warning"
+        : result.state === "no-findings"
+          ? "success"
+          : "neutral";
+  const origin = scan ? sourceLine(result) : null;
   const Icon = tone === "danger" || tone === "warning" ? CircleAlert : tone === "success" ? CircleCheck : CircleHelp;
   const head = { danger: "bg-danger-bg text-danger", warning: "bg-warning-bg text-warning", success: "bg-success-bg text-success", neutral: "bg-bg text-muted" }[tone];
   const visible = showAll ? result.findings : result.findings.slice(0, 3);
@@ -117,6 +142,7 @@ export function ResultView({ result, sources = [], children, actions, focusOnMou
       data-testid="result"
       data-state={result.state}
       data-compare={result.compare ?? ""}
+      data-overall={scan?.overall ?? ""}
       aria-live="polite"
     >
       <header className={cx("flex items-start gap-3 px-4 py-3.5", head)}>
@@ -126,6 +152,11 @@ export function ResultView({ result, sources = [], children, actions, focusOnMou
             {resultHeadline(result)}
           </h2>
           <p className="mt-0.5 text-[13.5px] text-ink/80">{summary(result)}</p>
+          {origin && (
+            <p className="mt-1.5 text-[12px] text-ink/70" data-testid="result-sources">
+              Manba: {origin.local} · Tashqi baza: <span data-testid="result-external">{origin.external}</span> · {fmtDateTime(result.generatedAt)}
+            </p>
+          )}
         </div>
       </header>
 
@@ -154,18 +185,32 @@ export function ResultView({ result, sources = [], children, actions, focusOnMou
           </div>
         )}
 
-        {result.details.length > 0 && (
-          <dl className="grid gap-x-3 gap-y-1.5 rounded-xl border border-line p-3 text-[13px] sm:grid-cols-[140px_1fr]">
-            {result.details.map((d) => (
-              <div key={d.label} className="contents">
-                <dt className="text-muted">{d.label}</dt>
-                <dd className="min-w-0 font-medium break-all" data-testid={`detail-${d.label}`}>
-                  {d.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        {result.details.length > 0 &&
+          (() => {
+            const dl = (
+              <dl className="grid gap-x-3 gap-y-1.5 rounded-xl border border-line p-3 text-[13px] sm:grid-cols-[140px_1fr]">
+                {result.details.map((d) => (
+                  <div key={d.label} className="contents">
+                    <dt className="text-muted">{d.label}</dt>
+                    <dd className="min-w-0 font-medium break-all" data-testid={`detail-${d.label}`}>
+                      {d.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            );
+            return scan ? (
+              <details className="group" data-testid="result-details">
+                <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-sm font-bold">
+                  Batafsil dalillar va texnik tafsilotlar
+                  <ChevronDown className="size-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+                <div className="mt-1">{dl}</div>
+              </details>
+            ) : (
+              dl
+            );
+          })()}
 
         <div className="rounded-xl bg-bg p-3">
           <h3 className="text-sm font-bold">Nima tekshirilmadi</h3>

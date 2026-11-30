@@ -30,6 +30,27 @@ const analysisResult = z.object({
   limitations: z.array(str(600)).max(30),
   generatedAt: str(40),
   engineVersion: str(20),
+  scan: z
+    .object({
+      inputType: z.enum(["url", "qr-url", "qr-text", "qr-wifi", "qr-other"]),
+      safeDisplay: str(2500),
+      host: str(300).optional(),
+      hostUnicode: str(300).optional(),
+      sensitive: z.boolean(),
+      sensitiveKeys: z.array(str(60)).max(30),
+      overall: z.enum(["known_malicious", "suspicious", "no_known_signals", "unknown", "invalid"]),
+      external: z.object({
+        status: z.enum(["not_requested", "blocked_sensitive", "blocked_private", "unconfigured", "checked", "failed", "rate_limited"]),
+        provider: str(60).optional(),
+        scope: z.enum(["full", "host"]).optional(),
+        checkedAt: str(40).optional(),
+        threats: z.array(str(60)).max(10).optional(),
+        message: str(300).optional(),
+      }),
+      extractedUrls: z.array(str(700)).max(10).optional(),
+      rulesVersion: str(20),
+    })
+    .optional(),
 });
 
 const caseStatus = z.enum(["draft", "collecting", "ready", "closed"]);

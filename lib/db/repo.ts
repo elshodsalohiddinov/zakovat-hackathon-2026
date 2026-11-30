@@ -1,4 +1,4 @@
-import { db } from "@/lib/db/db";
+import { db, requestPersistence } from "@/lib/db/db";
 import type { Attachment, AuditEntry, CaseEvent, CaseRecord, CaseStatus, Observation, Scenario } from "@/types/domain";
 import { newId, nowIso, safeFileName, sanitizeText } from "@/lib/security/sanitize";
 import { DEFAULT_SCENARIOS } from "@/data/default-scenarios";
@@ -58,6 +58,8 @@ export async function createCase(input: NewCaseInput): Promise<CaseRecord> {
     updatedAt: now,
   };
   await db.cases.add(record);
+  // Birinchi ish saqlanganda brauzerdan doimiy saqlash so'raladi (avtomatik tozalanishdan himoya).
+  if (!input.isDemo) void requestPersistence();
   await logAudit("case", "create", record.id, `Ish yaratildi (holat: ${input.scenario?.slug ?? "tanlanmagan"})`);
   return record;
 }

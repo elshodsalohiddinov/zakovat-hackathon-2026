@@ -89,3 +89,49 @@ export function storageMessage(err: unknown): string {
   }
   return STORAGE_ERROR;
 }
+
+/**
+ * Brauzerdan «doimiy saqlash»ni so'raydi: aks holda joy tanqis bo'lganda yoki (Safari) uzoq foydalanilmaganda
+ * IndexedDB avtomatik tozalanishi mumkin. Faqat foydalanuvchi saqlash tugmasini bosganda chaqiriladi.
+ */
+export async function requestPersistence(): Promise<boolean | null> {
+  try {
+    if (typeof navigator === "undefined" || !navigator.storage?.persist) return null;
+    if (await navigator.storage.persisted()) return true;
+    return await navigator.storage.persist();
+  } catch {
+    return null;
+  }
+}
+
+/** Telegram, Instagram, Facebook, TikTok kabi ilovalar ichidagi brauzer: yopilganda ma'lumot o'chishi mumkin. */
+export function isInAppBrowser(ua: string): boolean {
+  return /Instagram|FBAN|FBAV|FB_IAB|Telegram|Line\/|MicroMessenger|TikTok|musical_ly|Snapchat|; wv\)/i.test(ua);
+}
+
+export interface StorageHealth {
+  indexedDb: boolean;
+  persisted: boolean | null;
+  usageMb: number | null;
+  quotaMb: number | null;
+  inApp: boolean;
+  origin: string;
+}
+
+export async function storageHealth(): Promise<StorageHealth> {
+  const indexedDb = await checkStorage();
+  let persisted: boolean | null = null;
+  let usageMb: number | null = null;
+  let quotaMb: number | null = null;
+  try {
+    if (navigator.storage?.persisted) persisted = await navigator.storage.persisted();
+    if (navigator.storage?.estimate) {
+      const e = await navigator.storage.estimate();
+      usageMb = e.usage != null ? Math.round(e.usage / 1024 / 102.4) / 10 : null;
+      quotaMb = e.quota != null ? Math.round(e.quota / 1024 / 1024) : null;
+    }
+  } catch {
+    // ixtiyoriy ma'lumot
+  }
+  return { indexedDb, persisted, usageMb, quotaMb, inApp: isInAppBrowser(navigator.userAgent), origin: location.host };
+}

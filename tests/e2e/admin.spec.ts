@@ -262,9 +262,12 @@ test("A10 audit o‘zgarishlarni yozadi, lekin ish matnini yozmaydi", async ({ p
 test("A11 integratsiyalar haqiqiy holatni ko‘rsatadi; PDF va QR sinovi brauzerda bajariladi", async ({ page }) => {
   await page.goto("/admin/integratsiyalar");
   const rows = page.getByTestId("integration-row");
-  await expect(rows).toHaveCount(8);
+  await expect(rows).toHaveCount(10);
   await expect(page.getByTestId("integrations-live").getByTestId("integration-row")).toHaveCount(4);
-  await expect(page.getByTestId("integrations-off").getByTestId("integration-row")).toHaveCount(4);
+  // Web Risk kaliti testda yo'q → «ulanmagan»; sandbox ham ulanmagan.
+  await expect(page.getByTestId("integrations-off").getByTestId("integration-row")).toHaveCount(6);
+  await expect(rows.filter({ hasText: "Google Web Risk" })).toContainText("ULANMAGAN");
+  await expect(rows.filter({ hasText: "izolyatsiyada" })).toContainText("ULANMAGAN");
   await expect(rows.filter({ hasText: "OCR" })).toContainText("ULANMAGAN");
   // Gemini alohida kartada: production'da (bu testlar) yoqilmagan, sinov tugmasi o'chiq, kalit qiymati ko'rinmaydi.
   await expect(page.getByTestId("gemini-card")).toBeVisible();

@@ -1,40 +1,60 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, ExternalLink, Link2, QrCode, RotateCcw } from "lucide-react";
-import type { AnalysisResult } from "@/types/domain";
+import { Camera, Copy, ExternalLink, FileDown, Link2, QrCode, RotateCcw, ScanSearch } from "lucide-react";
+import type { AnalysisResult, ExternalCheck } from "@/types/domain";
 import { Badge, Button, ButtonLink, Callout, Card, DemoBadge, cx } from "@/components/ui/basic";
 import { FileDrop, Input } from "@/components/ui/form";
 import { ConfirmDialog, useToast } from "@/components/ui/overlay";
 import { FileRow } from "@/components/common/Files";
 import { CheckHelp, CheckLayout, ResultView } from "@/features/checks/ResultView";
 import { SaveToCaseDialog } from "@/features/checks/SaveToCaseDialog";
+import { ExternalCheckCard } from "@/features/checks/ExternalCheckCard";
+import { QrCamera } from "@/features/checks/QrCamera";
 import { useRules, useSources } from "@/lib/db/hooks";
 import { analyzeQrContent, analyzeUrl, classifyQr } from "@/lib/rules/url";
-import { decodeQrFromFile } from "@/lib/qr/decode";
+import { extractUrls } from "@/lib/scan/qr-payload";
+import { applyExternal, scanReportText } from "@/lib/scan/overall";
+import { MAX_URL_CHARS } from "@/lib/scan/url-normalize";
+import { QrImageError, decodeQrFromFile } from "@/lib/qr/decode";
 import { MAX_FILE_LABEL, validateFile } from "@/lib/security/sanitize";
 import { AiUrl } from "@/features/ai/AiUrl";
+import { sanitizeUrlForAi } from "@/lib/ai/redact";
 import { AiScreenshot } from "@/features/ai/AiScreenshot";
 
-type Mode = "url" | "qr";
+type Mode = "url" | "qr" | "camera";
 
-export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, split }: { initialMode?: Mode; scenarioSlug?: string; scenarioId?: string; split?: boolean }) {
+const MODES: { id: Mode; label: string; icon: typeof Link2 }[] = [
+  { id: "url", label: "Havola", icon: Link2 },
+  { id: "qr", label: "QR rasm", icon: QrCode },
+  { id: "camera", label: "Kamera", icon: Camera },
+];
+
+export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, split }: { initialMode?: "url" | "qr"; scenarioSlug?: string; scenarioId?: string; split?: boolean }) {
   const rules = useRules();
   const sources = useSources();
   const toast = useToast();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [url, setUrl] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  /** Asl matn faqat xotirada (tahlil va tashqi tekshiruv uchun); ekranda va saqlashda maskalangan ko'rinish ishlatiladi. */
   const [raw, setRaw] = useState<string | null>(null);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [demo, setDemo] = useState(false);
+  const [cameraOn, setCameraOn] = useState(false);
   const [copyOpen, setCopyOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
 
   const tool = sources.find((s) => s.id === "src-digital-tools" && s.enabled);
-  const qrType = mode === "qr" && raw !== null ? classifyQr(raw) : null;
+  const fromQr = mode !== "url";
+  const qrType = fromQr && raw !== null ? classifyQr(raw) : null;
+  const scan = result?.scan;
+  const isUrlResult = scan?.inputType === "url" || scan?.inputType === "qr-url";
+  const display = scan && (scan.sensitive || scan.inputType === "qr-wifi") ? scan.safeDisplay : (raw ?? "");
+  const extracted = raw !== null && (scan?.inputType === "qr-text" || scan?.inputType === "qr-other") ? extractUrls(raw) : [];
 
   function reset() {
     setUrl("");
@@ -43,6 +63,7 @@ export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, spli
     setResult(null);
     setError("");
     setDemo(false);
+    setCameraOn(false);
   }
 
   function checkUrl() {
@@ -54,6 +75,11 @@ export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, spli
     }
     setRaw(url.trim());
     setResult(analyzeUrl(url, rules, { scenarioId }));
+  }
+
+  function showQr(content: string) {
+    setRaw(content);
+    setResult(analyzeQrContent(content, rules, scenarioId));
   }
 
   async function onQr(files: File[], isDemo = false) {
@@ -73,10 +99,9 @@ export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, spli
         setError("Rasmdan QR-kod o‘qilmadi. Rasm aniq va QR to‘liq ko‘ringaniga ishonch hosil qiling.");
         return;
       }
-      setRaw(content);
-      setResult(analyzeQrContent(content, rules, scenarioId));
-    } catch {
-      setError("Rasmni o‘qib bo‘lmadi. Boshqa rasm bilan urinib ko‘ring.");
+      showQr(content);
+    } catch (e) {
+      setError(e instanceof QrImageError && e.code === "too_large" ? "Rasm o‘lchami juda katta (40 megapikseldan ortiq). Skrinshot oling yoki rasmni kichraytiring." : "Rasmni o‘qib bo‘lmadi. Boshqa rasm bilan urinib ko‘ring.");
     } finally {
       setBusy(false);
     }
@@ -92,39 +117,67 @@ export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, spli
     }
   }
 
+  function inspectExtracted(u: string) {
+    setRaw(u);
+    setResult(analyzeUrl(u, rules, { scenarioId, kind: "qr", inputType: "qr-url" }));
+  }
+
+  function onExternal(e: ExternalCheck) {
+    setResult((r) => (r ? applyExternal(r, e) : r));
+  }
+
   async function copy() {
     try {
-      await navigator.clipboard.writeText(raw ?? "");
-      toast("Matn nusxalandi. Ochishdan oldin manzilni yana bir bor o‘qing.", "info");
+      await navigator.clipboard.writeText(display);
+      toast(scan?.sensitive ? "Maxfiy qismlari yashirilgan nusxa olindi." : "Matn nusxalandi. Ochishdan oldin manzilni yana bir bor o‘qing.", "info");
     } catch {
       toast("Nusxalab bo‘lmadi. Matnni qo‘lda belgilab oling.", "error");
     }
     setCopyOpen(false);
   }
 
+  async function downloadPdf() {
+    if (!result) return;
+    setPdfBusy(true);
+    try {
+      const { buildPdfInBrowser } = await import("@/lib/export/pdf");
+      const blob = await buildPdfInBrowser({ title: "DalilBox: havola / QR tekshiruvi xulosasi", body: scanReportText(result), footer: "DalilBox · lokal tahlil · rasmiy xavfsizlik sertifikati emas" });
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = `DalilBox_Havola_tekshiruvi_${result.generatedAt.slice(0, 10)}.pdf`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(href), 10_000);
+    } catch {
+      toast("PDF yaratib bo‘lmadi.", "error");
+    } finally {
+      setPdfBusy(false);
+    }
+  }
+
   const form = (
     <Card>
-      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Tekshiruv usuli">
-        {(["url", "qr"] as const).map((m) => (
+      <div className="grid grid-cols-3 gap-1 rounded-xl bg-bg p-1" role="radiogroup" aria-label="Tekshiruv usuli">
+        {MODES.map((m) => (
           <button
-            key={m}
+            key={m.id}
             type="button"
             role="radio"
-            aria-checked={mode === m}
-            data-testid={`mode-${m}`}
+            aria-checked={mode === m.id}
+            data-testid={`mode-${m.id}`}
             onClick={() => {
-              setMode(m);
+              setMode(m.id);
               reset();
             }}
-            className={cx("inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors", mode === m ? "border-primary bg-tint text-primary-dark ring-1 ring-primary" : "border-line bg-surface hover:border-primary-soft")}
+            className={cx("inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold transition-colors", mode === m.id ? "bg-surface text-primary-dark shadow-card ring-1 ring-primary" : "text-muted hover:text-ink")}
           >
-            {m === "url" ? <Link2 className="size-4" aria-hidden /> : <QrCode className="size-4" aria-hidden />}
-            {m === "url" ? "Havola yozish" : "QR rasm yuklash"}
+            <m.icon className="size-4" aria-hidden />
+            {m.label}
           </button>
         ))}
       </div>
 
-      {mode === "url" ? (
+      {mode === "url" && (
         <form
           className="mt-4 space-y-3"
           onSubmit={(e) => {
@@ -140,22 +193,25 @@ export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, spli
               setUrl(e.target.value);
               setResult(null);
             }}
-            maxLength={2000}
+            maxLength={MAX_URL_CHARS}
             autoComplete="off"
             spellCheck={false}
+            inputMode="url"
             helper="Havola ochilmaydi va unga so‘rov yuborilmaydi — faqat yozilishi tahlil qilinadi."
             data-testid="url-input"
           />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" data-testid="url-check">
-              Tahlil qilish
+              <ScanSearch className="size-4" aria-hidden /> Tekshirish
             </Button>
-            <Button variant="outline" onClick={reset} data-testid="url-reset">
+            <Button variant="ghost" onClick={reset} data-testid="url-reset">
               <RotateCcw className="size-4" aria-hidden /> Tozalash
             </Button>
           </div>
         </form>
-      ) : (
+      )}
+
+      {mode === "qr" && (
         <div className="mt-4 space-y-3">
           {file ? (
             <FileRow
@@ -185,9 +241,38 @@ export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, spli
               </span>
             )}
           </div>
-          <p className="text-[12.5px] text-muted">QR rasmining chiroyli yoki rasmiy ko‘rinishi uning xavfsizligini isbotlamaydi. Muhimi — ichidagi matn.</p>
         </div>
       )}
+
+      {mode === "camera" && (
+        <div className="mt-4 space-y-3">
+          {cameraOn ? (
+            <QrCamera
+              onResult={(text) => {
+                setCameraOn(false);
+                showQr(text);
+              }}
+              onClose={() => setCameraOn(false)}
+            />
+          ) : (
+            <>
+              <Button
+                onClick={() => {
+                  setResult(null);
+                  setRaw(null);
+                  setError("");
+                  setCameraOn(true);
+                }}
+                data-testid="camera-start"
+              >
+                <Camera className="size-4" aria-hidden /> {raw !== null ? "Yana skanerlash" : "Kamerani yoqish"}
+              </Button>
+              <p className="text-[12.5px] text-muted">Brauzer kamera ruxsatini so‘raydi. Kadrlar qurilmada tahlil qilinadi; kod topilishi bilan kamera o‘chadi.</p>
+            </>
+          )}
+        </div>
+      )}
+
       {error && (
         <Callout tone="danger" role="alert" className="mt-3">
           <span data-testid="urlqr-error">{error}</span>
@@ -207,7 +292,10 @@ export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, spli
             <Button onClick={() => setSaveOpen(true)} data-testid="add-to-case">
               Dalilga qo‘shish
             </Button>
-            <ButtonLink href="/murojaat" variant="outline">
+            <Button variant="outline" onClick={downloadPdf} loading={pdfBusy} data-testid="scan-pdf">
+              <FileDown className="size-4" aria-hidden /> PDF xulosa
+            </Button>
+            <ButtonLink href="/murojaat" variant="ghost">
               Murojaat tayyorlash
             </ButtonLink>
             {tool && (
@@ -221,7 +309,7 @@ export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, spli
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-semibold">
-              {mode === "qr" ? "QR ichidagi matn" : "Kiritilgan havola"} <span className="font-normal text-muted">(oddiy matn, bosilmaydi)</span>
+              {fromQr ? "QR ichidagi matn" : "Kiritilgan havola"} <span className="font-normal text-muted">(oddiy matn, bosilmaydi)</span>
             </p>
             {qrType && (
               <Badge tone="primary" className="shrink-0">
@@ -230,18 +318,43 @@ export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, spli
             )}
           </div>
           <pre className="mt-2 max-h-32 overflow-auto rounded-xl border border-line bg-bg p-2.5 font-mono text-[12.5px] break-all whitespace-pre-wrap" data-testid="raw-content">
-            {raw}
+            {display}
           </pre>
-          <Button variant="outline" size="sm" className="mt-2" onClick={() => setCopyOpen(true)} data-testid="copy-raw">
+          {scan && (scan.sensitive || scan.inputType === "qr-wifi") && (
+            <p className="mt-1 text-[12px] text-muted" data-testid="masked-note">
+              Maxfiy qismlar (token, parol, kod) «•••» bilan yashirildi — ular saqlanmaydi va AI’ga yuborilmaydi.
+            </p>
+          )}
+          {scan?.hostUnicode && scan.host && scan.hostUnicode !== scan.host && (
+            <p className="mt-1 text-[12.5px]" data-testid="idn-note">
+              Ko‘rinishi: <b>{scan.hostUnicode}</b> · haqiqiy yozilishi: <code className="font-mono">{scan.host}</code>
+            </p>
+          )}
+          <Button variant="ghost" size="sm" className="mt-1" onClick={() => setCopyOpen(true)} data-testid="copy-raw">
             <Copy className="size-4" aria-hidden /> Matnni nusxalash
           </Button>
+          {extracted.length > 0 && (
+            <div className="mt-2 rounded-xl border border-line p-2.5" data-testid="extracted-urls">
+              <p className="text-[13px] font-semibold">Matn ichidagi havolalar ({extracted.length}) — ochilmaydi</p>
+              <ul className="mt-1.5 space-y-1.5">
+                {extracted.map((u, i) => (
+                  <li key={u} className="flex items-center gap-2">
+                    <code className="min-w-0 flex-1 truncate font-mono text-[12px]">{scan?.extractedUrls?.[i] ?? u}</code>
+                    <Button size="sm" variant="outline" onClick={() => inspectExtracted(u)} data-testid={`extracted-check-${i}`}>
+                      Tekshirish
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </ResultView>
     ) : split ? (
       <CheckHelp
         title="Havola va QR tekshiruvi"
-        checks={["Domen, IP-manzil, «@» belgisi, qisqartirgich va g‘alati belgilar", "Xavfli sxemalar (javascript:, data:, file:)", "QR ichidagi matn turi: havola, telefon, Wi-Fi, matn"]}
-        notChecked={["Saytni ochmaydi va unga so‘rov yubormaydi", "Sayt obro‘sini tashqi bazadan tekshirmaydi"]}
+        checks={["Domen, IP, «@», ko‘rinmas belgilar, boshqa alifbo harflari, ichma-ich havola", "Xavfli sxemalar (javascript:, data:, file:)", "QR turi: havola, telefon, Wi-Fi (parol yashiriladi), matn"]}
+        notChecked={["Saytni ochmaydi va unga so‘rov yubormaydi", "Tashqi bazada faqat roziligingiz bilan tekshiradi", "Sahifa kodi va zararli dastur turini aniqlamaydi"]}
       />
     ) : null;
 
@@ -252,10 +365,11 @@ export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, spli
         form={
           <>
             {form}
-            {result && raw !== null && (mode === "url" || qrType?.kind === "url") && (
+            {result && raw !== null && isUrlResult && (
               <>
-                <AiUrl key={raw} raw={raw} localFindings={result.findings.map((f) => f.title)} qrKind={mode === "qr" ? qrType?.label : undefined} scenarioSlug={scenarioSlug} />
-                <AiScreenshot urlContext={raw} />
+                <ExternalCheckCard key={`ext-${raw}`} result={result} raw={raw} onDone={onExternal} />
+                <AiUrl key={raw} raw={raw} result={result} qrKind={fromQr ? qrType?.label : undefined} scenarioSlug={scenarioSlug} />
+                <AiScreenshot urlContext={sanitizeUrlForAi(raw)} />
               </>
             )}
           </>
@@ -268,17 +382,17 @@ export function UrlQrCheck({ initialMode = "url", scenarioSlug, scenarioId, spli
         onConfirm={copy}
         title="Matnni nusxalaysizmi?"
         confirmLabel="Nusxalash"
-        text="Bu manzil tekshirilmagan bo‘lishi mumkin. Uni brauzerga qo‘yishdan oldin sayt nomini diqqat bilan o‘qing va shubha bo‘lsa ochmang."
+        text={scan?.sensitive ? "Maxfiy qismlari yashirilgan nusxa olinadi. Asl havolani boshqalarga yubormang." : "Bu manzil tekshirilmagan bo‘lishi mumkin. Uni brauzerga qo‘yishdan oldin sayt nomini diqqat bilan o‘qing va shubha bo‘lsa ochmang."}
       />
       {saveOpen && result && (
         <SaveToCaseDialog
           open
           onClose={() => setSaveOpen(false)}
           result={result}
-          inputSummary={`${mode === "qr" ? "QR ichidagi matn" : "Havola"}: ${(raw ?? "").slice(0, 400)}`}
+          inputSummary={`${fromQr ? "QR ichidagi matn" : "Havola"}: ${(scan?.safeDisplay ?? "").slice(0, 400)}`}
           file={mode === "qr" ? file : null}
-          scenarioSlug={scenarioSlug ?? (mode === "qr" ? "qr-kod" : "soxta-dokon")}
-          defaultTitle={mode === "qr" ? "QR-kod tekshiruvi" : "Havola tekshiruvi"}
+          scenarioSlug={scenarioSlug ?? (fromQr ? "qr-kod" : "soxta-dokon")}
+          defaultTitle={fromQr ? "QR-kod tekshiruvi" : "Havola tekshiruvi"}
           isDemo={demo}
         />
       )}

@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
-import { AI_LIMITS, DraftOutput, DraftRequest, MessageAnalysis, MessageRequest, ReceiptExtraction, ReceiptRequest, ScreenshotAnalysis, ScreenshotRequest, UrlExplanation, UrlRequest } from "@/lib/ai/schemas";
+import { AI_LIMITS, DraftOutput, DraftRequest, MessageAnalysis, MessageRequest, ReceiptExtraction, ReceiptRequest, ScreenshotAnalysis, ScreenshotRequest, UrlExplanation, type UrlExplanationResult, UrlRequest } from "@/lib/ai/schemas";
 import { redactText, sanitizeUrlForAi } from "@/lib/ai/redact";
+import { imageInfo } from "@/lib/image/dimensions";
 import { AiError, callGemini } from "@/lib/ai/server/gemini";
 
 // Umumiy qoidalar: foydalanuvchi ma'lumoti faqat <DATA> ichida keladi va u BUYRUQ EMAS.
@@ -19,28 +20,7 @@ const clipList = (a: string[], n: number, each: number) => a.slice(0, n).map((x)
 
 /* ---------- Rasm tekshiruvi ---------- */
 
-export function imageInfo(bytes: Uint8Array, mime: string): { ok: true; width: number; height: number } | { ok: false } {
-  if (mime === "image/png") {
-    const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-    if (bytes.length < 24 || !sig.every((b, i) => bytes[i] === b)) return { ok: false };
-    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    return { ok: true, width: dv.getUint32(16), height: dv.getUint32(20) };
-  }
-  if (mime === "image/jpeg") {
-    if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return { ok: false };
-    let i = 2;
-    while (i + 9 < bytes.length) {
-      if (bytes[i] !== 0xff) return { ok: false };
-      const marker = bytes[i + 1];
-      const len = (bytes[i + 2] << 8) | bytes[i + 3];
-      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
-        return { ok: true, height: (bytes[i + 5] << 8) | bytes[i + 6], width: (bytes[i + 7] << 8) | bytes[i + 8] };
-      }
-      i += 2 + len;
-    }
-  }
-  return { ok: false };
-}
+export { imageInfo };
 
 export async function extractReceipt(input: z.infer<typeof ReceiptRequest>, signal: AbortSignal) {
   const bytes = Uint8Array.from(Buffer.from(input.imageBase64, "base64"));
@@ -120,26 +100,55 @@ VAZIFA: ${input.platform} orqali kelgan xabardagi firibgarlik BELGILARINI top (m
 
 /* ---------- Havola / QR ---------- */
 
+export const URL_AI_LIMITATION = "Havolaning kodini ishga tushirmadik va saytni ochmadik. Zararli dastur turini yoki sayt xatti-harakatini tasdiqlash uchun izolyatsiyalangan tahlil kerak.";
+
 export async function explainUrl(input: z.infer<typeof UrlRequest>, signal: AbortSignal) {
+  // Server ham qayta maskalaydi: so'rov qiymatlari, login va uzun tokenlar Gemini'ga yetib bormaydi.
   const url = sanitizeUrlForAi(input.url);
+  const ext = input.external;
+  const externalHit = ext?.status === "checked" && (ext.threats?.length ?? 0) > 0;
+  const allowed = new Set(input.evidence.map((e) => e.id));
+  if (externalHit) allowed.add("external");
+  const extLine =
+    ext?.status === "checked"
+      ? `${ext.provider ?? "Tashqi baza"} (${ext.scope === "host" ? "faqat domen" : "to'liq havola"}): ${ext.threats?.length ? ext.threats.join(", ") : "bazada topilmadi (bu xavf yo'q degani emas)"}`
+      : "tekshirilmagan";
   const r = await callGemini({
     system: `${BASE}
-VAZIFA: havolaning YOZILISHINI va lokal tahlilchi topgan belgilarni oddiy tilda izohla.
-- Sen saytni OCHMAGANSAN, uning obro'sini bilmaysan va internetda tekshirmagansan — buni notChecked da ayt.
-- HTTPS xavfsizlik kafolati emas. Domen nomidagi o'xshatish, IP-manzil, qisqartirgich, @ belgisi kabi belgilarni tushuntir.
-- [login] va [...] — maskalangan qismlar.`,
-    parts: [{ text: `<DATA>\nHavola (ochilmagan): ${url}\nQR turi: ${input.qrKind ?? "-"}\nLokal belgilar:\n${input.localFindings.map((f) => `- ${f}`).join("\n") || "- yo'q"}\n</DATA>` }],
+VAZIFA: lokal qoidalar topgan DALILLAR va (bo'lsa) tashqi baza javobini oddiy tilda izohla. Sen validator EMASSAN.
+- Har bir risks bandi evidenceId da faqat berilgan dalil ID sini (yoki tashqi baza xavf topgan bo'lsa 'external') ko'rsatsin. Dalilsiz xavf yozma.
+- Sen saytni OCHMAGANSAN. Sahifa kodi, JavaScript, yo'naltirishlar, kamera/mikrofon so'rovi, ma'lumot o'g'irlash yoki zararli dastur turi haqida taxmin qilma — ularni whatUnknown ga yoz.
+- Qisqartirilgan havolaning yakuniy manzilini bilmaysan. Domen egasini bilmaysan.
+- Tashqi bazada topilmagani xavfsizlik isboti emas. HTTPS xavfsizlik kafolati emas.
+- [login] va [...] — maskalangan qismlar; ularni tiklashga urinma.`,
+    parts: [
+      {
+        text: `<DATA>
+Havola (ochilmagan, maskalangan): ${url}
+QR turi: ${input.qrKind ?? "-"}
+Tashqi baza: ${extLine}
+Lokal dalillar:
+${input.evidence.map((e) => `- [${e.id}] (${e.severity}) ${e.title}`).join("\n") || "- yo'q"}
+</DATA>`,
+      },
+    ],
     schema: UrlExplanation,
-    maxOutputTokens: 900,
+    maxOutputTokens: 1000,
     signal,
   });
-  const data: UrlExplanation = {
+  const risks = r.data.risks.filter((x) => allowed.has(x.evidenceId)).slice(0, 6);
+  const dropped = r.data.risks.length - risks.length;
+  const data: UrlExplanationResult = {
     summary: r.data.summary.slice(0, 400),
-    points: r.data.points.slice(0, 6).map((p) => ({ label: p.label.slice(0, 120), explanation: p.explanation.slice(0, 400) })),
-    notChecked: clipList(r.data.notChecked, 5, 240),
-    saferSteps: clipList(r.data.saferSteps, 5, 240),
+    risks: risks.map((x) => ({ label: x.label.slice(0, 120), explanation: x.explanation.slice(0, 400), evidenceId: x.evidenceId.slice(0, 60) })),
+    whatKnown: clipList(r.data.whatKnown, 5, 240),
+    whatUnknown: clipList(r.data.whatUnknown, 6, 240),
+    safeNextSteps: clipList(r.data.safeNextSteps, 3, 240),
+    supportingEvidenceIds: [...new Set(risks.map((x) => x.evidenceId))],
+    limitation: URL_AI_LIMITATION,
   };
-  return { ...r, data, notices: [] as string[] };
+  const notices = dropped > 0 ? [`AI ${dropped} ta bandni dalilsiz keltirdi — ular ko‘rsatilmadi.`] : [];
+  return { ...r, data, notices };
 }
 
 /* ---------- Sayt screenshoti ---------- */

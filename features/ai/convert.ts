@@ -1,5 +1,5 @@
 import type { AnalysisResult } from "@/types/domain";
-import type { MessageAnalysis, UrlExplanation } from "@/lib/ai/schemas";
+import type { MessageAnalysis, UrlExplanationResult } from "@/lib/ai/schemas";
 
 const AI_LIMIT = "Bu Gemini AI taxmini — bank, platforma yoki davlat tasdig‘i emas. Xato bo‘lishi mumkin.";
 
@@ -22,18 +22,19 @@ export function messageToResult(a: MessageAnalysis, model: string): AnalysisResu
   };
 }
 
-export function urlToResult(a: UrlExplanation, model: string, kind: "url" | "qr"): AnalysisResult {
+export function urlToResult(a: UrlExplanationResult, model: string, kind: "url" | "qr"): AnalysisResult {
   return {
     kind,
-    state: a.points.length ? "findings" : "no-findings",
-    level: a.points.length ? "caution" : undefined,
-    findings: a.points.map((p, i) => ({ ruleId: `gemini-${i + 1}`, title: p.label, severity: "caution", reason: p.explanation, advice: a.saferSteps[0] ?? "Havolani ochishdan oldin rasmiy manbadan tekshiring." })),
+    state: a.risks.length ? "findings" : "no-findings",
+    level: a.risks.length ? "caution" : undefined,
+    findings: a.risks.map((p, i) => ({ ruleId: `gemini-${i + 1}`, title: p.label, severity: "caution", reason: `${p.explanation} (dalil: ${p.evidenceId})`, advice: a.safeNextSteps[0] ?? "Havolani ochishdan oldin rasmiy manbadan tekshiring." })),
     details: [
-      { label: "Manba", value: `Gemini AI izohi (${model})` },
+      { label: "Manba", value: `Gemini AI sharhi (${model}) — lokal dalillar asosida` },
       { label: "Xulosa", value: a.summary },
+      { label: "Tayangan dalillar", value: a.supportingEvidenceIds.join(", ") || "—" },
     ],
-    inputsChecked: ["Tozalangan havola yozilishi", "Lokal belgilar"],
-    limitations: [AI_LIMIT, "Sayt ochilmadi va internetda tekshirilmadi.", ...a.notChecked],
+    inputsChecked: ["Maskalangan havola yozilishi", "Lokal dalillar"],
+    limitations: [AI_LIMIT, a.limitation, ...a.whatUnknown],
     generatedAt: new Date().toISOString(),
     engineVersion: `gemini:${model}`,
   };

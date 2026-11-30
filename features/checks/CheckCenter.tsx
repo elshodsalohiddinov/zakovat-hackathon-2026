@@ -15,6 +15,12 @@ const TABS: { id: CheckTab; label: string; short: string; text: string; icon: ty
   { id: "xabar", label: "Xabar", short: "Xabar", text: "SMS, Telegram, Instagram matni", icon: MessageSquareText, tone: "bg-tile-sky-bg text-tile-sky" },
 ];
 
+const HEAD: Record<CheckTab, { title: string; text: string }> = {
+  chek: { title: "To‘lov chekini tekshirish", text: "Chek va bank ilovangizdagi kirimni solishtiring: farq bo‘lsa, aniq ko‘rsatiladi." },
+  havola: { title: "Havola va QR tekshiruvi", text: "Havola ochilmaydi: faqat yozilishi va QR ichidagi matn qurilmangizda tahlil qilinadi." },
+  xabar: { title: "Xabar matnini tekshirish", text: "SMS yoki chatdagi matndan firibgarlik belgilarini sabablari bilan toping." },
+};
+
 export function CheckCenter({ initialTab, sample }: { initialTab: CheckTab; sample?: boolean }) {
   const [tab, setTab] = useState<CheckTab>(initialTab);
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -40,8 +46,8 @@ export function CheckCenter({ initialTab, sample }: { initialTab: CheckTab; samp
   return (
     <Container className="py-6 sm:py-8">
       <p className="text-xs font-bold tracking-wider text-primary uppercase">Mustaqil tekshiruv</p>
-      <h1 className="mt-1 text-[26px] leading-tight font-bold tracking-tight sm:text-[32px]">Nimani tekshirmoqchisiz?</h1>
-      <p className="mt-1 text-[15px] text-muted">Bittasini tanlang: natija sabablari va keyingi qadam bilan chiqadi.</p>
+      <h1 className="mt-1 text-[26px] leading-tight font-bold tracking-tight sm:text-[32px]">{HEAD[tab].title}</h1>
+      <p className="mt-1 text-[15px] text-muted">{HEAD[tab].text}</p>
 
       <div role="tablist" aria-label="Tekshiruv turi" onKeyDown={onKey} className="mt-4 grid grid-cols-3 gap-2">
         {TABS.map((t) => {
