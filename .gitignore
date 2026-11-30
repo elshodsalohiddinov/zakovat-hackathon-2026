@@ -54,3 +54,11 @@ next-env.d.ts
 
 # Katta sinov fayllari (scripts/make-fixtures.mjs yaratadi)
 tests/fixtures/generated/
+
+# Visual evidence is useful locally but is not required to run the app.
+docs/evidence/**/*.png
+docs/evidence/**/*.jpg
+docs/evidence/**/*.jpeg
+docs/evidence/**/*.webp
+docs/evidence/**/*.gif
+docs/v6-brief/screenshots/
